@@ -93,6 +93,7 @@ import FrozenCGMT.LongTime.Limit
 import FrozenCGMT.MaskCov
 import FrozenCGMT.Gaussian.OpNorm
 import FrozenCGMT.Gaussian.OpNormMoments
+import FrozenCGMT.Gaussian.Conc
 import FrozenCGMT.LongTime.Concrete
 import FrozenCGMT.Galerkin
 import FrozenCGMT.GFStab
@@ -325,3 +326,26 @@ import FrozenCGMT.Static.MGordon
 import FrozenCGMT.Static.MGordonQuant
 import FrozenCGMT.Static.MaureyPisier
 import FrozenCGMT.Static.OffShell
+-- Paper III stubs (statements with `sorry`; see docs/paper3.md)
+import FrozenCGMT.Limit.Setting
+import FrozenCGMT.Limit.MP
+import FrozenCGMT.Limit.Codes
+import FrozenCGMT.Limit.SecMom
+import FrozenCGMT.Limit.Spectral
+import FrozenCGMT.Limit.Transport
+import FrozenCGMT.Limit.Hier
+import FrozenCGMT.Limit.HierRec
+import FrozenCGMT.Limit.HierAlg
+import FrozenCGMT.Limit.HierId
+import FrozenCGMT.Limit.Edge
+import FrozenCGMT.Limit.Cube
+import FrozenCGMT.Limit.Perceptron
+-- Paper IV stubs (statements with `sorry`; see docs/paper4.md)
+import FrozenCGMT.Attention.Model
+import FrozenCGMT.Attention.Potential
+import FrozenCGMT.Attention.Upper
+import FrozenCGMT.Attention.Amp
+import FrozenCGMT.Attention.Jump
+import FrozenCGMT.Attention.Limit
+import FrozenCGMT.Attention.OffShellU
+import FrozenCGMT.Attention.General

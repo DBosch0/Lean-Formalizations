@@ -2380,3 +2380,129 @@ section
 #print axioms prop_crossing_jitter
 #print axioms cor_spacing
 end
+
+-- ===================================================================
+-- Paper III and Paper IV STUBS: every line below is expected to report `sorryAx`
+-- (except `Mcode_pos`, which is proved). See docs/paper3.md and docs/paper4.md.
+-- ===================================================================
+-- Limit/Setting
+#print axioms FrozenCGMT.Limit.lem_process
+-- Limit/MP
+#print axioms FrozenCGMT.Limit.lem_mp
+#print axioms FrozenCGMT.Limit.lem_mpinv
+#print axioms FrozenCGMT.Limit.lem_rootrep
+#print axioms FrozenCGMT.Limit.thm_twophase
+-- Gaussian/Conc
+#print axioms FrozenCGMT.Gauss.gaussian_log_sobolev
+#print axioms FrozenCGMT.Gauss.lintegral_exp_lip_sharp
+#print axioms FrozenCGMT.Gauss.gaussian_conc_tail_std
+#print axioms FrozenCGMT.Gauss.gaussian_conc_tail_gaussV
+#print axioms FrozenCGMT.Gauss.gaussian_var_le_gaussV
+-- Limit/Codes
+#print axioms FrozenCGMT.Limit.V1_lipschitz
+#print axioms FrozenCGMT.Limit.V0_zero_lipschitz
+#print axioms FrozenCGMT.Limit.prop_code
+#print axioms FrozenCGMT.Limit.prop_fm_finite
+#print axioms FrozenCGMT.Limit.prop_fm
+#print axioms FrozenCGMT.Limit.prop_rotinv_finite
+#print axioms FrozenCGMT.Limit.prop_rotinv
+#print axioms FrozenCGMT.Limit.lem_radial
+#print axioms FrozenCGMT.Limit.Mcode_pos
+#print axioms FrozenCGMT.Limit.prop_remclass
+-- Limit/SecMom
+#print axioms FrozenCGMT.Limit.thm_secmom
+#print axioms FrozenCGMT.Limit.cor_secmom
+#print axioms FrozenCGMT.Limit.cor_restricted_finite
+#print axioms FrozenCGMT.Limit.cor_restricted
+#print axioms FrozenCGMT.Limit.prop_fixedcode_a
+#print axioms FrozenCGMT.Limit.prop_fixedcode_b
+-- Limit/Spectral
+#print axioms FrozenCGMT.Limit.lem_qradial
+#print axioms FrozenCGMT.Limit.prop_remclassq
+#print axioms FrozenCGMT.Limit.prop_finiterank
+#print axioms FrozenCGMT.Limit.thm_spectral
+#print axioms FrozenCGMT.Limit.cor_spectral
+#print axioms FrozenCGMT.Limit.prop_allcodes_a
+#print axioms FrozenCGMT.Limit.prop_allcodes_cube
+#print axioms FrozenCGMT.Limit.prop_allcodes_b
+#print axioms FrozenCGMT.Limit.lem_pairangle
+#print axioms FrozenCGMT.Limit.lem_ranktwo
+#print axioms FrozenCGMT.Limit.thm_spread
+#print axioms FrozenCGMT.Limit.thm_spread_random
+-- Limit/Transport
+#print axioms FrozenCGMT.Limit.lem_interp
+#print axioms FrozenCGMT.Limit.prop_deriv
+#print axioms FrozenCGMT.Limit.cor_monotone
+#print axioms FrozenCGMT.Limit.cor_monotone_compact
+#print axioms FrozenCGMT.Limit.thm_path
+#print axioms FrozenCGMT.Limit.def_c_wellposed
+#print axioms FrozenCGMT.Limit.cor_bounds
+#print axioms FrozenCGMT.Limit.thm_char
+#print axioms FrozenCGMT.Limit.prop_inner
+#print axioms FrozenCGMT.Limit.prop_fourpoint
+#print axioms FrozenCGMT.Limit.thm_sympath
+#print axioms FrozenCGMT.Limit.cor_kbounds
+#print axioms FrozenCGMT.Limit.prop_cone
+-- Limit/Hier
+#print axioms FrozenCGMT.Limit.thm_hierid
+#print axioms FrozenCGMT.Limit.cor_hierub
+#print axioms FrozenCGMT.Limit.prop_hierend
+#print axioms FrozenCGMT.Limit.prop_hierad
+#print axioms FrozenCGMT.Limit.lem_hiercode
+#print axioms FrozenCGMT.Limit.thm_hiersupinf
+#print axioms FrozenCGMT.Limit.prop_hiercoupled
+#print axioms FrozenCGMT.Limit.cor_hiersign
+#print axioms FrozenCGMT.Limit.cor_hierend
+#print axioms FrozenCGMT.Limit.cor_hierad
+#print axioms FrozenCGMT.Limit.prop_rootcond
+-- Limit/Edge
+#print axioms FrozenCGMT.Limit.thm_edgeub
+#print axioms FrozenCGMT.Limit.prop_plantedub
+-- Limit/Cube
+#print axioms FrozenCGMT.Limit.thm_cubelm
+#print axioms FrozenCGMT.Limit.lem_lifted1
+#print axioms FrozenCGMT.Limit.prop_cubelift
+#print axioms FrozenCGMT.Limit.prop_cube1rsb
+#print axioms FrozenCGMT.Limit.prop_cubesm
+-- Limit/Perceptron
+#print axioms FrozenCGMT.Limit.prop_frozenkm
+#print axioms FrozenCGMT.Limit.lem_frozenred
+#print axioms FrozenCGMT.Limit.cor_frozencap
+#print axioms FrozenCGMT.Limit.prop_percval
+-- Attention/Model
+#print axioms FrozenCGMT.Attention.lem_gram
+-- Attention/Potential
+#print axioms FrozenCGMT.Attention.thm_lb
+-- Attention/Upper
+#print axioms FrozenCGMT.Attention.prop_explicit
+#print axioms FrozenCGMT.Attention.lem_rotinv
+#print axioms FrozenCGMT.Attention.prop_linub
+#print axioms FrozenCGMT.Attention.cor_uncond
+#print axioms FrozenCGMT.Attention.cor_uncond_abc
+-- Attention/Amp
+#print axioms FrozenCGMT.Attention.prop_ampub
+#print axioms FrozenCGMT.Attention.softProx_adm
+#print axioms FrozenCGMT.Attention.lem_se_fixed
+#print axioms FrozenCGMT.Attention.prop_amp
+-- Attention/Jump
+#print axioms FrozenCGMT.Attention.lem_jump_a
+#print axioms FrozenCGMT.Attention.lem_jump_b
+#print axioms FrozenCGMT.Attention.lem_jump_c
+#print axioms FrozenCGMT.Attention.lem_jump_d
+#print axioms FrozenCGMT.Attention.prop_noconv_a
+#print axioms FrozenCGMT.Attention.prop_noconv_b
+#print axioms FrozenCGMT.Attention.cor_noconv
+-- Attention/Limit
+#print axioms FrozenCGMT.Attention.thm_limit_a
+#print axioms FrozenCGMT.Attention.thm_limit
+#print axioms FrozenCGMT.Attention.cor_uncond_full
+#print axioms FrozenCGMT.Attention.cor_localise_pos
+#print axioms FrozenCGMT.Attention.cor_localise_sem
+-- Attention/OffShellU
+#print axioms FrozenCGMT.Attention.lem_offshell_u
+-- Attention/General
+#print axioms FrozenCGMT.Attention.thm_lbk
+#print axioms FrozenCGMT.Attention.lem_rotinvk
+#print axioms FrozenCGMT.Attention.prop_linubk
+#print axioms FrozenCGMT.Attention.prop_ampubk
+#print axioms FrozenCGMT.Attention.softProxK_adm

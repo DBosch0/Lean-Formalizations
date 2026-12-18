@@ -1,11 +1,15 @@
 # Lean 4 Formalisation of Gaussian Comparison Papers
 
-Lean 4 (`leanprover/lean4:v4.37.0-rc1`) + Mathlib formalisation of two companion papers on Gaussian comparison for high-dimensional matrix variables:
+Lean 4 (`leanprover/lean4:v4.37.0-rc1`) + Mathlib formalisation of a series of papers on Gaussian comparison for high-dimensional matrix variables. Papers I and II are fully formalised; Papers III and IV are stubbed (statements only, proofs `sorry`):
 
 1. **Paper I — *A Frozen Gaussian Comparison for High-Dimensional Training Dynamics*** ([detailed claim map & notes](docs/paper1.md))
 2. **Paper II — *A Matrix Gordon Inequality for Non-Convex Min–Max Problems via Nested Gibbs Measures*** ([detailed claim map & notes](docs/paper2.md))
+3. **Paper III — *The Limit of Non-Convex Gaussian Min–Max Problems: First Moments, the Spectrum, and Condensation*** — stubs ([outline of what needs to be proven](docs/paper3.md))
+4. **Paper IV — *Positional and Semantic Learning in Dot-Product Attention: Gaussian Comparison Bounds for the Empirical Risk*** — stubs ([outline of what needs to be proven](docs/paper4.md))
 
-**Verification status.** Every rigorous theorem, proposition, lemma, and corollary of both papers is formally proved with **zero `sorry`s** and **zero custom axioms** (only Lean's standard `{propext, Classical.choice, Quot.sound}`). In Paper II, the one published structural result cited from the literature — Panchenko's synchronization theorem (`fact:sync`) — enters explicitly as the hypothesis `SyncFact` (`FrozenCGMT/Static/Panchenko.lean`).
+**Verification status.** Every rigorous theorem, proposition, lemma, and corollary of Papers I and II is formally proved with **zero `sorry`s** and **zero custom axioms** (only Lean's standard `{propext, Classical.choice, Quot.sound}`). In Paper II, the one published structural result cited from the literature — Panchenko's synchronization theorem (`fact:sync`) — enters explicitly as the hypothesis `SyncFact` (`FrozenCGMT/Static/Panchenko.lean`).
+
+**Papers III and IV status.** Every rigorous claim of `paper3.tex` and `paper4.tex` is stated in Lean (`FrozenCGMT/Limit/`, `FrozenCGMT/Attention/`): 65 statements for Paper III (35 proved across `Limit/Setting.lean`, `Limit/MP.lean`, `Limit/Codes.lean`, `Limit/SecMom.lean`, `Limit/Cube.lean`, `Limit/Perceptron.lean`, `Limit/Transport.lean`, `Limit/Hier.lean` and `Limit/HierId.lean`; 30 stubs remaining) and 22 stubs for Paper IV. Conjectures, open problems, remarks and numerical claims are not stated; Paper IV's hypotheses `hyp:branch` and `hyp:conv` are definitions (`HypBranch`, `HypConv`) used as hypotheses, and its `k`-column lower bound `thm_lbk`, like Paper II, assumes `SyncFact`. The claim-by-claim outlines, with the dependencies of each proof, are in [docs/paper3.md](docs/paper3.md) and [docs/paper4.md](docs/paper4.md).
 
 ---
 
@@ -18,13 +22,16 @@ lake exe cache get   # once: fetch prebuilt Mathlib oleans
 lake build           # build all modules in FrozenCGMT
 ```
 
-To audit every formalised theorem for `sorryAx` or custom axioms:
+To audit every theorem for `sorryAx` or custom axioms, remove the three standard axioms from each line and keep the lines with anything left:
 
 ```sh
-lake lean scratch/Axioms.lean | grep -vE "propext|Classical\.choice|Quot\.sound|depends on axioms: \[\]|does not depend on any axioms"
+lake env lean scratch/Axioms.lean | sed -E 's/propext|Classical\.choice|Quot\.sound//g' \
+  | grep -vE "axioms: \[[ ,]*\]|does not depend on any axioms"
 ```
 
-Expected output: **empty** (exit code 0).
+Expected output: exactly the 52 remaining Paper III and IV stubs (lines `'FrozenCGMT.Limit.…'` and `'FrozenCGMT.Attention.…'`, each with `sorryAx`). To check that Papers I and II remain `sorry`-free, append `| grep -vE "'FrozenCGMT\.(Limit|Attention)\."`; the output must then be **empty**.
+
+(Lean prints all axioms of a theorem on one line, so a filter that drops every line containing `propext` would also drop lines with `sorryAx`; the command above does not.)
 
 ---
 
@@ -62,6 +69,36 @@ See [docs/paper2.md](docs/paper2.md) for the complete claim-by-claim outline, co
 | Finite-`n` counterexample for `k ≥ 2` (`prop:counter`) | [`Static/Orbit.lean`](FrozenCGMT/Static/Orbit.lean), [`Static/Counter.lean`](FrozenCGMT/Static/Counter.lean) | `orbit_reduction`, `prop_counter`, `prop_counter_gap`, `prop_counter_k` |
 | Off-shell asymptotic Gordon & identity (`thm:offshell`, `lem:offshell`) | [`Static/OffShell.lean`](FrozenCGMT/Static/OffShell.lean), [`Static/MaureyPisier.lean`](FrozenCGMT/Static/MaureyPisier.lean) | `sqrt_sub_le`, `proj_shell`, `expect_min_ge`, `offshell_identity`, `thm_offshell` |
 
+### Paper III — The Limit of Non-Convex Gaussian Min–Max Problems (in progress)
+
+See [docs/paper3.md](docs/paper3.md) for the claim-by-claim outline (Lean name, dependencies, status).
+
+| Paper III Section | Lean Module | Key Theorems / Stubs |
+|---|---|---|
+| Setting, Marchenko–Pastur rates (`lem:process`, `lem:mp`, `lem:mpinv`, `lem:rootrep`, `thm:twophase`) | [`Limit/Setting.lean`](FrozenCGMT/Limit/Setting.lean), [`Limit/MP.lean`](FrozenCGMT/Limit/MP.lean) | `lem_process`, `lem_mp`, `lem_mpinv`, `lem_rootrep`, `thm_twophase` (**proved**) |
+| First moments and random codes (`prop:code`, `prop:fm`, `prop:rotinv`, `lem:radial`, `prop:remclass`) | [`Limit/Codes.lean`](FrozenCGMT/Limit/Codes.lean) | `prop_fm_finite`, `prop_fm`, `prop_rotinv_finite`, `prop_rotinv` (**proved**); `prop_code`, `lem_radial`, `prop_remclass` |
+| Second moments (`thm:secmom`, `cor:secmom`, `cor:restricted`, `prop:fixedcode`) | [`Limit/SecMom.lean`](FrozenCGMT/Limit/SecMom.lean) | `thm_secmom`, `cor_secmom`, `cor_restricted_finite`, `cor_restricted`, `prop_fixedcode_a` (**proved**); `prop_fixedcode_b` |
+| Conditioning on the spectrum (`lem:qradial` … `thm:spread`) | [`Limit/Spectral.lean`](FrozenCGMT/Limit/Spectral.lean) | `thm_spectral`, `cor_spectral`, `prop_allcodes_a/b`, `lem_pairangle`, `lem_ranktwo`, `thm_spread`, … |
+| Edge conditioning (`thm:edgeub`, `prop:plantedub`) | [`Limit/Edge.lean`](FrozenCGMT/Limit/Edge.lean) | `thm_edgeub`, `prop_plantedub` |
+| Hypercube (`thm:cubelm`, `lem:lifted1`, `prop:cubelift`, `prop:cube1rsb`, `prop:cubesm`) | [`Limit/Cube.lean`](FrozenCGMT/Limit/Cube.lean) | `lem_lifted1`, `prop_cubelift`, `prop_cube1rsb` (**proved**); `thm_cubelm`, `prop_cubesm` |
+| Ising perceptron (`prop:frozenkm`, `lem:frozenred`, `cor:frozencap`, `prop:percval`) | [`Limit/Perceptron.lean`](FrozenCGMT/Limit/Perceptron.lean) | `prop_frozenkm`, `lem_frozenred`, `cor_frozencap`, `prop_percval` (**proved**) |
+| Transport identity and inner positivity (`lem:interp` … `prop:cone`) | [`Limit/Transport.lean`](FrozenCGMT/Limit/Transport.lean) | `prop_deriv`, `thm_path`, `thm_char`, `prop_fourpoint`, `thm_sympath`, `cor_kbounds`, `prop_cone`, … |
+| Hierarchical identity with `X` shared (`thm:hierid` … `prop:rootcond`) | [`Limit/Hier.lean`](FrozenCGMT/Limit/Hier.lean), [`Limit/HierRec.lean`](FrozenCGMT/Limit/HierRec.lean), [`Limit/HierAlg.lean`](FrozenCGMT/Limit/HierAlg.lean), [`Limit/HierId.lean`](FrozenCGMT/Limit/HierId.lean) | `thm_hierid`, `cor_hierub`, `prop_hierend`, `cor_hierend` (**proved**); `lem_hiercode`, `thm_hiersupinf`, `prop_hierad`, `prop_rootcond`, … |
+
+### Paper IV — Positional and Semantic Learning in Dot-Product Attention (stubs)
+
+See [docs/paper4.md](docs/paper4.md) for the claim-by-claim outline.
+
+| Paper IV Claim | Lean Module | Stubbed Statements |
+|---|---|---|
+| Model and reduction to token fields (`def:model`, `lem:gram`) | [`Attention/Model.lean`](FrozenCGMT/Attention/Model.lean) | `lem_gram` |
+| Gordon potential and lower bound (`def:potential`, `thm:lb`) | [`Attention/Potential.lean`](FrozenCGMT/Attention/Potential.lean) | `thm_lb` |
+| Upper bounds and phase statements (`prop:explicit`, `lem:rotinv`, `prop:linub`, `cor:uncond`) | [`Attention/Upper.lean`](FrozenCGMT/Attention/Upper.lean) | `prop_explicit`, `lem_rotinv`, `prop_linub`, `cor_uncond`, `cor_uncond_abc` |
+| GAMP upper bound, fixed points, achievability (`def:softprox`, `prop:ampub`, `lem:se-fixed`, `prop:amp`) | [`Attention/Amp.lean`](FrozenCGMT/Attention/Amp.lean) | `prop_ampub`, `softProx_adm`, `lem_se_fixed`, `prop_amp` |
+| Hypotheses, limit and localisation (`hyp:branch`, `hyp:conv`, `thm:limit`, `cor:uncond` with `Ū = min(U_lin, U_amp)`, `cor:localise`) | [`Attention/Limit.lean`](FrozenCGMT/Attention/Limit.lean) | `HypBranch`, `HypConv` (definitions), `thm_limit_a`, `thm_limit`, `cor_uncond_full`, `cor_localise_pos`, `cor_localise_sem` |
+| Off-shell matrix Gordon with outer variables not meeting `X` (`lem:offshell-u`) | [`Attention/OffShellU.lean`](FrozenCGMT/Attention/OffShellU.lean) | `lem_offshell_u` (with `SyncFact`) |
+| `k` columns: lower and upper bounds (`def:general`, `def:potentialk`, `thm:lbk`, `lem:rotinvk`, `prop:linubk`, `def:softproxk`, `prop:ampubk`) | [`Attention/General.lean`](FrozenCGMT/Attention/General.lean) | `thm_lbk` (with `SyncFact`), `lem_rotinvk`, `prop_linubk`, `prop_ampubk`, `softProxK_adm` |
+
 ---
 
 ## Repository Structure
@@ -71,13 +108,15 @@ lean/
 ├── README.md                  # This overview
 ├── docs/
 │   ├── paper1.md              # Full theorem-by-theorem reference for Paper I
-│   └── paper2.md              # Full outline and reference for Paper II
+│   ├── paper2.md              # Full outline and reference for Paper II
+│   ├── paper3.md              # Paper III: formulation notes and outline of what needs to be proven (stubs)
+│   └── paper4.md              # Paper IV: formulation notes and outline of what needs to be proven (stubs)
 ├── python/                    # Python scripts and outputs used for numerical simulations in the papers
 ├── lakefile.toml              # Lake build configuration
 ├── lean-toolchain             # Lean 4 version (v4.37.0-rc1)
 ├── FrozenCGMT.lean            # Root module importing every file in FrozenCGMT/
 ├── scratch/
-│   └── Axioms.lean            # Axiom & sorry audit (#print axioms for all theorems)
+│   └── Axioms.lean            # Axiom & sorry audit (#print axioms for all theorems; Paper III/IV stubs at the end)
 └── FrozenCGMT/
     ├── *.lean                 # Core building blocks (BlockDefinite, Sylvester, Gronwall, Stein, ...)
     ├── Gaussian/              # IBP, Poincaré, Kahane/Gordon/CGMT, operator-norm tails, Gordon form
@@ -92,5 +131,7 @@ lean/
     ├── Legendre/ & BEN/       # Paper I: shifted Legendre polynomials, BEN principle, Galerkin, CT limit
     ├── Convex/                # Paper I: gradient-flow stability, regularised conjugates, merely convex limits
     ├── Ridge/                 # Paper I: quadratic SVD reduction, Stieltjes transforms, Marchenko–Pastur
-    └── Static/                # Paper II: nested Gibbs measures, crossings, synchronization, matrix Gordon, off-shell
+    ├── Static/                # Paper II: nested Gibbs measures, crossings, synchronization, matrix Gordon, off-shell
+    ├── Limit/                 # Paper III (stubs): first/second moments, spectrum, edge, hypercube, perceptron, transport, cascades
+    └── Attention/             # Paper IV (stubs): attention model, token-field reduction, Gordon potential, upper bounds, GAMP, limit, k columns
 ```
