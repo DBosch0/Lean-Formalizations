@@ -3,9 +3,13 @@ Paper III, `sec:hier`: a hierarchical identity with `X` shared (`thm:hierid`, `c
 `thm:hiersupinf`, `prop:hiercoupled`, `cor:hiersign`, `prop:hierend`, `cor:hierend`, `prop:hierad`, `cor:hierad`,
 `prop:rootcond`).
 
-**Status: partial.** Proved: `prop_hierend`, `cor_hierend`; `thm_hierid` and `cor_hierub` are stated and proved in
-`HierId.lean` (machinery in `HierRec.lean`, `HierAlg.lean`). Remaining stubs:
-`lem_hiercode`, `thm_hiersupinf`, `prop_hiercoupled`, `cor_hiersign`, `prop_hierad`, `cor_hierad`, `prop_rootcond`.
+**Status: proved** (`prop:rootcond`(b) conditional on two cited edge inputs). Here: `prop_hierend`, `cor_hierend`; `thm_hierid` and `cor_hierub` are stated and proved in
+`HierId.lean` (machinery in `HierRec.lean`, `HierAlg.lean`); `thm_hiersupinf` is stated and proved in
+`HierSupInf.lean`; `prop_hierad` in `HierAd.lean` (generic derivative machinery in `HierGen.lean`).
+`lem_hiercode` is proved in `HierCodeFin.lean`, `prop_hiercoupled` in `HierCoup.lean`, `cor_hiersign` in
+`HierSign.lean`, `cor_hierad` in `HierAdUp.lean`
+(`prop_rootcond_a` is proved in `HierSupInf.lean`, `prop_rootcond_b` in `RootCond.lean` conditional on edge inputs;
+`thm_hiersupinf_lim` and `lem_frozen_b` in `HierLim.lean`).
 
 Formulation.
 * `k = 1`, `Q_R = 1`. The tree `ℕ^r` enters through one *path* of independent Gaussian variables per depth
@@ -547,33 +551,16 @@ theorem prop_hierend {Lf : IL → Mat n 1} {Rf : Fin M → Mat p 1} {qL : ℝ} (
 def adProf (Ar Br : ℝ → ℕ → ℝ) (t : ℝ) : (ℕ → ℝ) × (ℕ → ℝ) × (ℕ → ℝ) :=
   (fun l => ∫ s in t..1, Ar s l, fun l => ∫ s in t..1, Br s l, fun l => ∫ s in (0 : ℝ)..t, Ar s l * Br s l)
 
-/-- Admissible rates: measurable, non-negative, non-decreasing in `j`, `B_r ≡ 1`. -/
+/-- Admissible rates: continuous, bounded, non-negative, non-decreasing in `j`, `B_r ≡ 1`. The paper asks only for
+measurable rates; continuity makes the profiles `C¹`, which the proof of `prop:hierad` uses (`Limit/HierAd.lean`). -/
 structure AdRates (r : ℕ) (Ar Br : ℝ → ℕ → ℝ) : Prop where
-  meas : ∀ l, Measurable (fun s => Ar s l) ∧ Measurable (fun s => Br s l)
+  cont : ∀ l, Continuous (fun s => Ar s l) ∧ Continuous (fun s => Br s l)
   bdd : ∃ C, ∀ s l, |Ar s l| ≤ C ∧ |Br s l| ≤ C
   nonneg : ∀ s l, 0 ≤ Ar s l ∧ 0 ≤ Br s l
   mono : ∀ s l, l < r → Ar s l ≤ Ar s (l + 1) ∧ Br s l ≤ Br s (l + 1)
   Br1 : ∀ s, Br s r = 1
 
-/-- **`prop:hierad`** (adaptive identity). With `Ā_j = a_j(0)`, `B̄_j = b_j(0)`, `C̄_j = c_j(1)`:
-`E V₁ = E T₀[Ā,B̄] + (n/2) Σ_{l=1}^r κ_l(C̄_l − C̄_{l−1})
-  + (λn/2) ∫₀¹ E⟨(Γ_L − A_{α¹∧α²}(t))(Γ_R − B_{α¹∧α²}(t))⟩_t dt + rem`, `|rem| ≤ 2(log|I_L|/β + log|I_R|/λ)`.
-If `A` does not depend on `t`, the first two terms are `𝒫^sh_r(A, B̄, κ)`. -/
-theorem prop_hierad {Lf : IL → Mat n 1} {Rf : Fin M → Mat p 1} {qL : ℝ} (hS : HierSetting Lf Rf qL)
-    (f : Mat n 1 → Fin M → ℝ) {Ar Br : ℝ → ℕ → ℝ} (hR : AdRates r Ar Br) {κ : ℕ → ℝ} (hr : 1 ≤ r)
-    (hκ : 0 < κ 1 ∧ ∀ l, 1 ≤ l → l < r → κ l < κ (l + 1)) {β lam : ℝ} (hβ : 0 < β) (hlam : κ r < lam) :
-    let Abar := (adProf Ar Br 0).1
-    let Bbar := (adProf Ar Br 0).2.1
-    let Cbar := (adProf Ar Br 1).2.2
-    (∃ rem, |rem| ≤ 2 * (log (Fintype.card IL) / β + log M / lam) ∧
-      EV1h Lf Rf f = PshT0 r (Set.range Lf) Rf f Abar Bbar κ +
-        (n : ℝ) / 2 * ∑ l ∈ Icc 1 r, κ l * (Cbar l - Cbar (l - 1)) +
-        lam * n / 2 * (∫ t in (0 : ℝ)..1, hierPair (r := r) Lf Rf f κ β lam (adProf Ar Br) t
-          fun j x y => (frob (Lf x.1) (Lf y.1) / n - Ar t j) * (frob (Rf x.2) (Rf y.2) / p - Br t j)) + rem) ∧
-    ((∀ s l, Ar s l = Ar 0 l) →
-      PshT0 r (Set.range Lf) Rf f Abar Bbar κ + (n : ℝ) / 2 * ∑ l ∈ Icc 1 r, κ l * (Cbar l - Cbar (l - 1)) =
-        Psh r (Set.range Lf) Rf f (fun l => Ar 0 l) Bbar κ) := by
-  sorry
+/- `prop:hierad` is stated and proved in `Limit/HierAd.lean`. -/
 
 end Interp
 
@@ -611,11 +598,7 @@ def PshPure (γ : ℝ) (n p : ℕ) (A0 τ2 B0 κ : ℝ) : ℝ :=
   (∫ code, Psh (n := n) (p := p) 1 (shell n one1) code (fun _ _ => 0) (two A0 (A0 + τ2)) (two B0 1) (two 0 κ)
     ∂codeMeas p (Mcode γ p)) / n
 
-/-- **`lem:hiercode`** (the shared-`X` functional of the pure code). `lim_n 𝒫^sh_1/n = 𝖯(A₀,τ²,B₀,κ)`. -/
-theorem lem_hiercode {α γ : ℝ} {n p : ℕ → ℕ} (hα : 1 < α) (hγ : 0 < γ) (hs : Sizes α n p) {A0 τ2 B0 κ : ℝ}
-    (hA0 : 0 ≤ A0) (hτ : 0 < τ2) (hB0 : B0 ∈ Set.Icc (0 : ℝ) 1) (hκ : 0 < κ) :
-    Tendsto (fun j => PshPure γ (n j) (p j) A0 τ2 B0 κ) atTop (𝓝 (Pform α γ A0 τ2 B0 κ)) := by
-  sorry
+/- `lem:hiercode` is stated and proved in `Limit/HierCodeFin.lean`. -/
 
 /-- The optimal parameters of `thm:hiersupinf`: `B₀* = 1 − αu*(s_q − z*)`, `κ* = √s_q/(α(s_q − z*))`,
 `A₀* = B₀*/(ακ*²(1 − B₀*)²)`, `τ²_min = ((1 − B₀*)e^{2γ} − 1)/(ακ*²(1 − B₀*))`, with `u* = u_{s_q}`, `z* = z(u*)`. -/
@@ -633,18 +616,8 @@ def tau2min (α γ : ℝ) : ℝ := ((1 - B0star α γ) * exp (2 * γ) - 1) / (α
 /-- `inf_{A₀ ≥ 0, τ² > 0} 𝖯`. -/
 def Pinf (α γ B0 κ : ℝ) : ℝ := sInf {v | ∃ A0 τ2 : ℝ, 0 ≤ A0 ∧ 0 < τ2 ∧ v = Pform α γ A0 τ2 B0 κ}
 
-/-- **`thm:hiersupinf`** (the sup–inf is the limit). For `γ > 0`:
-`sup_{κ>0, B₀∈[0,1)} inf_{A₀,τ²} 𝖯 = √s_q`, the supremum attained at `(κ*, B₀*)` and the infimum at `A₀*` and every
-`τ² ≥ τ²_min`. In particular `lim E V₁/n` equals this sup–inf for the pure random code. -/
-theorem thm_hiersupinf {α γ : ℝ} (hα : 1 < α) (hγ : 0 < γ) :
-    sSup {v | ∃ κ B0 : ℝ, 0 < κ ∧ B0 ∈ Set.Ico (0 : ℝ) 1 ∧ v = Pinf α γ B0 κ} = √(sq α γ) ∧
-    0 < kstar α γ ∧ B0star α γ ∈ Set.Ico (0 : ℝ) 1 ∧ 0 < tau2min α γ ∧
-    Pinf α γ (B0star α γ) (kstar α γ) = √(sq α γ) ∧
-    (∀ τ2 ≥ tau2min α γ, Pform α γ (A0star α γ) τ2 (B0star α γ) (kstar α γ) = √(sq α γ)) ∧
-    (1 - α ^ (-(1 / 2 : ℝ)) ≤ sq α γ → B0star α γ = 0 ∧ A0star α γ = 0) ∧
-    ∀ {n p : ℕ → ℕ}, Sizes α n p →
-      Tendsto (fun j => (∫ x, PureCode.v1 γ n p j x ∂PureCode.μ γ n p j) / n j) atTop (𝓝 (√(sq α γ))) := by
-  sorry
+/- `thm:hiersupinf` is stated and proved in `Limit/HierSupInf.lean` (the limit clause there is
+`thm_hiersupinf_lim`). -/
 
 /-- The coupled code: codewords `R_i` uniform on the sphere of radius `√p` and `b_i` uniform on the sphere of
 radius `β₀√n`, all independent; `f(L, i) = ⟨L, b_i⟩`. `𝒫^sh_1/n` averaged over the code. -/
@@ -657,38 +630,7 @@ def PshCoupled (γ β0 : ℝ) (n p : ℕ) (A0 τ2 B0 κ : ℝ) : ℝ :=
 def Dprime (α γ B0 c0 : ℝ) : ℝ :=
   sSup {u | ∃ y : ℝ, 0 ≤ y ∧ y ≤ 1 - exp (-2 * (γ - α * Ccos c0)) ∧ u = (1 / 2) * log (1 - y) + y / (2 * (1 - B0))}
 
-/-- **`prop:hiercoupled`** (the shared-`X` functional of the coupled code), `r = 1`: `lim_n 𝒫^sh_1/n` exists for all
-parameters, and `inf_{A₀,τ²} lim_n 𝒫^sh_1/n` equals
-`inf_{c, w>0, c₀, c₁} [√(c² + w + β₀² + 2β₀(c₀c + c₁√w)) + (R_in(c,w) + C₂(c₀,c₁))/κ − (γ + D'(B₀,c₀))/(ακ)]` over
-`αC(c₀) ≤ γ`, `c₀² + c₁² < 1`. For `β₀ = 0` this is `inf_{A₀,τ²} 𝖯`. -/
-theorem prop_hiercoupled {α γ β0 : ℝ} {n p : ℕ → ℕ} (hα : 1 < α) (hγ : 0 < γ) (hβ0 : 0 ≤ β0)
-    (hs : Sizes α n p) :
-    ∃ Plim : ℝ → ℝ → ℝ → ℝ → ℝ,
-      (∀ A0 τ2 B0 κ : ℝ, 0 ≤ A0 → 0 < τ2 → B0 ∈ Set.Ico (0 : ℝ) 1 → 0 < κ →
-        Tendsto (fun j => PshCoupled γ β0 (n j) (p j) A0 τ2 B0 κ) atTop (𝓝 (Plim A0 τ2 B0 κ))) ∧
-      ∀ B0 ∈ Set.Ico (0 : ℝ) 1, ∀ κ > 0,
-        sInf {v | ∃ A0 τ2 : ℝ, 0 ≤ A0 ∧ 0 < τ2 ∧ v = Plim A0 τ2 B0 κ} =
-          sInf {v | ∃ c w c0 c1 : ℝ, 0 < w ∧ α * Ccos c0 ≤ γ ∧ c0 ^ 2 + c1 ^ 2 < 1 ∧
-            v = √(c ^ 2 + w + β0 ^ 2 + 2 * β0 * (c0 * c + c1 * √w)) + (Rin B0 c w + C2 c0 c1) / κ -
-              (γ + Dprime α γ B0 c0) / (α * κ)} ∧
-        (β0 = 0 → sInf {v | ∃ A0 τ2 : ℝ, 0 ≤ A0 ∧ 0 < τ2 ∧ v = Plim A0 τ2 B0 κ} = Pinf α γ B0 κ) := by
-  sorry
-
-/-- **`cor:hiersign`** (the remainder of the pure code). For the pure random code, `r = 1`, `τ² > 0`,
-`δ ∈ (0,1)`, let `𝓡_n` be the integral term of `thm:hierid` with `I_L` replaced by a `δ√n`-net `N_δ ⊆ 𝕊_L`,
-`|N_δ| ≤ (3/δ)^n` (averaged over the code). Then
-`limsup_n |𝓡_n/n − (√s_q − 𝖯(A₀,τ²,B₀,κ))| ≤ 2 log(3/δ)/β + 2γ/(αλ) + Cδ`, with `C` depending only on `α`. -/
-theorem cor_hiersign {α : ℝ} (hα : 1 < α) : ∃ C > 0, ∀ {γ A0 τ2 B0 κ β lam δ : ℝ} {n p a : ℕ → ℕ}
-    [∀ j, NeZero (a j)] (NL : ∀ j, Fin (a j) → Mat (n j) 1), 0 < γ → Sizes α n p → 0 ≤ A0 → 0 < τ2 → B0 ∈ Set.Ico (0 : ℝ) 1 →
-    0 < κ → 0 < β → κ < lam → δ ∈ Set.Ioo (0 : ℝ) 1 →
-    (∀ j, (a j : ℝ) ≤ (3 / δ) ^ n j ∧ IsNet (n j) (shell (n j) one1) (NL j) δ) →
-    let 𝓡 := fun j => ∫ code, lam * n j / 2 * (∫ t in (0 : ℝ)..1,
-      hierPair (r := 1) (NL j) code
-        (fun _ _ => 0) (two 0 κ) β lam (linProf (two A0 (A0 + τ2)) (two B0 1)) t
-        (hierBracket (NL j) code (two A0 (A0 + τ2)) (two B0 1))) ∂codeMeas (p j) (Mcode γ (p j))
-    LimsupLe (fun j => |𝓡 j / n j - (√(sq α γ) - Pform α γ A0 τ2 B0 κ)|)
-      (2 * log (3 / δ) / β + 2 * γ / (α * lam) + C * δ) := by
-  sorry
+/- `prop:hiercoupled` is stated and proved in `Limit/HierCoup.lean`, `cor:hiersign` in `Limit/HierSign.lean`. -/
 
 /-- The original nested measure of the pure code with the inner level at zero temperature: outer weights
 `π(i) ∝ e^{−λ√n|XR_i|}`, inner maximiser `L_i = √n XR_i/|XR_i|`. `orig0 F = E Σ_{i,i'} π(i)π(i') F(i,i')`. -/
@@ -705,127 +647,6 @@ def gL0 {n p M : ℕ} (code : Fin M → Mat p 1) (X : Matrix (Fin n) (Fin p) ℝ
 
 /-- `Γ_R = R_i · R_{i'}/p`. -/
 def gR0 {p M : ℕ} (code : Fin M → Mat p 1) (i i' : Fin M) : ℝ := frob (code i) (code i') / p
-
-private lemma continuous_mat_entry {m l : ℕ} (i : Fin m) (j : Fin l) :
-    Continuous (fun A : Matrix (Fin m) (Fin l) ℝ => A i j) :=
-  (continuous_apply j).comp (continuous_apply i)
-
-private lemma measurable_mat_entry {m l : ℕ} (i : Fin m) (j : Fin l) :
-    Measurable (fun A : Matrix (Fin m) (Fin l) ℝ => A i j) :=
-  (measurable_pi_apply j).comp (measurable_pi_apply i)
-
-private lemma sqn_mul_orth {p : ℕ} {O : Matrix (Fin p) (Fin p) ℝ} (hO : Oᵀ * O = 1) (R : Mat p 1) :
-    sqn (O * R) = sqn R := by
-  have h1 : ∀ M : Mat p 1, sqn M = (Mᵀ * M) 0 0 := fun M => by
-    simp only [sqn, frob, Matrix.mul_apply, Matrix.transpose_apply, Fin.sum_univ_one]
-  rw [h1, h1, Matrix.transpose_mul, Matrix.mul_assoc, ← Matrix.mul_assoc Oᵀ O R, hO, Matrix.one_mul]
-
-private lemma gaussV_map_orth {p : ℕ} {O : Matrix (Fin p) (Fin p) ℝ} (hO : Oᵀ * O = 1) :
-    (gaussV (E := Fin p × Fin 1) 1).map (fun g : Fin p × Fin 1 → ℝ => fun e : Fin p × Fin 1 => (O * Xof g) e.1 e.2) =
-      gaussV (E := Fin p × Fin 1) 1 := by
-  have hcont : Continuous (fun g : Fin p × Fin 1 → ℝ => fun e : Fin p × Fin 1 => (O * Xof g) e.1 e.2) := by
-    refine continuous_pi fun e => ?_
-    have heq : (fun g : Fin p × Fin 1 → ℝ => (O * Xof g) e.1 e.2) =
-        fun g => ∑ k : Fin p, O e.1 k * g (k, e.2) :=
-      funext fun g => by simp [Matrix.mul_apply, Xof]
-    rw [heq]
-    exact continuous_finsetSum Finset.univ fun k _ => continuous_const.mul (continuous_apply (k, e.2))
-  refine Measure.ext_of_charFunDual (funext fun L => ?_)
-  rw [charFunDual_apply, charFunDual_apply,
-    integral_map hcont.measurable.aemeasurable (by fun_prop)]
-  let w : Fin p × Fin 1 → ℝ := fun e => L (Pi.single e 1)
-  have hL_eq : ∀ x : Fin p × Fin 1 → ℝ, L x = ∑ e : Fin p × Fin 1, w e * x e := fun x => by
-    have hx : x = ∑ e : Fin p × Fin 1, x e • Pi.single e (1 : ℝ) := by
-      ext e; simp [Finset.sum_apply, Pi.single_apply]
-    conv_lhs => rw [hx]
-    rw [map_sum]
-    refine Finset.sum_congr rfl fun e _ => ?_
-    rw [map_smul, smul_eq_mul, mul_comm]
-  let wO : Fin p × Fin 1 → ℝ := fun e => ∑ i : Fin p, w (i, e.2) * O i e.1
-  have hLwO : ∀ g : Fin p × Fin 1 → ℝ,
-      L (fun e => (O * Xof g) e.1 e.2) = ∑ e : Fin p × Fin 1, wO e * g e := fun g => by
-    rw [hL_eq]
-    simp only [Matrix.mul_apply, Xof, Matrix.of_apply, Finset.mul_sum, Fintype.sum_prod_type]
-    conv_lhs =>
-      arg 2; ext i
-      rw [Finset.sum_comm]
-    rw [Finset.sum_comm]
-    refine Finset.sum_congr rfl fun k _ => ?_
-    rw [Finset.sum_comm]
-    refine Finset.sum_congr rfl fun j _ => ?_
-    simp only [wO, Finset.sum_mul]
-    refine Finset.sum_congr rfl fun i _ => by ring
-  simp_rw [hLwO, hL_eq]
-  have hnorm : ∑ e : Fin p × Fin 1, wO e ^ 2 = ∑ e : Fin p × Fin 1, w e ^ 2 := by
-    simp only [Fintype.sum_prod_type, Fin.sum_univ_one]
-    have h1 : ∀ k : Fin p, wO (k, 0) ^ 2 = ∑ i : Fin p, ∑ i' : Fin p, w (i, 0) * w (i', 0) * (O i k * O i' k) := fun k => by
-      dsimp only [wO]
-      rw [pow_two, Finset.sum_mul]
-      refine Finset.sum_congr rfl fun i _ => ?_
-      rw [Finset.mul_sum]
-      exact Finset.sum_congr rfl fun i' _ => by ring
-    simp_rw [h1]
-    rw [Finset.sum_comm]
-    conv_lhs => arg 2; ext i; rw [Finset.sum_comm]
-    have hOOt : O * Oᵀ = 1 := mul_eq_one_comm.1 hO
-    have hsum : ∀ i i' : Fin p, (∑ k : Fin p, w (i, 0) * w (i', 0) * (O i k * O i' k)) =
-        w (i, 0) * w (i', 0) * (1 : Matrix (Fin p) (Fin p) ℝ) i i' := fun i i' => by
-      rw [← Finset.mul_sum, ← hOOt, Matrix.mul_apply]
-      congr 1
-    simp_rw [hsum, Matrix.one_apply, mul_ite, mul_one, mul_zero, Finset.sum_ite_eq, Finset.mem_univ, ite_true]
-    refine Finset.sum_congr rfl fun i _ => by ring
-  have hcf1 := FrozenCGMT.Static.integral_exp_lin_gaussV (E := Fin p × Fin 1) 1 wO
-  have hcf2 := FrozenCGMT.Static.integral_exp_lin_gaussV (E := Fin p × Fin 1) 1 w
-  simp only [NNReal.coe_one, one_mul] at hcf1 hcf2
-  rw [hcf1, hcf2, hnorm]
-
-private lemma shellUnif_map_orth {p : ℕ} {O : Matrix (Fin p) (Fin p) ℝ} (hO : Oᵀ * O = 1) :
-    (shellUnif p).map (fun R : Mat p 1 => O * R) = shellUnif p := by
-  have hcont_O : Continuous (fun R : Mat p 1 => O * R) := by
-    change Continuous (fun R : Fin p → Fin 1 → ℝ => fun i j => ∑ k : Fin p, O i k * R k j)
-    refine continuous_pi fun i => continuous_pi fun j =>
-      continuous_finsetSum Finset.univ fun k _ => continuous_const.mul ((continuous_apply j).comp (continuous_apply k))
-  have hmeas_norm : Measurable (fun g : Fin p × Fin 1 → ℝ => (√(p : ℝ) / √(sqn (Xof g))) • Xof g) := by
-    have hsqn : Measurable (fun g : Fin p × Fin 1 → ℝ => sqn (Xof g)) := by
-      have heq : (fun g : Fin p × Fin 1 → ℝ => sqn (Xof g)) =
-          fun g => ∑ i : Fin p, ∑ j : Fin 1, g (i, j) * g (i, j) :=
-        funext fun g => by simp [sqn, frob, Xof]
-      rw [heq]
-      exact Finset.measurable_sum _ fun i _ => Finset.measurable_sum _ fun j _ =>
-        (measurable_pi_apply (i, j)).mul (measurable_pi_apply (i, j))
-    have hXof : Measurable (fun g : Fin p × Fin 1 → ℝ => Xof g) :=
-      measurable_pi_iff.2 fun i => measurable_pi_iff.2 fun j => measurable_pi_apply (i, j)
-    exact (measurable_const.div hsqn.sqrt).smul hXof
-  have hcont_lin : Continuous (fun g : Fin p × Fin 1 → ℝ => fun e : Fin p × Fin 1 => (O * Xof g) e.1 e.2) := by
-    refine continuous_pi fun e => ?_
-    have heq : (fun g : Fin p × Fin 1 → ℝ => (O * Xof g) e.1 e.2) =
-        fun g => ∑ k : Fin p, O e.1 k * g (k, e.2) :=
-      funext fun g => by simp [Matrix.mul_apply, Xof]
-    rw [heq]
-    exact continuous_finsetSum Finset.univ fun k _ => continuous_const.mul (continuous_apply (k, e.2))
-  rw [shellUnif, Measure.map_map hcont_O.measurable hmeas_norm]
-  conv_rhs => rw [← gaussV_map_orth hO, Measure.map_map hmeas_norm hcont_lin.measurable]
-  congr 1
-  funext g
-  simp only [Function.comp_def, Matrix.mul_smul]
-  have hXeq : Xof (fun e : Fin p × Fin 1 => (O * Xof g) e.1 e.2) = O * Xof g := by
-    ext i j; simp [Xof]
-  rw [hXeq, sqn_mul_orth hO]
-
-private lemma isProbabilityMeasure_shellUnif (p : ℕ) : IsProbabilityMeasure (shellUnif p) := by
-  rw [shellUnif]
-  have hmeas : Measurable (fun g : Fin p × Fin 1 → ℝ => (√(p : ℝ) / √(sqn (Xof g))) • Xof g) := by
-    have hsqn : Measurable (fun g : Fin p × Fin 1 → ℝ => sqn (Xof g)) := by
-      have heq : (fun g : Fin p × Fin 1 → ℝ => sqn (Xof g)) =
-          fun g => ∑ i : Fin p, ∑ j : Fin 1, g (i, j) * g (i, j) :=
-        funext fun g => by simp [sqn, frob, Xof]
-      rw [heq]
-      exact Finset.measurable_sum _ fun i _ => Finset.measurable_sum _ fun j _ =>
-        (measurable_pi_apply (i, j)).mul (measurable_pi_apply (i, j))
-    have hXof : Measurable (fun g : Fin p × Fin 1 → ℝ => Xof g) :=
-      measurable_pi_iff.2 fun i => measurable_pi_iff.2 fun j => measurable_pi_apply (i, j)
-    exact (measurable_const.div hsqn.sqrt).smul hXof
-  exact (Measure.isProbabilityMeasure_map_iff hmeas.aemeasurable).2 inferInstance
 
 private lemma measurable_update_mul {p M : ℕ} (i : Fin M) (O : Matrix (Fin p) (Fin p) ℝ) :
     Measurable (fun code : Fin M → Mat p 1 => Function.update code i (O * code i)) := by
@@ -865,55 +686,6 @@ private lemma codeMeas_update_orth {p M : ℕ} (i : Fin M) {O : Matrix (Fin p) (
   by_cases hji : j = i
   · subst hji; simp only [F, ite_true]; exact shellUnif_map_orth hO
   · simp only [F, hji, ite_false]; exact Measure.map_id
-
-private lemma ae_sqn_shellUnif {p : ℕ} (hp : 0 < p) :
-    ∀ᵐ R ∂shellUnif p, sqn R = p := by
-  have hmeas : Measurable (fun g : Fin p × Fin 1 → ℝ => (√(p : ℝ) / √(sqn (Xof g))) • Xof g) := by
-    have hsqn : Measurable (fun g : Fin p × Fin 1 → ℝ => sqn (Xof g)) := by
-      have heq : (fun g : Fin p × Fin 1 → ℝ => sqn (Xof g)) =
-          fun g => ∑ i : Fin p, ∑ j : Fin 1, g (i, j) * g (i, j) :=
-        funext fun g => by simp [sqn, frob, Xof]
-      rw [heq]
-      exact Finset.measurable_sum _ fun i _ => Finset.measurable_sum _ fun j _ =>
-        (measurable_pi_apply (i, j)).mul (measurable_pi_apply (i, j))
-    have hXof : Measurable (fun g : Fin p × Fin 1 → ℝ => Xof g) :=
-      measurable_pi_iff.2 fun i => measurable_pi_iff.2 fun j => measurable_pi_apply (i, j)
-    exact (measurable_const.div hsqn.sqrt).smul hXof
-  have hms : MeasurableSet {R : Mat p 1 | sqn R = p} := by
-    have hcont : Continuous (fun R : Mat p 1 => sqn R) := by
-      have heq : (fun R : Mat p 1 => sqn R) = fun R => ∑ i : Fin p, ∑ j : Fin 1, R i j * R i j :=
-        funext fun R => by simp [sqn, frob]
-      rw [heq]
-      exact continuous_finsetSum Finset.univ fun i _ => continuous_finsetSum Finset.univ fun j _ =>
-        (continuous_mat_entry i j).mul (continuous_mat_entry i j)
-    exact isClosed_eq hcont continuous_const |>.measurableSet
-  rw [shellUnif, ae_map_iff hmeas.aemeasurable hms]
-  have hne0 : ∀ᵐ g ∂(gaussV (E := Fin p × Fin 1) 1), g (⟨0, hp⟩, 0) ≠ 0 := by
-    have hmp : MeasurePreserving (fun g : Fin p × Fin 1 → ℝ => g (⟨0, hp⟩, 0))
-        (gaussV (E := Fin p × Fin 1) 1) (ProbabilityTheory.gaussianReal 0 1) :=
-      measurePreserving_eval (fun _ : Fin p × Fin 1 => ProbabilityTheory.gaussianReal 0 1) (⟨0, hp⟩, 0)
-    have h0 : ProbabilityTheory.gaussianReal (0 : ℝ) 1 {(0 : ℝ)} = 0 := by
-      rw [ProbabilityTheory.gaussianReal_of_var_ne_zero 0 one_ne_zero]
-      simp
-    have hpre : (gaussV (E := Fin p × Fin 1) 1) {g | g (⟨0, hp⟩, 0) = 0} = 0 := by
-      have : {g : Fin p × Fin 1 → ℝ | g (⟨0, hp⟩, 0) = 0} =
-          (fun g : Fin p × Fin 1 → ℝ => g (⟨0, hp⟩, 0)) ⁻¹' {(0 : ℝ)} := rfl
-      rw [this, hmp.measure_preimage (MeasurableSet.singleton 0).nullMeasurableSet, h0]
-    exact ae_iff.2 (by simpa using hpre)
-  filter_upwards [hne0] with g hg
-  have hpos : 0 < sqn (Xof g) := by
-    simp only [sqn, frob, Xof, Matrix.of_apply]
-    have h1 : 0 < g (⟨0, hp⟩, 0) * g (⟨0, hp⟩, 0) := mul_self_pos.2 hg
-    have h2 : g (⟨0, hp⟩, 0) * g (⟨0, hp⟩, 0) ≤
-        ∑ i : Fin p, ∑ j : Fin 1, g (i, j) * g (i, j) := by
-      refine le_trans ?_ (Finset.single_le_sum (fun i _ =>
-        Finset.sum_nonneg fun j _ => mul_self_nonneg (g (i, j))) (Finset.mem_univ (⟨0, hp⟩ : Fin p)))
-      exact Finset.single_le_sum (fun j _ => mul_self_nonneg (g (⟨0, hp⟩, j))) (Finset.mem_univ (0 : Fin 1))
-    linarith
-  have hsqn_smul : ∀ (c : ℝ) (M : Mat p 1), sqn (c • M) = c ^ 2 * sqn M := fun c M => by
-    simp only [sqn, frob, Matrix.smul_apply, smul_eq_mul, Finset.mul_sum]
-    refine Finset.sum_congr rfl fun i _ => Finset.sum_congr rfl fun j _ => by ring
-  rw [hsqn_smul, div_pow, sq_sqrt (Nat.cast_nonneg p), sq_sqrt hpos.le, div_mul_cancel₀ _ hpos.ne']
 
 private lemma ae_sqn_Xlaw_mul_pos {n p : ℕ} (hn : 0 < n) (hp : 0 < p) {R : Mat p 1} (hR : sqn R = p) :
     ∀ᵐ X ∂Xlaw n p, 0 < sqn (X * R) := by
@@ -2040,49 +1812,9 @@ theorem cor_hierend {α γ : ℝ} {n p r : ℕ} (hα : 1 < α) (hγ : 0 < γ) (h
     linarith
   exact ⟨hpd_pos, hc_nonneg, hS_eq, hS_pos, cor_hierend_params hα hγ⟩
 
-/-- **`cor:hierad`** (conditional adaptive upper bound), in the following reading. Pure code, `r = 1`, constant
-`A = (A₀, A₁)`, `κ ≥ κ*`; along the sequence, `β_j → ∞`, `δ_j → 0`, `δ_j`-nets `N_j` of `𝕊_L` with
-`|N_j| ≤ (3/δ_j)^n`, `λ_j ↓ κ`, and rates `B₀(·)` with values in `[0,1]` that are self-consistent
-(`B₀(t)` is the mean `R`-overlap of replicas in different blocks); if `(1/n) ∫₀¹ Cov_{t,0}(Γ_L,Γ_R) dt → 0`, then
-`limsup E V₁/n ≤ sup_{B₀ ∈ [0,1)} 𝖯(A₀, A₁ − A₀, B₀, κ)`. -/
-theorem cor_hierad {α γ κ A0 A1 : ℝ} {n p a : ℕ → ℕ} (hα : 1 < α) (hγ : 0 < γ) (hs : Sizes α n p)
-    (hκ : kstar α γ ≤ κ) (hA : 0 ≤ A0 ∧ A0 < A1) (β lams δ : ℕ → ℝ) (hβ : Tendsto β atTop atTop)
-    (hδ : Tendsto δ atTop (𝓝 0)) (hlam : (∀ j, κ < lams j) ∧ Tendsto lams atTop (𝓝 κ))
-    (NL : ∀ j, Fin (a j) → Mat (n j) 1) [∀ j, NeZero (a j)]
-    (hNL : ∀ j, 0 < δ j ∧ (a j : ℝ) ≤ (3 / δ j) ^ n j ∧ IsNet (n j) (shell (n j) one1) (NL j) (δ j))
-    (B0 : ∀ j, (Fin (Mcode γ (p j)) → Mat (p j) 1) → ℝ → ℝ)
-    (hB0 : ∀ j code, Measurable (B0 j code) ∧ ∀ t, B0 j code t ∈ Set.Icc (0 : ℝ) 1)
-    (hself : ∀ j code t, t ∈ Set.Icc (0 : ℝ) 1 → B0 j code t =
-      hierPair (r := 1) (NL j) code (fun _ _ => 0) (two 0 κ) (β j) (lams j)
-        (adProf (fun _ => two A0 A1) (fun s => two (B0 j code s) 1)) t
-        (fun l x y => if l = 0 then frob (code x.2) (code y.2) / p j else 0) / (κ / lams j))
-    (hcov : Tendsto (fun j => (∫ code, (∫ t in (0 : ℝ)..1,
-      (hierPair (r := 1) (NL j) code (fun _ _ => 0) (two 0 κ) (β j) (lams j)
-        (adProf (fun _ => two A0 A1) (fun s => two (B0 j code s) 1)) t
-        (fun l x y => if l = 0 then frob ((NL j) x.1) ((NL j) y.1) / n j * (frob (code x.2) (code y.2) / p j)
-          else 0) / (κ / lams j) -
-       hierPair (r := 1) (NL j) code (fun _ _ => 0) (two 0 κ) (β j) (lams j)
-        (adProf (fun _ => two A0 A1) (fun s => two (B0 j code s) 1)) t
-        (fun l x y => if l = 0 then frob ((NL j) x.1) ((NL j) y.1) / n j else 0) / (κ / lams j) * B0 j code t))
-      ∂codeMeas (p j) (Mcode γ (p j))) / n j) atTop (𝓝 0)) :
-    LimsupLe (fun j => (∫ x, PureCode.v1 γ n p j x ∂PureCode.μ γ n p j) / n j)
-      (sSup {v | ∃ B0' ∈ Set.Ico (0 : ℝ) 1, v = Pform α γ A0 (A1 - A0) B0' κ}) := by
-  sorry
+/- `cor:hierad` is stated and proved in `Limit/HierAdUp.lean`. -/
 
-/-- **`prop:rootcond`** (the root is the condensate), the identities and the condensation. Below the window
-(`s_q < 1 − α^{-1/2}`), with `m = 1 − c_{s_q}` the condensed fraction of `thm:twophase` and `m_L = w'₋m/s_q`:
-`m = B₀*`, `m_L = A₀*`; and conditionally on `uᵀW'u ≈ s_q`, `(u·e₁)² → m` for a bottom unit eigenvector `e₁` of
-`W'` (in probability over `X`, for the uniform `u`). The statements of `prop:rootcond` on the pair overlaps of the
-optimal cascade and of near-minimal codewords are not stated here (see `docs/paper3.md`). -/
-theorem prop_rootcond {α γ : ℝ} {n p : ℕ → ℕ} (hα : 1 < α) (hγ : 0 < γ) (hs : Sizes α n p)
-    (hbelow : sq α γ < 1 - α ^ (-(1 / 2 : ℝ))) :
-    let m := 1 - cs α (sq α γ)
-    m = B0star α γ ∧ wm α * m / sq α γ = A0star α γ ∧
-    ∀ ε > 0, ∃ ε' > 0, ProbTo1 (fun j => Xlaw (n j) (p j)) fun j => {X |
-      ∀ e₁ : Mat (p j) 1, sqn e₁ = 1 → Wprime α X * e₁ =
-          (sInf (Set.range (isHermitian_conjTranspose_mul_self (α ^ (-(1 / 2 : ℝ)) • X)).eigenvalues)) • e₁ →
-        (unitUnif (p j)).real {u | |quadF (Wprime α X) u - sq α γ| ≤ ε' ∧ ε < |frob u e₁ ^ 2 - m|} ≤
-          ε * (unitUnif (p j)).real {u | |quadF (Wprime α X) u - sq α γ| ≤ ε'}} := by
-  sorry
+/- `prop:rootcond`, the condensation clause (`prop_rootcond_b`), is stated and proved in `Limit/RootCond.lean`,
+conditional on the cited edge inputs `EdgeGap` and `EdgeStieltjes`. -/
 
 end FrozenCGMT.Limit

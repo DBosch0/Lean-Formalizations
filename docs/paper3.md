@@ -3,14 +3,13 @@
 <a id="paper-III"></a>
 # Paper III — The Limit of Non-Convex Gaussian Min–Max Problems: First Moments, the Spectrum, and Condensation
 
-**Status: in progress (35 of 65 statements proved, 30 stubs remaining).** Every rigorous claim of `paper3.tex` is stated in Lean, in
-`FrozenCGMT/Limit/`. `Limit/Setting.lean` (`lem_process`), `Limit/MP.lean` (`lem_mp`, `lem_mpinv`, `lem_rootrep`, `thm_twophase`),
-`Limit/Codes.lean` (`prop_fm_finite`, `prop_fm`, `prop_rotinv_finite`, `prop_rotinv`), `Limit/SecMom.lean` (`thm_secmom`, `cor_secmom`, `cor_restricted_finite`, `cor_restricted`, `prop_fixedcode_a`),
-`Limit/Cube.lean` (`lem_lifted1`, `prop_cubelift`, `prop_cube1rsb`), `Limit/Perceptron.lean` (`prop_frozenkm`, `lem_frozenred`, `cor_frozencap`, `prop_percval`),
-`Limit/Transport.lean` (`lem_interp`, `prop_deriv`, `cor_monotone`, `cor_monotone_compact`, `thm_path`, `def_c_wellposed`,
-`cor_bounds`, `thm_char`, `prop_fourpoint`, `prop_inner`), and `Limit/Hier.lean` (`prop_hierend`, `cor_hierend`)
-are proved with zero `sorry`s and zero custom axioms; the remaining statements are stubs with proof `sorry` (apart from the
-helper `Mcode_pos`). All files build with no errors and are imported by `FrozenCGMT.lean`. `scratch/Axioms.lean` lists every claim.
+**Status: complete.** Every rigorous claim of `paper3.tex` is stated and proved in Lean, in `FrozenCGMT/Limit/`, with no
+`sorry` and no custom axiom. Two kinds of cited results enter as explicit hypotheses:
+
+- Panchenko's synchronization theorem (`SyncFact`), in `thm_sympath`, `cor_kbounds` and `prop_cone` when `k > 1`;
+- two facts on the edge of the spectrum (`EdgeGap`, `EdgeStieltjes`), in `prop_rootcond_b` only.
+
+All files are imported by `FrozenCGMT.lean`, and `scratch/Axioms.lean` lists every claim. The table below gives the file of each.
 
 Statements were transcribed from `paper3.tex` (the paper version, not `notes/paper3_notes.tex`). The Lean names
 follow the paper's labels (`thm:hierid` ↦ `thm_hierid`). Where one label holds several statements, the Lean name has
@@ -39,7 +38,8 @@ The headers of the files give the details. In brief:
 - *Marchenko–Pastur.* `mpLaw' α` is given by its density (`MP.lean`). The rates `I`, `I_q`, `s_γ`, `s_q`, `c_s` are
   explicit `sInf`/`sSup` expressions.
 - *Haar measures and the SVD* (`Spectral.lean`). These enter through invariance (`IsHaarO`, `IsHaarSO`) and an
-  abstract model `UΔVᵀ` of `X` (`SVDModel`). Conditional probabilities given `𝔖 = σ(Δ, det U, det V)` are
+  abstract model `UΔVᵀ` of `X` (`SVDModel`; `U`, `V`, `Δ` mutually independent, stated as `(U,V) ⊥ Δ` and
+  `U ⊥ (V,Δ)`). Conditional probabilities given `𝔖 = σ(Δ, det U, det V)` are
   conditional expectations with respect to a `comap` σ-algebra.
 - *Angular rates* take values in `EReal`, with `−(1/p) log 0 = +∞`.
 - *Nested Gibbs measures* (`Transport.lean`, `Hier.lean`) are Paper II's `Fnest`, `wt`, `avgPair` and `avgSame`.
@@ -54,9 +54,26 @@ The headers of the files give the details. In brief:
 - *Departures from the paper* (each is noted in the docstring):
   - `cor:kbounds` asks inner positivity for every net, which is at least as strong as the paper's hypothesis.
   - `cor:hiersign` and `cor:hierad` fix the nets as explicit sequences of points.
+  - `prop:hierad` and `cor:hierad` take the rates continuous (`AdRates.cont`, `Continuous (B0 j code)`); the paper
+    took them measurable before 2026-12-20 and now asks for continuity too (see "Proof of `prop:hierad`").
   - In `Hier.lean` the infima over `τ²` are taken over `τ² > 0`.
   - `prop:rootcond` states the identities `m = B₀*`, `m_L = A₀*` and the condensation of near-minimal directions on
-    `e₁`. Its statements about the pair overlaps of the optimal cascade are not stated.
+    `e₁`. Its statements about the pair overlaps of the optimal cascade are not stated. It is split in two
+    (2026-12-20): `prop_rootcond_a` (the identities `B₀* = m`, `A₀* = w'₋m/s_q` below the window, proved, in
+    `HierSupInf.lean`) and `prop_rootcond_b` (the condensation clause, proved in `RootCond.lean` given the edge inputs).
+    The condensation clause needs more than the paper's proof gives (found 2026-12-21): `(u·e₁)² → m` for a bottom
+    eigenvector `e₁` requires `p(λ₂ − λ₁) → ∞` in probability. If the bottom gap were `O(1/p)`, the tilted measure would
+    put a positive fraction of the condensate on `e₂`. The true gap is of order `p^{−2/3}` (soft-edge fluctuations), but
+    that is an edge-of-spectrum input which is neither in the paper's proof nor in Mathlib. Resolved (2026-12-21) as for
+    `SyncFact` in Paper II: the inputs are the hypotheses `EdgeGap` and `EdgeStieltjes`, and the paper's proof now states
+    them as (E1)–(E2) with citations (see "Proof of `prop:rootcond`(b)").
+  - `lem_qradial` lives in `Limit/QRadial.lean`, not `Spectral.lean`: it needs the spectral law of `W'`
+    (`Limit/SpecLaw.lean`), which imports `Spectral.lean`. The statement is the paper's. The proof of (b) differs
+    in its details from the paper's: see "Proof of `lem:qradial`" below.
+  - `prop_remclassq` lives in `Limit/RemClassQ.lean` and `prop_allcodes_a`, `prop_allcodes_cube`, `prop_allcodes_b`
+    in `Limit/AllCodes.lean`, not `Spectral.lean`, since they use `lem_qradial`. The statements are the paper's.
+    `prop:allcodes` is proved by a route that avoids `cor:spectral`: see "Proof of `prop:remclassq` and
+    `prop:allcodes`" below.
   - In `Perceptron.lean`, `sinf α = inf_{q ∈ [0,1)} s_α(q)` is valued in `EReal` (rather than `ℝ`), since `s_α(q) → -∞`
     as `q → 1⁻` for `α > 4/π` (where `Real.sInf` would return `0`).
   - `lem:frozenred` bounds `(κ/n)𝒫^sh_1` for every `n` by `G` at the finite ratio `n/p` (`Gfz (n_j/p_j)`), and by
@@ -66,11 +83,28 @@ The headers of the files give the details. In brief:
     inequality `1 − a/2 ≤ (1 − a)^{1/2}` previously used in Step 3 goes the wrong way and was replaced by convexity of
     `u ↦ u^M` on `[0, ∞)` (`M ≥ 1`), and uniform integrability of `(V₁/n − v_n)_+` is established via the single-candidate
     upper bound `V₁ ≤ Φ₁(XR₁)`.
+  - `thm:hiersupinf` is split in two (2026-12-20): `thm_hiersupinf` is the variational statement (the sup–inf, the
+    optimal parameters, and also `τ²_min > 0`), and `thm_hiersupinf_lim` is the clause `lim E V₁/n = √s_q`, which the
+    paper derives from `prop:allcodes`(b). Since `prop_allcodes_b` needs distinct sizes, `thm_hiersupinf_lim`
+    (`Limit/HierLim.lean`, 2026-12-21) argues along subsequences on which `p` is strictly increasing
+    (`PureCode.tendsto_integral_code`); the paper's proof now says so.
+  - `lem_frozen_b` (`Limit/HierLim.lean`, 2026-12-21) holds for any sizes with `n/p → α` (the paper takes `n = αp`): the
+    scale is `m = √(nαp)` instead of `n`. It replaces the paper's conditional Markov inequality by the tangent-line form of
+    Jensen's inequality over the code given `X` (`integral_log_le`), applied to `S₊ + e^{−λm}`. The slab sum stops at the
+    first grid point `≥ 1` (`slab_pt`, `frozen_avg_bound`). `P(V₁ < m(x_q − η)) → 0` is `prop:allcodes`(a) averaged over
+    the code (`pure_lower_tail`); the paper's proof now names this averaging step.
   - `prop:plantedub` takes `ê`, `f̂` to be the first basis vectors. For deterministic codes this is no loss of
     generality.
+  - `prop_fixedcode_b`, `thm_spread_random` and `prop_allcodes_b` (random codes, almost surely) assume that the sizes
+    `p_j` are distinct (`Function.Injective p`) and that each `code j` is a.e.-measurable. The paper indexes the codes
+    by `p`, one code for each `p`, so distinct sizes are implicit there; `paper3.tex` now says so (2026-12-19). Without
+    it the statements are false: `Sizes` lets a value of `p` repeat any finite number of times, and with independent
+    codes a fixed-`p` event of positive probability (all codewords in one cap) then occurs infinitely often.
+    Measurability is needed because Mathlib's image of a non-measurable map is a Dirac mass, so the law hypothesis
+    `P.map (code j) = codeMeas …` alone does not make `code j` a random variable.
 
 <a id="paper-III-outline"></a>
-## Outline: what needs to be proven
+## Claim by claim
 
 Each row gives a claim, its Lean name(s), and the claims that the paper's proof uses (extracted from the `\cref`s
 inside the proof, main text or `app:proofs`). Outside results (Gordon's inequality, Paper II's `thm:mgordon`, the
@@ -86,35 +120,36 @@ Bai–Yin theorem, Hoeffding, Chebyshev, Prokhorov, …) are not listed.
 | `lem:rootrep` (Root representation of the quenched rate) | `lem_rootrep` | `lem:mpinv` | **proved** |
 | `thm:twophase` (Two-phase form of the quenched rate) | `thm_twophase` | `lem:mp`, `lem:rootrep` | **proved** |
 | **`Limit/Codes.lean`** (sec:firstmoment) | | | |
-| `prop:code` (Random spherical codes) | `prop_code` | `lem:process`, `lem:mp` | stub |
+| `prop:code` (Random spherical codes) | `prop_code` | `lem:process`, `prop:fixedcode` | proved (`Limit/PureCode.lean`) |
 | `prop:fm` (A shared first-moment bound) | `prop_fm_finite`, `prop_fm` | `lem:process` | **proved** |
 | `prop:rotinv` (Inner positivity for rotation-invariant landscapes; every k) | `prop_rotinv_finite`, `prop_rotinv` | `lem:process`, `prop:fm` | **proved** |
-| `lem:radial` (Quenched radial large deviations) | `lem_radial` | `prop:code`, `lem:mp` | stub |
-| `prop:remclass` (First-moment limit for random codes with invariant landscapes) | `prop_remclass` | `lem:process`, `lem:radial`, `prop:rotinv` | stub |
+| `lem:radial` (Quenched radial large deviations) | `lem_radial` | `lem:process`, `thm:secmom`, `prop:fixedcode` (pair bound) | proved (`Limit/Radial.lean`) |
+| `prop:remclass` (First-moment limit for random codes with invariant landscapes) | `prop_remclass` | `lem:process`, `lem:radial`, `prop:rotinv` | proved (`Limit/RemClass.lean`) |
 | **`Limit/SecMom.lean`** (sec:secmom) | | | |
 | `thm:secmom` (First and second moment with concentration) | `thm_secmom` | — | **proved** |
 | `cor:secmom` (Identification under a two-replica condition) | `cor_secmom` | `thm:secmom`, `prop:fm` | **proved** |
+| `cor:secmompos` (Inner positivity under a two-replica condition) | `cor_secmompos` | `cor:secmom`, `prop:fm` | **proved** |
 | `cor:restricted` (Restricted second moment) | `cor_restricted_finite`, `cor_restricted` | `thm:secmom`, `cor:secmom` | **proved** |
-| `prop:fixedcode` (Fixed spherical codes) | `prop_fixedcode_a` (**proved**), `prop_fixedcode_b` (stub) | `cor:secmom` | partial |
+| `prop:fixedcode` (Fixed spherical codes) | `prop_fixedcode_a`, `prop_fixedcode_b` | `cor:secmom` | **proved** (b: `Limit/Overlap.lean`) |
 | **`Limit/Spectral.lean`** (sec:spectral) | | | |
-| `lem:qradial` (Quenched radial large deviations, all regimes) | `lem_qradial` | `lem:radial`, `prop:code`, `lem:mp` | stub |
-| `prop:remclassq` (Random codes with invariant landscapes, all regimes) | `prop_remclassq` | `prop:remclass`, `lem:qradial`, `lem:radial` | stub |
-| `prop:finiterank` (Finite-rank landscapes) | `prop_finiterank` | `prop:remclassq` | stub |
-| `thm:spectral` (Spectral first and second moment) | `thm_spectral` | `thm:secmom` | stub |
-| `cor:spectral` (Spectral identification) | `cor_spectral` | `prop:fm`, `thm:secmom` | stub |
-| `prop:allcodes` (All spherical codes, every rate) | `prop_allcodes_a`, `prop_allcodes_cube`, `prop_allcodes_b` | `thm:spectral`, `lem:qradial`, `cor:spectral` | stub |
-| `lem:pairangle` (Pairs at a fixed angle, given the spectrum) | `lem_pairangle` | — | stub |
-| `lem:ranktwo` (Pairs given the spectrum: a lower bound) | `lem_ranktwo` | `lem:qradial`, `lem:pairangle` | stub |
-| `thm:spread` (Spread codes, every rate) | `thm_spread`, `thm_spread_random` | `prop:allcodes`, `cor:spectral`, `lem:qradial`, `thm:spectral`, `lem:pairangle` | stub |
+| `lem:qradial` (Quenched radial large deviations, all regimes) | `lem_qradial` | `lem:radial`, `prop:code`, `lem:mp` | **proved** (`Limit/QRadial.lean`) |
+| `prop:remclassq` (Random codes with invariant landscapes, all regimes) | `prop_remclassq` | `prop:remclass`, `lem:qradial`, `lem:radial` | **proved** (`Limit/RemClassQ.lean`) |
+| `prop:finiterank` (Finite-rank landscapes) | `prop_finiterank` | `prop:remclassq`, `prop:remclass` | **proved** (`Limit/FiniteRank.lean`) |
+| `thm:spectral` (Spectral first and second moment) | `thm_spectral_i` (**proved**, `Limit/SpectralI.lean`, bound with `n + p`, `c₀ = 1/96`), `thm_spectral_ii` (**proved**), `thm_spectral_iii` (**proved**, `Limit/SpectralIII.lean`, `n ≥ 2`) | `thm:secmom`; (i): coset concentration (`Limit/HaarConc.lean`); (iii): Haar measure (`Limit/Haar.lean`) | **proved** |
+| `cor:spectral` (Spectral identification) | `cor_spectral` | `thm:spectral`(i)–(ii), Gaussian concentration (`thm:secmom`(i)), operator-norm tail | **proved** (`Limit/CorSpectral.lean`) |
+| `prop:allcodes` (All spherical codes, every rate) | `prop_allcodes_a`, `prop_allcodes_cube`, `prop_allcodes_b` | `lem:qradial`, `thm:secmom` (the paper: `thm:spectral`, `cor:spectral`) | **proved** (`Limit/AllCodes.lean`) |
+| `lem:pairangle` (Pairs at a fixed angle, given the spectrum) | `lem_pairangle` | — | **proved** (`Limit/PairAngle.lean`) |
+| `lem:ranktwo` (Pairs given the spectrum: a lower bound) | `lem_ranktwo` | `lem:qradial`, `lem:pairangle` | **proved** (`Limit/RankTwo.lean`; joint tilt instead of interlacing; `R_q` clause for `s ∈ (w'₋,w'₊)`) |
+| `thm:spread` (Spread codes, every rate) | `thm_spread` (**proved**, `Limit/Spread.lean`), `thm_spread_random` (**proved**) | `prop:allcodes`(a), `lem:qradial`, `cor:restricted`, `thm:secmom`, the proof of `lem:pairangle` (in the Gaussian model, `pairX`) | **proved** |
 | **`Limit/Edge.lean`** (end of sec:spectral) | | | |
-| `thm:edgeub` (Upper bound by edge conditioning) | `thm_edgeub` | `lem:mp`, `prop:code`, `prop:fixedcode`, `thm:twophase`, `lem:radial`, `thm:secmom` | stub |
-| `prop:plantedub` (Planted model, fixed codes) | `prop_plantedub` | `thm:edgeub`, `prop:fixedcode` | stub |
+| `thm:edgeub` (Upper bound by edge conditioning) | `thm_edgeub` | `thm:hiersupinf` limit clause (`thm_hiersupinf_lim`, from `prop:allcodes`(b)) | **proved** (`Limit/Planted.lean`; statement only, not the edge route) |
+| `prop:plantedub` (Planted model, fixed codes) | `prop_plantedub` | `prop:fixedcode`(a) | **proved** (`Limit/Planted.lean`) |
 | **`Limit/Cube.lean`** (sec:cube) | | | |
-| `thm:cubelm` (The hypercube: a local-minimum first moment) | `thm_cubelm` | — | stub |
+| `thm:cubelm` (The hypercube: a local-minimum first moment) | `thm_cubelm` | — | **proved** (`Limit/CubeLM.lean`) |
 | `lem:lifted1` (One-level lifted Gordon inequality) | `lem_lifted1` | `thm:hierid`, `lem:interp` | **proved** |
 | `prop:cubelift` (A lifted lower bound for the hypercube) | `prop_cubelift` | `cor:hiersign`, `lem:lifted1`, `thm:secmom`, `cor:secmom` | **proved** |
 | `prop:cube1rsb` (The lifted bound is a 1RSB critical point) | `prop_cube1rsb` | — | **proved** |
-| `prop:cubesm` (A restricted second moment for the hypercube) | `prop_cubesm` | `thm:cubelm`, `cor:restricted` | stub |
+| `prop:cubesm` (A restricted second moment for the hypercube) | `prop_cubesm` | `thm:cubelm`, `cor:restricted` | **proved** (`Limit/CubeSM.lean`) |
 | **`Limit/Perceptron.lean`** (rem:perceptron ff.) | | | |
 | `prop:frozenkm` (Frozen functional and replica-symmetric entropy) | `prop_frozenkm` | — | **proved** |
 | `lem:frozenred` (The frozen limit of the perceptron functional) | `lem_frozenred` | — | **proved** |
@@ -130,43 +165,195 @@ Bai–Yin theorem, Hoeffding, Chebyshev, Prokhorov, …) are not listed.
 | `thm:char` (Characteristic representation; k=1) | `thm_char` | `prop:deriv`, `def:c`, `cor:monotone` | **proved** |
 | `prop:fourpoint` (A four-point example) | `prop_fourpoint` | `def:c` | **proved** |
 | `prop:inner` (The L-side enrichment carries an inner term) | `prop_inner` | — | **proved** |
-| `thm:sympath` (Symmetric path identity; k\ge1) | `thm_sympath` | `thm:path` | stub (modulo `SyncFact`) |
-| `cor:kbounds` (Upper bounds for k\ge1) | `cor_kbounds` | `thm:sympath` | stub (modulo `SyncFact`) |
-| `prop:cone` (Sign-constrained inner sets) | `prop_cone` | `thm:sympath`, `cor:kbounds` | stub (`k = 1`; `k > 1` modulo `SyncFact`) |
+| `thm:sympath` (Symmetric path identity; k\ge1) | `thm_sympath` | `thm:path` | **proved** modulo `SyncFact` (`Limit/SymPath.lean`; `thm_sympath'` for `k = 1` without it) |
+| `cor:kbounds` (Upper bounds for k\ge1) | `cor_kbounds` | `thm:sympath` | **proved** modulo `SyncFact` (`Limit/SymPath.lean`) |
+| `prop:cone` (Sign-constrained inner sets) | `prop_cone` | `thm:sympath`, `cor:kbounds` | **proved** (`k = 1`; `k > 1` modulo `SyncFact`; `Limit/SymPath.lean`) |
 | **`Limit/Hier.lean`** (sec:hier) | | | |
 | `thm:hierid` (Hierarchical identity) | `thm_hierid` | `lem:interp` | **proved** (`Limit/HierId.lean`) |
 | `cor:hierub` (Conditional glassy upper bound) | `cor_hierub` | `thm:hierid` | **proved** (`Limit/HierId.lean`) |
-| `lem:hiercode` (The shared-X functional of the pure code) | `lem_hiercode` | — | stub |
-| `thm:hiersupinf` (The sup–inf is the limit) | `thm_hiersupinf` | `lem:rootrep`, `prop:allcodes` | stub |
-| `prop:hiercoupled` (The shared-X functional of the coupled code) | `prop_hiercoupled` | `lem:hiercode`, `thm:hiersupinf` | stub |
-| `cor:hiersign` (The remainder of the pure code) | `cor_hiersign` | `thm:hierid`, `lem:hiercode`, `prop:allcodes`, `thm:hiersupinf` | stub |
+| `lem:hiercode` (The shared-X functional of the pure code) | `lem_hiercode` | — | **proved** (`Limit/HierCode.lean`, `Limit/HierCodeFin.lean`) |
+| `thm:hiersupinf` (The sup–inf is the limit) | `thm_hiersupinf` (`Limit/HierSupInf.lean`), `thm_hiersupinf_lim` (`Limit/HierLim.lean`) | `lem:rootrep`, `prop:allcodes` | **proved** |
+| `prop:hiercoupled` (The shared-X functional of the coupled code) | `prop_hiercoupled` | `lem:hiercode`, `thm:hiersupinf` | **proved** (`Limit/HierCoup.lean`) |
+| `cor:hiersign` (The remainder of the pure code) | `cor_hiersign` | `thm:hierid`, `lem:hiercode`, `prop:allcodes`, `thm:hiersupinf` | **proved** (`Limit/HierSign.lean`) |
 | `prop:hierend` (The integrand at t=1) | `prop_hierend` | `thm:hierid` | **proved** |
 | `cor:hierend` (Wrong sign at t=1 for the pure code) | `cor_hierend` | `thm:hiersupinf` | **proved** |
-| `prop:hierad` (Adaptive identity) | `prop_hierad` | `thm:hierid` | stub |
-| `cor:hierad` (Conditional adaptive upper bound) | `cor_hierad` | — | stub |
-| `prop:rootcond` (The root is the condensate) | `prop_rootcond` | `lem:qradial`, `lem:mpinv`, `cor:hierend`, `thm:hiersupinf` | stub |
+| `prop:hierad` (Adaptive identity) | `prop_hierad` | `thm:hierid` | **proved** (`Limit/HierAd.lean`; continuous rates) |
+| `lem:frozen` (Frozen soft minimum) | `lem_frozen_a` (`Limit/HierSupInf.lean`), `lem_frozen_b` (`Limit/HierLim.lean`) | `thm:hiersupinf`, `lem:rootrep`, `lem:qradial`, `prop:allcodes` | **proved** |
+| `cor:hierad` (Conditional adaptive upper bound) | `cor_hierad` | `prop:hierad`, `lem:frozen`, `lem:hiercode` | **proved** (`Limit/HierAdUp.lean`) |
+| `prop:rootcond` (The root is the condensate) | `prop_rootcond_a` (**proved**), `prop_rootcond_b` (**proved** given `EdgeGap`, `EdgeStieltjes`; `Limit/RootCond.lean`) | `lem:qradial`, `lem:mpinv`, `cor:hierend`, `thm:hiersupinf` | **proved** (condensation clause conditional on cited edge inputs; pair-overlap statements not stated) |
 
-Count: 57 labelled claims, 65 Lean statements (34 proved, 31 stubs remaining, plus the proved helper `Mcode_pos`).
+Count: 58 labelled claims, and the definition `def:c`; all are proved.
 
-## Suggested order and existing infrastructure
+## Notes on the proofs
 
-1. **Deterministic analysis first.** These need no probability: `lem:mp`, `lem:mpinv`, `lem:rootrep`,
-   `thm:twophase`, `prop:cube1rsb`, `prop:frozenkm`, `def:c` and `prop:hierend` (algebra over the cascade),
-   `cor:hierend` (the identity part), and the closed forms in `thm:hiersupinf` (given `lem:hiercode`). Paper I's
-   `Ridge/MPDensity`, `Ridge/Stieltjes` and `Ridge/MPAS` already give the Marchenko–Pastur density and Stieltjes
-   transform; they may need a change of normalisation.
-2. **Finite-`n` Gaussian identities.** Next come `lem:process`, `prop_fm_finite`, `prop_rotinv_finite`,
-   `lem:interp`, `prop:deriv`, `thm:path`, `prop:inner`, `thm:hierid`, `prop:hierad` and `lem:lifted1`. They reuse
-   Paper II's derivative of the nested free energy (`Static/Nested`: `collect`, `dw`), its interpolation
-   (`Static/Interp`, `Static/RsbGauss`), and Gaussian integration by parts (`Gaussian/IBP`).
-3. **Moments.** Then `thm:secmom`, `cor:secmom`, `cor:restricted`, `prop:fixedcode`. These use Gaussian
-   concentration and the Paley–Zygmund inequality; Paper II proves Gaussian concentration in `L¹`
-   form for the proof of `thm:mgordon` (`Static/MGordon`).
-4. **Large deviations.** The radial lemmas `lem:radial` and `lem:qradial`, `prop:code`, `prop:remclass(q)`,
-   `thm:cubelm` and `prop:cubesm` (Cramér and tilting arguments), `lem:hiercode`, `lem:frozenred`, `prop:percval`.
-5. **Haar measure and the spectrum.** Last come `thm:spectral`, `lem:pairangle`, `lem:ranktwo`, `thm:spread` and
-   `thm:edgeub`. These need the bi-orthogonal invariance of `X`, which Mathlib does not have, and the Bai–Yin
-   theorem (Paper I proves `‖X‖ ≤ √α + 2` with high probability, `Gaussian/OpNorm`).
+### `lem:frozen` and the corrected `cor:hierad` (2026-12-20)
+
+The paper's `cor:hierad` rested on an unproved "frozen phase" claim. The error `𝗋` of `thm:hierid` is a priori
+`log M/λ = O(n)`, and the claim was that it is `o(n)` for `λ > κ*`. The paper now proves this as `lem:frozen`, and
+`cor:hierad` has a proof (Paper III, `app:adaptive`). Only the one-sided errors are needed: at `t = 0` the inner
+entropy `n log(3/δ)/β`, at `t = 1` `E[V₁ − F_λ]`.
+
+- `lem_frozen_a` (proved) is the linear bound `K(y²;B₀*) ≥ γ − ακ*(y − √s_q)` on `(0,1]`, and hence the bound for `I_q`
+  and `ακ*(1 − √s_q) ≥ γ`. It uses `dual_point` (strong duality for `I_h` by the IVT) and the tangent plane `Rin_tangent`.
+- `lem_frozen_b` (proved, `Limit/HierLim.lean`) is `E[V₁ − F_λ] = o(n)` for `λ > κ*`. Its lower bound on `F_λ` is a first
+  moment. Its upper bound on `V₁` is `prop:allcodes`(b) (through `thm_hiersupinf_lim`): the frozen claim is as hard as the
+  upper bound, so the corollary uses the spectral limit.
+- Two errors in the old `cor:hierad` were corrected in the paper, the notes and the Lean statement. First, the hypothesis
+  `(1/n)∫Cov_{t,0} dt → 0` was vacuous (Cov is O(1)), whereas the root term of the remainder is `(κn/2)∫Cov`; the
+  hypothesis is now `limsup ∫Cov ≤ c`, and the bound carries `κc/2`. Second, `λ_j ↓ κ` along the sequence is replaced
+  by a fixed `λ > κ`, with the error term `(1 + A₁)(λ − κ)`. The proof also needs uniform convergence of `𝒫^sh/n` in
+  `B₀`, because it is evaluated at an `n`-dependent `B̄₀`. This comes from the Lipschitz bound `0 ≤ Ψ_n' ≤ κn/2`, by
+  Gaussian integration by parts. The supremum is now over `B₀ ∈ [0,1]`.
+
+### Proof of `lem:qradial` (2026-12-20)
+
+`Limit/SpecLaw.lean` and `Limit/QRadial.lean` prove `lem_qradial` with no `sorry` (axioms `propext`,
+`Classical.choice`, `Quot.sound`).
+
+- *Spectral law of `W'` (`SpecLaw.lean`).* `cnt_upper` and `cnt_lower` give the eigenvalue counts: for every
+  `λ`, the fraction of eigenvalues of `XᵀX` below `αλ` tends in probability to `μ'(−∞, λ]`. They are deduced from
+  Paper I's almost-sure Marchenko–Pastur law (`Ridge/MPAS`) and transferred to every size sequence by
+  `seq_transfer`. `edge_up` (no eigenvalue above `α(w'₊ + δ)`) comes from the operator-norm tail
+  (`Gaussian/OpNorm`). `edge_low` (none below `α(w'₋ − δ)`) comes from Gordon's inequality for the smallest
+  singular value (`gordon_smin`).
+- *Empirical averages.* `emp_conv` gives `(1/p) Σ φ(λ_j/α) → ∫ φ dμ'` in probability for `φ` continuous on an
+  interval `[a,b]` containing the support. It uses a Riemann-grid bound (`integral_close_of_cdf`). The mean of `μ'`
+  is `1` (`integral_id_mpLaw'`, a semicircle integral).
+- *Reduction.* `qprob_eq_gauss`: in the eigenbasis, `P(uᵀW'u ∈ S | X)` is the Gaussian probability that
+  `Σ d_k z_k² / Σ z_k² ∈ S`.
+- *(a)* (`qradial_a_low`, `qradial_a_high`) follows the paper: exponential Chebyshev at a fixed `t ∈ T(r)` within
+  `ε/2` of the supremum, plus `emp_conv` for `log(1 + 2t(w − r))`. For `r = 1` the upper tail is trivial, since
+  `I_q(1) ≤ 0` (`Iq_one_le`).
+- *(b)* (`qradial_b`). One argument covers every `r`, condensed or not. Fix `t ∈ T(r)` and a point `e ≠ r` of the
+  support. Tilt every coordinate, `κ_k = 1 + 2t(d_k − r)`. Set apart one coordinate `k₀` whose eigenvalue is within
+  `δ` of `e` (`exists_eig_near`, from the counts). Put `z_{k₀}²` in a window of width `O(ηp)` that cancels the
+  tilted mean `M' = Σ_{k≠k₀} c_k/κ_k ≈ p m_r(t)` of the other coordinates. Control the other coordinates by
+  Chebyshev at scale `ηp` (`gauss_lower`, `qlower_finite`). This works when `e` lies on the side of `r` opposite to
+  the sign of `m_r(t)`. The cost is `L_r(t) + κ(e)|m_r(t)|/|e − r|` (`qradial_b_core`). `exists_good_tilt` then
+  chooses `t`:
+  - if `m_r` changes sign on `T(r)`, the intermediate value theorem (`m_r` is continuous by dominated convergence,
+    and `m_r(0) = 1 − r`) gives a zero `θ ∈ T(r)`. The cost is then `L_r(θ) ≤ I_q(r)`. No concavity or maximality
+    of `θ` is used;
+  - otherwise (the condensed case) take `e` the near edge and `t = (1 − s)t_e`. Then `κ(e) = s`, and `|m_r(t)|` is
+    bounded by `w'₊ − r` (resp. `r − w'₋`), so the extra cost is `O(s)`.
+  The paper's proof treats the interior and condensed cases separately and takes `t_p` through `λ₁`. The
+  formalisation differs in these details, but the paper's steps suffice; see the remark added after the paper's proof.
+
+### Proof of `prop:remclassq` and `prop:allcodes` (2026-12-20)
+
+`Limit/RemClassQ.lean` and `Limit/AllCodes.lean` prove both with no `sorry` (axioms `propext`, `Classical.choice`,
+`Quot.sound`).
+
+- *Facts about `I_q`* (`RemClassQ.lean`, section IqProps). `I_q` is non-increasing on `(w'₋, 1]`, non-decreasing on
+  `[1, w'₊)`, strictly decreasing below `1` where it is positive (`Iq_anti_low`, `Iq_mono_high`, `Iq_strict_low`),
+  and exceeds any level near the edges (`Iq_edge_low`, `Iq_edge_high`). The paper uses the first three without proof.
+- *`prop:remclassq`.* The lower tail (`remclassq_lower`) follows the proof of `prop:remclass`: a grid of radii between
+  the edge cut-offs, `lem:qradial`(a) on each cell, the Lipschitz shift `eq:psilip`, and the union bound. The scale
+  `|XR|²/n = c_p uᵀW'u` with `c_p = αp/n → 1` is handled explicitly (`sqn_mul_eq_quadF`, `scale_tendsto`). The upper
+  tail reuses the proof of `prop:remclass` for any radial rate (`upper_v1_of_rate`), fed by `lem:qradial`(b) in the
+  noise model (`qrad_gam_event`). The pure-code clause (`pure_thresholds`) computes `Λ_q⁻ = Λ_q⁺ = inf_{r ≤ x²} I_q(r)`
+  and compares it with `γ` through the monotonicity of `I_q` and `I_q(s_q) = γ`. The paper's proof now states the
+  factor `c_p`.
+- *`prop:allcodes`(a)* does not use `cor:spectral`. `Xlaw_map_mul_orth`: the law of `X` is invariant under
+  `X ↦ XO`. Hence (`fixed_eq_rand`), on any event `G` of `X` with the same invariance, a fixed codeword contributes
+  exactly what a uniform codeword contributes. With `G` the good event of `lem:qradial`(a), the union bound gives
+  `P(V₁ ≤ (√s_q − η)n) ≤ P(Gᶜ) + M e^{−p(I_q(r) − ε)} → 0` (`allcodes_a_prob`). The Gaussian concentration of
+  `thm:secmom` turns this into `liminf E V₁/n ≥ √s_q` (`mean_ge_of_tail`).
+- *`prop:allcodes`(b)* does not use `cor:spectral` or a second moment. Given `X`, a uniform random code misses the
+  ball `{|XR|² ≤ x²n}` with probability `(1 − q(X))^M ≤ e^{−Mq(X)}`, which is doubly exponentially small on the good
+  event of `lem:qradial`(b) (`upper_code_avg`). Markov's inequality and the Borel–Cantelli lemma (summable since the
+  `p_j` are distinct; no independence across `j` is needed) give the upper tail for almost every code sequence
+  (`allcodes_b_upper`). The lower tail is part (a). `L¹` follows from the bound `V₁/n ≤ |XR₁|/√n`.
+
+### Proof of `thm:hiersupinf` (2026-12-20)
+
+`Limit/HierSupInf.lean` proves the variational part with no `sorry`. Every supremum and infimum of the paper is
+replaced by explicit inequalities, so no Lagrange duality or envelope theorem is needed.
+
+- Step 1 (`Jt_le`, `Jt_ge`): two AM–GM bounds (`tilt_amgm`, `bterm_le`), `log x ≤ x − 1` and the split
+  `C₂(v,w) = C(v) + C(w/√(1−v²))` (`log_C2_split`) give `𝖩_t ≤ (κ/2)(A₀ + τ² − A₀B₀) + (γ + D(B₀))/(ακ)` for every
+  `B₀`. The bound is attained at `A₀ = v²/(ακ²(1−B₀)²)` once `C(v) + ½ log(1 + ακ²(1−v²)τ²) ≥ γ`.
+- Step 2 (`ihf_le_Rin`, `Rin_opt`): weak duality `ihf_t(s) ≤ R_in(c,w) + t(c² + w − s)`, with equality at
+  `(√B/(1+u), (1−B)/(1+u))`, `u = 2t(1−B)`.
+- Step 3 (`Pinf_le`): the intermediate value theorem gives a point with `c² + w = s_q`. For `B₀ ≤ v_γ²` it then uses
+  `K(s_q;B₀) ≤ I_q(s_q)` (`lem_rootrep`). For `B₀ > v_γ²` it uses `alpha_Ih_le`, via `c(u) ≥ e^{−2γ}` (`cU_ge_exp`).
+- Step 4 (`hier_opt`, `Pform_opt_ge`, `Pform_opt_le`): `Rin_tangent` is the tangent plane of the convex map
+  `(c,√w) ↦ R_in(c,w)` at the KKT point. With Cauchy–Schwarz (`cs_plane`) and `κ* = 2t*√s_q`, it gives
+  `𝖯 ≥ √s_q`. `sq_spec` proves `I_q(s_q) = γ`; before this only `≤` was available.
+
+**Paper updated.** Step 4 of the proof in `paper3.tex` and `notes/paper3_notes.tex` now gives this tangent-plane
+argument. The old text used the differentiability of `F_{B₀*}` at `x_q` and the uniqueness of the maximiser `t*`,
+neither of which was shown. It also shows `γ > −½ log c_{s_q}` strictly (`a(u*) > 0`), which gives `τ²_min > 0`.
+
+### Proof of `thm:cubelm` (2026-12-19)
+
+`Limit/CubeLM.lean` proves both parts (probability and `liminf E V₁/n`) for `n/p → α`, `α > 1`.
+
+- Reduction (`cube_localmin`, `cube_finite_bound`): a minimiser has no improving flip; off
+  `B = {max_j |G_j|² ≥ n(1+u)}` (`chi2_upper_tail`, `gauss_col`) the sign flips (`measurePreserving_flip`) and a union
+  bound over the `2^p` sign vectors (`card_cubeSet`) leave `P(E₁)`.
+- Two-copy decomposition (`measurePreserving_two_copy`, `T1`–`T3`, `key_bound`): `G ↦ GP + G'Q` keeps the law, so the
+  row sums `v = G1` and the centred field `ξ − ξ̄` are independent standard Gaussians; this replaces the paper's
+  conditioning on `v`.
+- Gaussian rate (`gauss_cell_cRate`, `gauss_maxdev_le`): for every `p`,
+  `P(max_j(g_j − ḡ) ≤ t) ≤ e^{−pM²/2} + Φ(t−M)^p + K e^{−p c(t+η)}` with `Kη ≥ 2M`.
+- Combination (`bucket_bound`, `cube_step`, `thm_cubelm_prob`): grid `r_k = r_0 + kh`; the bucket `(r_k, r_{k+1}]`
+  uses the rate at `r_k − h ∈ (0, s']`, via `t_0(r−h) − t_0(r) ≥ √α h` (`t0_gap`) and a Lipschitz bound on `I`
+  (`Irate_sub_le`). The result is `P ≤ (p + 1 + N(2+K)) e^{−κp}` for large `p`.
+
+**Paper updated.** The old proof let `η → 0` and used continuity of `I + c∘t_0`, and continuity of `c` was not shown.
+Both `paper3.tex` and `notes/paper3_notes.tex` now give the shifted-grid argument with explicit parameters. They also
+use the threshold `(1+u)n/p` on `|X_j|²`, so that only `n/p → α` is needed.
+
+### `thm:spectral` (ii) (2026-12-19)
+
+`thm:spectral` is split by part, following the suffix convention: `thm_spectral_i` (concentration, with the
+constant `c₀`), `thm_spectral_ii` and `thm_spectral_iii` (conditional law of `XR` for `k = 1`). Part (ii) is proved.
+
+- `Limit/CondMom.lean`, `condP_union_bounds`: for any finite family of measurable events `A_i` and any σ-algebra
+  `σ(G)`, a.s. `P_𝔖(⋃A_i) ≤ Σ P_𝔖(A_i) = N` and, where `N > 0`, `N²/S ≤ P_𝔖(⋃A_i)` with
+  `S = Σ_{i,j} P_𝔖(A_i ∩ A_j)`. The second bound comes from `E_𝔖[(Z − t1_E)²] ≥ 0`, `Z = Σ 1_{A_i}`, for every
+  rational `t` on one null-set-free event; it is extended to real `t` by density, and `t = N/P_𝔖(E)` gives the
+  bound (`pz_of_quadratic`).
+- `Spectral.lean`: `measurable_PhiR` (`Φ_R` is lower semicontinuous) and `V1X_le_iff` (`V₁ ≤ x` iff some
+  `Φ_R(XR) ≤ x`, the min over a finite code is attained). Then `{V₁ ≤ x} = ⋃_R {Φ_R(XR) ≤ x}` and the lemma applies.
+
+Part (ii) uses nothing about `𝔖` or the law of `X`, as in the paper ("the proof of `thm:secmom`(ii),(iii) under
+`P_𝔖`"). The `SVDModel` structure now also records `U ⊥ (V,Δ)`, so that `U`, `V`, `Δ` are mutually independent as
+the paper assumes; this is needed for part (iii), not for (ii).
+
+### Random codes: `prop_fixedcode_b` and `thm_spread_random` (2026-12-19)
+
+Both follow the paper's argument: a first moment of the pair sum, Markov's inequality, and Borel–Cantelli over `p`.
+The shared input is in `Limit/Overlap.lean` (no `sorry`):
+- `lintegral_coord_law`: for `g` standard Gaussian in `ℝ^{m+1}`, `E F(g₁/|g|) = ∫₀^π F(cos θ) sin^{m−1}θ dθ / ∫₀^π sin^{m−1}θ dθ`.
+  The proof splits off `g₁`, takes spherical coordinates in the other `m` coordinates
+  (`measurePreserving_homeomorphUnitSphereProd`), then plane polar coordinates in `(g₁, |g_{2:m+1}|)`. The constant is
+  fixed by `F ≡ 1`.
+- `lintegral_overlap_law` (a fixed point of the sphere against a uniform one, by rotation) and `lintegral_code_pair`
+  (two codewords of a random code, by independence).
+- The integrand bounds `Tp_integrand_le` (`sin^{p−2}θ (1−β cos²θ)^{−n/2} ≤ (1−β)^{min((p−2)/(2β) − n/2, 0)}`, via
+  `sin²θ ≤ (1 − β cos²θ)^{1/β}`) and `Sigma_integrand_le` (`sin^{p−2}θ min(sin^{−p}θ, M) ≤ M^{2/p}`), and
+  `Bsin_ge` (`∫₀^π sin^{m−1} ≥ 1/√(m+1)`).
+- `code_pairsum_markov` (Markov for `Σ_{i≠i'} G(Γ_{ii'})`) and `ae_eventually_code_notMem` (Borel–Cantelli along
+  distinct `p_j`). The probability of the bad event is at most `C p e^{−cp}`.
+
+For `T_p` the exponent condition `αβ ≤ 1` comes from `s_γ ≥ 1 − α^{−1/2}`. With `n ≤ (α + η)p` and
+`η = ε/(−log(1−β))`, the bad event `T_p > ε` has probability at most `π e^{L/β} p e^{−εp/2}`.
+
+### Proof of `lem:pairangle` (2026-12-19)
+
+`lem_pairangle` is proved in `Limit/PairAngle.lean`, with the statement unchanged. The proof follows the paper,
+except for one step, and the paper's proof was simplified to match (2026-12-19).
+- `g_y(w₁, w₂) = P(Vᵀw₁ ∈ A_y, Vᵀw₂ ∈ A_y)` is invariant under `SO(p)`. This uses left invariance (`IsHaarSO.inv`)
+  through the conjugate `V₀ᵀOᵀV₀`. `exists_SO_pair` shows that for `p ≥ 3`, `SO(p)` maps `(e₀, cos φ e₀ + sin φ e₁)` to any
+  pair at angle `φ`; a reflection in a third coordinate fixes the determinant. So `g_y` depends only on the angle.
+- Instead of the paper's map `T`, the pairs `(e₀, v_θ)` and `(e₀, v_φ)` are compared directly. `|v_θ − v_φ| ≤ |θ − φ|`
+  (`sqn_pairVec_sub`), and `abs_quadF_sub_le` gives `|aᵀΛa − bᵀΛb| ≤ 2‖Λ‖|a − b|`, with `‖Λ‖ = opn Λ`.
+- `q(y')² = E g_{y'}(u, u')`: by Tonelli on `η' × μ × μ`, since `(Vᵀu, Vᵀu')` is again a pair of independent
+  uniform vectors (`unitUnif_map_orth`). The angle of `(u, u')` has density `∝ sin^{p−2}` (`lintegral_unit_pair`,
+  from `Limit/Overlap.lean`).
+- `exists_J` chooses the interval `J`, and `Bsin_eq_kappa` identifies the normaliser with `κ_p`.
 
 ### Proof of `thm:hierid` (2026-12-16)
 
@@ -178,3 +365,326 @@ The proof follows the paper. It reparametrises `t = sin²θ`, so the field is `s
   - `DX_identity` and `integral_DX` give `d/dθ E T₀ = sin θ cos θ · nλ · hierPair(sin²θ)`;
   - `GT_diff` applies the fundamental theorem of calculus and the change of variables;
   - the endpoints are `GT_pi_div_two` (`F(u_X + f) + z_α`) and `abs_GT_zero_sub` (`|F − V| ≤ log|I_L|/β + log M/λ`, via `Trec_abs_sub_le`).
+
+### Proof of `prop:remclass` (2026-12-20)
+
+Proved in `Limit/RemClass.lean`, following the paper's proof, with these departures:
+- *Lower bound in (i).* The paper compares each grid cell `[r_j, r_{j+1}]` with the point `(x+ε, r_j)` and then
+  shifts to `Λ⁻(x+2ε)`. Lean compares directly at the minimiser `s_j = max(r_j, min(1, r_{j+1}))` of `I` on the cell.
+  It uses `J⁻(x', s_j) > L − I(s_j)` for a real level `γ < L < Λ⁻(x')`, so the convention `e^{−p/ε}` for `J⁻ = ∞`
+  is not needed. The Chernoff bound on a cell is `chi2_interval_ub`, and the upper chi-square tail is
+  `chi2_upper_tail_ub` (new).
+- *Thresholds.* With Lean's `sSup ∅ = 0`, the four threshold sets must be non-empty. They are: `ψ_n(x, r) = 0` for
+  `x < −√r − C_f` and `= 1` for `x ≥ √r + C_f` (`SFM_nonempty`, `SW_nonempty`, `S00m_nonempty`, `S00_nonempty`;
+  `SFM` uses `I(r) ≥ (α/2)(r/2 − 1)`). Unbounded sets are handled directly.
+- *`L¹`.* The paper uses `eq:ui`, which needs `E‖X‖²` bounded. Lean avoids the operator norm. It uses
+  `V₁/n ≥ −(max_i |XR_i|²/n)^{1/2} − C_f` and the log-sum-exp bound `E max_i |XR_i|² ≤ 4 log(M 2^{n/2})`
+  (`integral_Smax_le`, from `pair_mgf` and Jensen in the form `log s ≤ s/K + log K − 1`). The paper's proof now
+  mentions this route.
+
+### Proof of `lem:radial` (2026-12-20)
+
+Proved in `Limit/Radial.lean`, without the spectral limits that the paper's proof uses. The paper's proof tilts the
+spectrum of `XᵀX` given `X`, and needs Bai–Yin edge convergence and the Marchenko–Pastur law in probability; neither
+is in the library. The paper now records the Lean route as `rem:radialcode` (also in the notes).
+- *`r = 1`* (`lem_radial_one`). Chebyshev: `P(| |h|²/n − 1| > ε) ≤ C₄/(nε²)` (`cheb_hc`). Fubini over
+  `gam ⊗ shellUnif` and Markov for slice masses (`prod_slice_markov`) give `q_X ≥ ½` with probability tending to one.
+- *`r ≠ 1`* (`lem_radial_ne`). A random code of rate `I(r) + ε/2`, and `F = min_i | |XR_i| − √(rn)|`:
+  - `F` is `1`-Lipschitz in `X` for a code on the shell (`Fwin_lip`, via `V1_lipschitz` with one codeword).
+  - Witness events `|XR_i|²/n ∈ [r−δ, r+δ]`. Their probability is at least
+    `½ e^{−(n/2)(J(r) + δ|1−r|/r)}` (`chi2_window_lb`, a two-sided version of `chi2_lower_tail_lb`).
+  - Pairs are bounded by `e^{−nJ(s)}(1 − (1−s)²q²)^{−n/2}`, with `s` between `r` and `1` at distance `δ`
+    (`pair_event_bound`). This needs the Gaussian moment generating function for `u ∈ (−½, 0)` (`pair_mgf`,
+    `integral_exp_neg_mul_sq_N01'`), i.e. an upper tail when `r > 1`.
+  - Paley–Zygmund + Gaussian concentration for any Lipschitz function (`expect_le_of_count_lip`) give the tail of
+    `F` for one good code (`code_tail`, `good_code_tail`).
+  - Random codes are good except on a set of probability `≤ π e^{L/β} p e^{−κp/2}` (`code_pair_bad`, the Markov
+    step of `prop:fixedcode`(b) for any `M`), using `α(1−s)² ≤ 1`.
+  - Union bound over codewords (`code_slice_le`) and Markov for slices give `M q_X ≥ ½` with probability tending to
+    one. Then `q_X ≥ 1/(2M) ≥ e^{−p(I(r)+ε)}` (`window_sub_target` converts `| |XR| − √(rn)| ≤ 3η√n` into
+    `| |XR|²/n − r| ≤ ε`).
+
+### Proof of `prop:code` (2026-12-20)
+
+Proved in `Limit/PureCode.lean` (the definitions `PureCode.Ω`, `μ`, `v1`, `v0` stay in `Limit/Codes.lean`). Parts (i),
+(iii), (iv) and the effective tilt follow the paper. Part (ii) takes a different route. The paper's steps are
+sufficient, so the paper was not changed.
+- *(i).* For a code on the shell, `P(V₁ ≤ √s n) ≤ M e^{-(n/2)(s-1-log s)}` uniformly in the code (`prob_V1_code_le`
+  in `SecMom.lean`). Fubini over the code gives the bound for the random code (`prob_v1_le`). The mean bound follows
+  from `V₁ ≥ 0` (`code_i_mean`).
+- *(ii).* The paper tilts the spectral measure given `X`. Lean derives (ii) from `prop:fixedcode` (a) and (b),
+  which hold for almost every infinite sequence of codes. The sequence is drawn from
+  `Measure.infinitePi` along any subsequence with `p` strictly increasing. Bounded convergence then gives
+  `∫ P(|V₁/n − √s_γ| > ε | code) → 0` on every such subsequence (`tendsto_integral_code`), hence along the full
+  sequence. `L¹` convergence then follows from convergence in probability and convergence of the means of nonnegative
+  variables, a Scheffé argument (`convL1_of_nonneg`).
+- *(iii).* `V₀^a = |h|√n + √(an/p) min_i ⟨g, R_i⟩` (`v0_eq`, via `V0_eq_sInf` in `Setting.lean`). Rotation invariance
+  of the code law (`codeMeas_map_orth`) gives `E_code min_i ⟨g, R_i⟩ = |g| √p E min_i q_i`, with `q_i` the first
+  coordinate of `R_i/√p` (`integral_iInf_frob`). The Gaussian norms satisfy `|E|g|/√p − 1| ≤ √(C₄/p)`
+  (`pi_norm_mean`). `E min_i q_i → −√c_γ` (`qmin_mean`) uses explicit spherical-cap bounds (`cap_le'`, `cap_ge'`):
+  - an upper tail `M π √p (1−y²)^{(p−2)/2}`, from a union bound;
+  - a lower tail `exp(−M (arccos(−y') − arccos(−y)) (1−y'²)^{(p−2)/2}/π)`;
+  - `|q_i| ≤ 1`.
+- *(iv).* Via `ψ(y) > αy²`, with explicit series bounds for `−log(1−y)` (`code_gap`).
+- *Effective tilt.* `a_eff ∈ (0,1)` (`aeff_mem`). The iff compares the limits of `E V₁/n` (from `L¹`) and
+  `E V₀^a/n`. `a_eff → ½` as `γ → 0` (`aeff_tendsto_half`).
+
+### Proof of `thm:sympath`, `cor:kbounds`, `prop:cone` (2026-12-20)
+
+All three are proved in `Limit/SymPath.lean`, the first two modulo `SyncFact`. The general form takes
+`k = 1 ∨ SyncFact` (`thm_sympath'`, `cor_kbounds'`), so `prop_cone` needs no synchronization for `k = 1`. The paper's
+proof (Steps 1–5) is followed. The paper needed no change. Details that the paper leaves implicit:
+- *The perturbation.* Paper II's outer perturbation `Y_u = Σ_θ 2^{-(θ+1)} u_θ B_θ g` has variance up to `4/3`, while
+  the statement asks for variance `≤ 1`. We use `½ Y_u + c_u z`, with one shared standard Gaussian `z` and
+  `c_u² = 1 − ¼ Var Y_u`, so every variance is exactly `1` (`Yst`, `law_Yst`). It does not change the outer
+  Gibbs measure, because it shifts all outer energies by the same constant (`pw_add_const`). The expected maximum
+  `E max_R |Y(R)| ≤ √(2 log 2b)` then bounds the cost of the perturbation (`integral_max_Yst_le`).
+- *Values on nets.* On a finite net, `EVc` equals the in-law value of `thm_path` (`EVc_range_eq`).
+- *One perturbation.* `thm_path` is applied for each `u` (`path_u`). The covariance `C_{t,A(t)}` is clamped to
+  `t ∈ [0,1]` (`Cp`), so the integrands are jointly measurable and bounded in `(u, t)`. This uses continuity of
+  `(x, C) ↦ ∫ F(x, ζ) dN(0, C)` on PSD matrices (`continuousOn_integral_gaussCov_param`). The bracket splits as
+  `Dsym + Dsk` (`Dfull_eq`). Averaging over `u` gives `core_avg`.
+- *Skew term.* The skew average at a fixed `t` is written as Paper II's outer-overlap average (`skew_rep`). It tends to
+  `0` by Paper II's `mgordon_step4` at each fixed `t` (the GG identity at a fixed time is `gg_slot_t`). Dominated
+  convergence in `t` and then in `u` gives `skew_vanish`. For `k = 1` the skew part is identically `0`.
+- *Assembly.* `size_bound` collects the net error `δ (E_net(Â) + E_net(Â₀))`, the modulus term, the perturbation, the
+  skew term and the entropy `epsBM`. `thm_sympath'` takes `C = max(C_L, C_R, 2C_m, 2, k(2 + 1/α))` and sets
+  `ρ_j = max(0, |E_j| − C(δ + ϖ(δ) + log(C/δ)/β))`. The rate `τ_n = n^{3/8}` is `a8(n)³` (`a8_cube`).
+- *`cor:kbounds`.* Given the outer replicas, the inner average of the symmetric bracket is
+  `⟨sym(σ_Rᵀσ_{R'})/n − Λ, sym Γ_R − Q_R⟩_F` (`sum_om_frob`). On the diagonal `R = R'` this is `0` by the shell.
+  Off the diagonal it is `≤ 0`, because `⟨E, Γ_R − Q_R⟩_F ≤ 0` for `E ⪰ 0` and the skew part of `Γ_R` is orthogonal
+  to `E` (`avgPair_Dsym_nonpos`). Then `δ` is chosen small and `β` large.
+- *`prop:cone`.* `Λ ≡ 0`, `Â₀ = 0`. Each `σ_R` is a convex combination of net points, so it lies in `K`
+  (`Convex.sum_mem`). Closedness and the cone property of `K` are not used.
+
+### Proof of `prop:hierad` (2026-12-20)
+
+`prop_hierad` is proved in `Limit/HierAd.lean`, with generic machinery in `Limit/HierGen.lean`. One hypothesis changed.
+- *Continuous rates.* `AdRates` now asks for continuous rates (field `cont`, formerly `meas`), and `cor_hierad` asks for
+  `Continuous (B0 j code)`. With measurable rates the profiles are only absolutely continuous. The coefficients
+  `√(a_l − a_{l−1})` etc. are then not obviously absolutely continuous, so the paper's "as for `thm:hierid`" does not
+  give the derivative. The only use (`cor:hierad`) has continuous rates, since the paper obtains them from
+  Cauchy–Lipschitz. The paper and the notes were updated (`app:adaptive`).
+- *The argument.* The `sin²θ` reparametrisation of `thm:hierid` is specific to linear profiles. Instead, `E T₀` is
+  differentiated directly in `t`. The coefficients are `√t` for `u_X` and `√v` for each increment `v`.
+  - A non-negative `C¹` function `v` has `(√v)' = v'/(2√v)` where `v > 0`, and `(√v)' = 0` where `v ≡ 0` nearby (`Reg`,
+    `hasDerivAt_sqrt_reg`). In both cases `√v · (√v)' = v'/2` (`sqrt_mul_sqd`).
+  - Each increment is monotone in `t` and non-negative, so it has at most one non-regular point in `(0,1)`
+    (`nonreg_subsingleton`).
+  - At regular points the derivative is `(λn/2) E⟨(Γ_L − A_j)(Γ_R − B_j)⟩`: see `hasDerivAt_GA`,
+    `integral_DXg_adaptive` and `kernel_adaptive`. `√v · (√v)' = v'/2` and the telescoping `Σ_{l≤j} v'_l` give the
+    bracket.
+  - `E T₀` is continuous on `[0,1]` (`continuousOn_GA`, by Lipschitz dependence on the coefficients). The fundamental
+    theorem of calculus off a countable set (`integral_eq_of_hasDerivAt_off_countable_of_le`) then applies, with the
+    bound `abs_hierPair_brA_le` for integrability.
+  - The endpoints are `GA_zero` (the `t = 0` point of `thm:hierid` with `Ā, B̄`) and `GA_one` (`F(u_X + f)` minus the
+    quadratic term in `C̄`).
+- `Limit/HierGen.lean` restates the derivative identity of `HierId.lean` for general coefficients `(σ, τ, φ, ψ)`. The
+  field is `σ u_X + f + Lin φ ξ`, with derivative coefficients `τ, ψ`, and the kernel identity is a hypothesis
+  (`integral_DXg`). It contains the dominated differentiation in `X` on an open set of parameters
+  (`hasDerivAt_FXg_curve`) and the Lipschitz bound in the parameters (`abs_FXg_param_le` in `HierAd.lean`).
+
+### Proof of `thm:spread` (2026-12-21)
+
+`thm_spread` (deterministic spread codes) is proved in `Limit/Spread.lean` by a route that differs from the paper's
+original one; the proofs in `paper3.tex` and `notes/paper3_notes.tex` were rewritten to match.
+
+- **No Haar matrix and no `cor:spectral`.** The original proof checked the hypothesis of `cor:spectral`(b), which rests on
+  `thm:spectral`(i) (log-Sobolev concentration on `SO(n)`, then a stub; now proved, see below). The Lean proof instead bounds `E V₁` with the
+  restricted second moment `cor:restricted` (`cor_restricted_finite`), with one good event `G_p` for all codewords, and
+  gets the upper tail from Gaussian concentration (`thm_secmom`(i)). The lower tail is `prop:allcodes`(a).
+- **Pairs in the Gaussian model** (`pairX`). The proof of `lem:pairangle` is run with the Haar matrix replaced by the
+  invariance of the law of `X` under `X ↦ XO` (`Xlaw_map_mul_orth`) and conditioning replaced by restriction to `G_p`
+  (which is invariant). The perturbation step uses `|Xv|² ≤ λ|v|²` on `G_p` (`abs_sqn_sub_le`), from the upper spectral
+  edge `edge_up`, in place of `‖X‖ ≤ √α + 2` (Bai–Yin).
+- **The good event** (`goodE`, `probTo1_goodE`): all eigenvalues of `XᵀX` at most `λ = α(w'₊+1)`,
+  `q_X(s) ≥ a_p = e^{−p(I_q(s−ε)+ε)}` (from `qradial_b` at `r = s − ε`), `q_X(s') ≤ b_p = e^{−p(I_q(s')−ε)}`
+  (`qradial_a_low` at `r = s' = s + 4(w'₊+1)δ`).
+- **One codeword** (`single_bounds`, via `fixed_eq_rand`): `a_p P(G_p) ≤ P(X ∈ G_p, u_iᵀW'u_i ≤ s) ≤ b_p`.
+- **Pair bound** (`pair_bound`): `P_ij ≤ K_p b_p² min{(1−Γ²)^{−p/2}, M}` with `K_p = max{1, (π/δ)(cos 2δ)^{−(p−2)}}`,
+  using `κ_p ≤ π` (`kappaP_le_pi`), the trivial bound `P_ij ≤ b_p ≤ b_p²M` (since `b_pM ≥ 1` for large `p`) and the
+  monotonicity `(1−Γ²)^{−(p−2)/2} ≤ (1−Γ²)^{−p/2}`.
+- **The mean** (`finite_EV`, `spread_mean_upper`): `E V₁/n ≤ √(αps/n) + √(2 log(S/N²)/n)` with
+  `S/N² ≤ (1+4max{1,π/δ}) e^{pc}`, `c = −log cos 2δ + 2(I_q(s−ε) − I_q(s') + 2ε) + ε'`; continuity of `I_q` on
+  `(w'₋,1)` (`continuousOn_Iq`, extracted from `sq_spec`) makes `c` small.
+- **Statement fix.** The old Lean `SigmaP` used `min{(1−Γ²)^{−p/2}, M}` literally; at `Γ = ±1` Lean's `0^{−p/2} = 0`
+  made the pair weight `0` instead of `M`, so a code of `M` copies of one codeword had `Σ_p = 0` and the statement was
+  false. The weight is now `sigW`, equal to `M` when `Γ² ≥ 1`, as in the paper (where `(1−Γ²)^{−p/2} = +∞`).
+  `thm_spread_random` was re-proved for the new definition.
+- `L¹` follows from convergence in probability and domination by `|XR₁|/√n` (`convL1_of_dom`), as in `prop_allcodes_b`.
+
+### Haar measure and `thm:spectral` (iii) (2026-12-21)
+
+`Limit/Haar.lean` adds Haar measure on `O(n)` and `SO(n)`.
+
+- *Existence.* `haarO n` is the image under `Subtype.val` of Mathlib's `haarMeasure` on the compact group
+  `orthogonalGroup (Fin n) ℝ`, normalised on the whole group (`isHaarO_haarO`, `exists_isHaarO`). It is compact
+  because it is closed and its entries are bounded by 1. `haarSO n` is `haarO n` restricted to `{det = 1}` and
+  renormalised (`isHaarSO_haarSO`, `exists_isHaarSO`). The set `{det = 1}` has positive mass, because a reflection
+  maps it onto `{det = −1}`, and the two sets together carry mass 1.
+- *Bi-invariance.* The predicates `IsHaarO`, `IsHaarSO` ask only for left invariance. `IsHaarO.transpose` and
+  `IsHaarO.right` (likewise for `SO`) derive invariance under transposition and right multiplication by a Fubini
+  argument (`map_transpose_of_leftInv`): `∫∫ 1_B(Vᵀ… )` is computed both ways on `η ⊗ η`.
+
+`thm_spectral_iii` is proved in `Limit/SpectralIII.lean`, in the form stated in `Spectral.lean`, with one added
+hypothesis, `2 ≤ n`.
+
+- *Orbit averaging* (`orbit_avg`). For `η` Haar on `O(m)`, `m ≥ 2`, a weight `c(det O)` and `Ψ ≥ 0`,
+  `∫ c(det O) Ψ(Oy) dη = (∫ c(det O) dη) · E_θ Ψ(|y|θ)`. The inner integral is invariant under `y ↦ Qy`, `Q ∈ SO(m)`
+  (right invariance), and `SO(m)` is transitive on spheres (`exists_SO_map`; a reflection fixes the determinant).
+  Averaging over `θ` and Tonelli finish the proof. This is the precise form of "given `𝔖`, `U` is Haar on a coset of `SO(n)`".
+  The coset never appears: the weight `c` carries the conditioning on `det`.
+- *Per-`Δ` identity* (`perD`): averaging both Haar factors in `1_C(D, det O, det W) 1{Φ(ODWᵀR) ≤ x}` gives
+  `(∫∫ 1_C) · G(D)`. Here `G(D) = E_u P_θ(Φ(√(n uᵀW'u)θ) ≤ x)` (`Gang`); the `V` side uses transpose invariance and
+  `|R|² = p`.
+- *Joint law* (`svd_lintegral`): from `indep` and `indepU`, `(Δ, V, U)` has law `μ_Δ ⊗ η_V ⊗ η_U`.
+- *Conclusion.* `G(Δ)` satisfies the defining identity of `P_𝔖(A)` on every `𝔖`-set
+  (`ae_eq_condExp_of_forall_setIntegral_eq`). `G(UΔVᵀ) = G(Δ)` for orthogonal `U`, `V` (`Gang_orth`), which gives
+  the stated right-hand side.
+- *Difference from the paper.* The paper's statement covers every `n`; its proof uses `n ≥ 2` (transitivity of
+  `SO(n)`). The case `n = 1` holds by sign symmetry (`u ↦ −u`). This argument is now in the proof in both
+  `paper3.tex` and the notes, but it is not formalised. Every application takes `n = αp → ∞`. As in the
+  Formulation note, only the "Hence" form of (iii) is stated: the independence of `θ` and `|XR|` is not stated separately.
+
+### `thm:spectral` (i): concentration given the spectrum (2026-12-21)
+
+`thm_spectral_i` is proved in `Limit/SpectralI.lean`, with `c₀ = 1/96`. The concentration on cosets is in
+`Limit/HaarConc.lean`. Neither file has a `sorry`.
+
+- **Correction to the paper.** The paper stated the bound `exp(−c₀t²/(c n s_max²))`. Its proof used the
+  log-Sobolev inequality of the smaller group and took it to be `SO(p)`, so it assumed `p ≤ n`. For `n ≪ p` the bound
+  is false. Take `n = 3`, a single `L = √3 e₁` and a dense code `R`. Then `V₁ ≈ −√(3p)|Δᵀu|` with `u` uniform on
+  `S²`, which fluctuates by order `s√p`. The corrected bound has `n + p` in place of `n`:
+  `exp(−c₀t²/(c(n+p)s_max²))`. For `p ≤ n` this is the old bound with `c₀` halved. `paper3.tex` and the notes now
+  state the corrected bound, with the counterexample as `rem:spectralnp`. `cor:spectral` keeps its statement; its
+  constants (`κ(δ)` and the exponent) now carry a factor `1 + α⁻¹`.
+- **Coset concentration without log-Sobolev** (`HaarConc.lean`, `cosetHaar_mgf`). For `μ` Haar on a coset of `SO(n)` and
+  `f` `L`-Lipschitz in the Frobenius norm: `∫ e^{λ(f − ∫f)} dμ ≤ e^{24λ²L²/n}`. The route is coarse Ricci curvature
+  for the walk `K f(O) = E f(e^{εA}O)`, with `A` a standard Gaussian skew-symmetric matrix:
+  - one step is sub-Gaussian (`kern_mgf_step`), by Gaussian concentration of `A ↦ f(e^{εA}O)`;
+  - slopes contract by `√(1 − (n−2)ε²/8)` (`kern_slope_contract`), by coupling the steps from two nearby points
+    (`coupling_err`, `contract_pt`, `contract_EW`);
+  - iterating gives a bound on `∫ e^{λ(f−∫f)}` (`mgf_bounded`). The iterates converge to the mean, because `SO(n)` is
+    path-connected by products of plane rotations of bounded cost (`exists_pathCost`);
+  - Hoeffding (`cosetHaar_mgf_hoeffding`) covers `n ≤ 2`. For `n ≥ 3` the constant is `8/(n−2) ≤ 24/n`.
+- **Tensorisation** (`prod_mgf`). On a product of cosets, `F` `L₁`-Lipschitz in `O` and `L₂`-Lipschitz in `W` gives
+  `e^{24λ²(L₁²/n + L₂²/p)}`. Chernoff (`chernoff_prod`) gives the tail `exp(−t²/(96K²(1/n+1/p)))`.
+- **Lipschitz bounds.** `V₁(ODWᵀ)` is `s_max √(cnp)`-Lipschitz in `O` and in `W` (`V1X_lip_left`, `V1X_lip_right`).
+  Then `K²(1/n + 1/p) = s_max² c (n+p)`. `opn(UΔVᵀ) = opn Δ` for orthogonal `U`, `V` (`opn_orth`).
+- **Conditional law given `𝔖`.** `svdKer` is the kernel `(Δ, d₁, d₂) ↦ ν_{d₁} ⊗ ν_{d₂}`, where `ν_d` is Haar
+  restricted to `{det = d}` and normalised. `joint_law` shows that `(𝔖, (U, V))` has law `law(𝔖) ⊗ₘ svdKer`. Its
+  proof uses `svd_lintegral` and splits along the determinant (`lintegral_kU`). Mathlib's
+  `condDistrib_ae_eq_of_measure_eq_compProd` and `condExp_prod_ae_eq_integral_condDistrib'` then give
+  `condP_tail_eq`: a.s., the conditional tail is the tail under `svdKer(𝔖)`. The matrix spaces get a
+  `StandardBorelSpace` instance (`stdBorelMat`). `cosetHaar_restrict` identifies each `ν_d` as Haar on a coset of
+  `SO(n)`.
+- **`cor:spectral`** (`CorSpectral.lean`, `cor_spectral`). (a) `E N^𝔖 = N_n` (`integral_NS`) and Markov give `x_FM ≤ x_q`;
+  `P(V₁ ≤ y) ≤ ε + P(N^𝔖(y) > ε)` (`prob_le_NS`). The bound on `E V₁/n` uses `E|V₁ − EV₁| ≤ √(4cn e^{1/2})`
+  (`absdev_svd`) instead of the uniform integrability `eq:ui`, so `max|f| ≤ C_f n` is not needed; the paper now says so.
+  (b) On `{N^𝔖 > 0, S^𝔖/(N^𝔖)² ≤ e^{δn}, ‖Δ‖ ≤ √α + 2}` (a `σ(𝔖)`-event), `E_𝔖V₁ ≤ xn + √(96c̄(n+p)C²(δn+1))`
+  with `c̄ = c + 1`, `C = √α + 2` (`upper_single`, using `spectral_i_le`, the a.s. form of `thm:spectral`(i) with any
+  `C ≥ s_max`); `P(s_max > √α + 2) → 0` by `opn_tail_Xlaw` (Gordon, any `α > 0`) and `opn_orth`. `L¹` from
+  convergence in probability, `absdev_svd`, and convergence of the means.
+- **`thm:edgeub`** (`Planted.lean`). The Lean statement (`limsup E V₁/n ≤ √s_q`, pure code, annealed) follows at once
+  from `thm_hiersupinf_lim` (`lim E V₁/n = √s_q`), which comes from `prop:allcodes`(b) and the quenched radial lemma
+  in all regimes. The paper's edge-conditioning proof, whose point is to avoid the condensed case of `lem:qradial`, is
+  not formalised; it would need `lem:radial` for `W'` restricted to `e₁^⊥` (a spectrum with one eigenvalue removed).
+- **`prop:plantedub`** (`Planted.lean`). `ê`, `f̂` are the first basis vectors. The residual `P^⊥X'P^⊥` on the last
+  `n − 1` rows and `p − 1` columns is `√((p−1)/p)` times the `Xc` of the residual problem, built from the noise
+  restricted to those indices (`resid`, law `gam (n−1) (p−1) 1` by `pi_map_comp_injective`). Deterministically,
+  `V₁(X̂)/n ≤ √(w'₋(m+δ) + (1−m+δ)Y²)` with `Y` the residual value over `n − 1` (`V1hat_le`). The right side is
+  `√(1−m+δ)`-Lipschitz in `Y`, and `prop:fixedcode`(a) (convergence in probability and of the mean, `Y ≥ 0`) gives
+  `Y → √s_{γ'}` in `L¹`. The paper's proof stopped at the bound in probability; the expectation step is now in the
+  paper too.
+
+### Proof of `prop:finiterank` (2026-12-21)
+
+`Limit/FiniteRank.lean`, theorem `prop_finiterank`; no `sorry`. The Lean route avoids the density of the projection
+used in the paper's proof of (a).
+
+- **The probability.** `ψ_n(x,r) = η{O : φ(r, UᵀOθ₀) ≤ x}` (`psi_eq`). The map `O ↦ Φ_O` is only a.e. measurable,
+  since `φ(r,·)` is continuous on the ball only: `aemeas_F` compares it with `φ(r, rball ·)`, where `rball` is the
+  radial retraction onto the ball. On orthogonal `O`, `UᵀOθ₀` lies in the ball (`cO_ball`, via `sqn_proj_le`).
+  Orbit averaging (`haar_real_eq`, from `orbit_avg`) replaces `Oθ₀` by a uniform unit vector. A rotation `Q` with
+  `UᵀQ = Eᵀ` (or `R Eᵀ`, `R` taking `e₁` to `c₀/|c₀|`) moves `U` to the first `m` coordinates (`exists_rot`), and
+  `unitUnif_real_eq_gauss` writes the uniform vector as `z/|z|`, `z` standard Gaussian.
+- **Upper bound** (`proj_upper`, `psi_upper`, `fr_upper`). `P(Σ_{k<m} z_k² ≥ ρ²|z|²) ≤ exp(½(n−m) log(1−ρ²) + ½m log n + 1)`
+  by `chernoff_quad` with `2t = (1−1/n)/(1−ρ²)`. For `L < inf_K C`, `ρ² = 1 − e^{−2L}` gives `K ⊆ {|c|² ≥ ρ²}`.
+- **Lower bound** (`F_lower`, `incl_bound`, `proj_lower_gauss`, `psi_lower`, `fr_lower`). With `a = |c₀| < 1` and
+  `w = 1 − a²`: `z₁ ∈ [√n a, √n a + 1]` (`gauss_interval`), and the coordinates `k ≥ 2` in the window
+  `Σ_{k≥2} z_k² ∈ nw(1 ± η)` with `Σ_{2≤k≤m} z_k² ≤ ηn`. The window is bounded below by tilting the coordinates `k > m`
+  to variance `w` (`tilt_lower`), with Chebyshev under the tilted law (`cheb_finset`, from `pi_sumsq_dev`). On this event
+  `|Eᵀz/|z| − a e₁|² ≤ 2(32/n + 2η² + η)` (`incl_bound`). Hence `ψ_n(x',r) ≥ exp(−n(C(a) + η/w + 1/√n + 3/n))`, and
+  `η → 0` after `n → ∞`. The case `m = 0` is trivial (the event is sure).
+- **(b), (c).** Abstract threshold lemmas (`thresh_chain`, `thresh_flat`, `thresh_countable`) for antitone `EReal`
+  functions. Non-emptiness: `j(x,r) = ⊤` for `x < −√w'₊ − C_f − 1` (from (a) and `Jp_eq_top`, which uses
+  `psiN_eq_zero`); `Λ_j(φ(1,0)) ≤ I_q(1) ≤ 0`. Countability: a rational in each interval `(x_j⁻, x_j⁺)`, injective
+  since `Λ_j` takes the value `γ` there. Convergence from `prop_remclassq_gen` and `prop_remclass`. The paper's proof
+  of (b) now states the non-emptiness of the threshold sets, and (a) has a paragraph on the Gaussian route.
+
+### Proof of `lem:ranktwo` (2026-12-21)
+
+`Limit/RankTwo.lean`, theorem `lem_ranktwo`; no `sorry`. The statement is the paper's, except that the
+"in particular" clause assumes `s ∈ (w'₋, w'₊)`; the paper only says `s < w'₊`. For `s ≤ w'₋` the set that defines
+`R_q` is empty. In the paper `R_q = +∞` there, but Lean's `sInf ∅ = 0`, so the clause would be false. The proof does
+not use the paper's interlacing step.
+
+- **Reduction to a Gaussian pair** (`haar_pair_ge`, `p ≥ 3`). The pair probability `g(w₁,w₂)` depends only on the
+  angle (`SO(p)` invariance, as in `lem:pairangle`). Take `z₁, z₂` i.i.d. standard Gaussian and `x_i = z_i/|z_i|`.
+  Put `ρ = x₁·x₂`, `b = (x₂ − ρx₁)/√(1−ρ²)` and `w_± = √((1+q)/2) x₁ ± √((1−q)/2) b` (`wv`). Then `w₊·w₋ = q`
+  (`wv_dot`), and `(z₁,z₂) ↦ (Oz₁,Oz₂)` maps `w_±` to `Ow_±` (`wv_orth`). Fubini on `η' ⊗ (γ⊗γ)` gives
+  `P_z(w₊, w₋ ∈ A_s) ≤ g(u₁,u₂)`. `specDiag_event` replaces `Λ` by `diag(dW)` (a rotation of `(z₁,z₂)`).
+- **Rank-two algebra** (`pair_quad_le`, `rank2_real`). Suppose the Rayleigh quotients are `≤ m_± + ε`, and
+  `|ρ|, |x₁ᵀΛx₂| ≤ θ ≤ 1/2`. Then `w_±ᵀΛw_± ≤ ((1+q)(m₊+ε) + (1−q)(m₋+ε))/2 + 6θ(1+K)`.
+- **Joint tilt** (`pair_gauss_lower`, `pair_qlower_finite`). Both vectors are tilted at once, as in `lem:qradial` (b).
+  Each has its own tilt `t_±` and its own condensation coordinate, with `k₀ ≠ k₁`. Each Rayleigh-quotient window
+  costs `e^{−p(I_q(m_±)+ε)}` (the one-vector analysis, `side_prep`, with the Chebyshev budget `1/8`). The cross sums
+  `Σ z₁ₖz₂ₖ` and `Σ dₖz₁ₖz₂ₖ` stay at most `θ√(|z₁|²|z₂|²)` with probability at least `1/2` under the tilted
+  product law. This comes from Chebyshev for the bilinear form off the coordinates `k₀, k₁` (`cheb_bilin`), and from
+  `|z₂,k₀|, |z₁,k₁| ≤ 4/√κ` on them (`cheb_coord`). The cross terms are therefore `O(√p) = o(p)`.
+- **Asymptotics** (`qhyp_core`, `exists_two_eig_near`, `pair_sizes`, `ranktwo_lower`). `qhyp_core` is
+  `qradial_b_core` restated so that, with probability tending to one, the bundle `QHyp` holds at every index near
+  `e`. With probability tending to one there are two distinct eigenvalues within `δ` of `e`, by the gap of `Φ` and
+  `cnt_upper`/`cnt_lower`. The paper's step of lowering the radius is not needed: the slack in
+  `(1+q)m₊ + (1−q)m₋ < 2s` absorbs `ε` and `θ`.
+- **The `R_q` form** (`strict_pair`, `ranktwo_rq`). A near-optimal pair with `≤ 2s` is made strict at a cost of `γ`
+  in `I_q`. If one coordinate is `> 1`, it is lowered (`Iq_mono_high`). If it is `< 1`, continuity (`continuousOn_Iq`)
+  is used. At `m = 1`, the bound `I_q(r) < γ` for `r ∈ (s_γ, 1)` (`Iq_lt_of_gt_sq`) is used, together with
+  `I_q ≥ 0` (`Iq_nonneg`).
+
+### Proof of `prop:rootcond`(b) (2026-12-21)
+
+`Limit/RootCond.lean`, theorem `prop_rootcond_b`; no `sorry`, standard axioms only. The statement is the former stub
+plus two hypotheses, which are cited inputs and are not formalised (as `SyncFact` is in Paper II):
+
+- `EdgeGap α n p`: for every `C > 0`, with probability `→ 1` some index `k₁` has `d_{k₁} + C log p / p ≤ d_k` for all
+  `k ≠ k₁` (the bottom eigenvalue is simple, with a gap much larger than `log p / p`);
+- `EdgeStieltjes α n p`: `p⁻¹ Σ_{k ≠ k₁} 1/(d_k − d_{k₁}) → 𝖦(w'₋)` in probability at the bottom index `k₁`.
+
+Both follow from soft-edge rigidity and the Tracy–Widom scale `p^{−2/3}` (Feldheim–Sodin 2010, Pillai–Yin 2014).
+`λ₁ → w'₋` is proved (`edge_low`, `exists_eig_near`). The paper's proof now names these inputs as (E1)–(E2).
+
+- **Eigenbasis** (`range_eigs_smul`, `frob_Oev_sq`, `event_eq`). The `sInf` of the eigenvalues in the statement is
+  `min d`. When the bottom is simple, every unit `e₁` with `W'e₁ = λ₁e₁` has `frob(Ou, e₁)² = u_{k₁}²`, so both events
+  become Gaussian events `Wset ∩ Dset`, `Wset` in the eigenbasis.
+- **Split and tilt** (`gauss_split`, `window_iff`, `tilt_lintegral`). Fubini over the bottom coordinate `ζ`. The
+  window's section is `ζ² ∈ [A, A']` with `A = Σ(κ_j − 1)z_j²`, `κ_j = (d_j − λ)/(r₊ − λ)`. Integrating `e^{−A/2}`
+  against the bulk gives `Π κ_j^{−1/2}` times the tilted law `Q_κ`.
+- **Upper/lower bounds** (`core_upper`, `core_lower`, `core_incl`). `P(W ∩ D) ≤ √p Π E_Q[e^{C₂/2p}; Goodᶜ]` and
+  `P(W) ≥ c₀(2p)^{−1/2} Π Q(Good)`, with `Good = {|Σκz² − n| ≤ δn, |Σz² − Σκ⁻¹| ≤ δn}`.
+- **Tails** (`wchi_upper`, `wchi_lower`, `tilt_bad_le`, `tilt_bad_exp`). `Q(Goodᶜ) ≤ 2e^{−δ²n/16} + 2e^{−κ_min δ²n/(16K)}`.
+- **Good event** (`pure_dev`, `good_props`, `mval`). On `Good` the condensed fraction lies within `ε` of
+  `1 − (s_q − w'₋)𝖦(w'₋) = 1 − c(s_q) = m`, and `0 < m < 1` (below the window `c(s_q) < 1`).
+- **Assembly** (`det_bound`, `per_X`, `asym_real`). With `C = 192ρ₀K/δ²`, `κ_min n ≥ 3 log p`, and the ratio bound
+  `P(W ∩ D) ≤ ε P(W)` holds for `p` large.
+
+<a id="paper-III-future"></a>
+## Changes to consider in the paper
+
+Noted while formalising Paper V (2026-12-23). The paper has not been edited.
+
+These changes rest on `lem:skew_vanish` and `cor:kbounds_nosync` of Paper V. Both have a written proof in `paper5.tex`, but in Lean they
+are still stubs. Wait for the Lean proofs before changing the status of a claim.
+
+- **`thm:sympath`, `cor:kbounds`, `prop:cone` for `k > 1`.** `thm:sympath_nosync` and `cor:kbounds_nosync` give these results without
+  `fact:sync`. In Lean they would lose the hypothesis `SyncFact`. Inner positivity is still assumed.

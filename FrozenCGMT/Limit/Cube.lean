@@ -2,8 +2,9 @@
 Paper III, `sec:cube`: the hypercube (`thm:cubelm`, `lem:lifted1`, `prop:cubelift`, `prop:cube1rsb`,
 `prop:cubesm`).
 
-**Status: partial.** `lem:lifted1` (`lem_lifted1`), `prop:cubelift` (`prop_cubelift`), and `prop:cube1rsb`
-(`prop_cube1rsb`) are proved; `thm_cubelm` and `prop_cubesm` remain stubs (`sorry`).
+**Status: proved.** `lem:lifted1` (`lem_lifted1`), `prop:cubelift` (`prop_cubelift`), and `prop:cube1rsb`
+(`prop_cube1rsb`) are proved; `thm:cubelm` is proved in `Limit/CubeLM.lean` and
+`prop:cubesm` in `Limit/CubeSM.lean`.
 
 Formulation.
 * The hypercube code is `cubeCode p` (`Spectral.lean`), `I_L = 𝕊_L`, `Q_L = Q_R = 1`, `f = 0`; `V₁` is the concrete
@@ -12,7 +13,7 @@ Formulation.
 * The rates `c`, `K`, `F₁`, `F₂` are `sInf`/`sSup` of explicit sets. Where the paper writes `c(t) = +∞` for `t ≤ 0`
   (in `F₁`), `F1` takes the infimum only over `r` with a positive argument (an infimum over the empty set is not
   used: for `t ≤ 0` the term is excluded, which is the same as `+∞`).
-* `prop:cubelm`, `prop:cubelift` and `prop:cubesm` hold as stated; the comparisons with `√s_q` and between the
+* `thm:cubelm`, `prop:cubelift` and `prop:cubesm` hold as stated; the comparisons with `√s_q` and between the
   bounds are numerical and are not stated.
 -/
 import FrozenCGMT.Limit.Edge
@@ -158,13 +159,7 @@ def slm (α : ℝ) : ℝ :=
 /-- `V₁` for the hypercube. -/
 def cubeV1 (n p : ℕ) (ω : Noise n p 1 → ℝ) : ℝ := V1 (shell n one1) (Set.range (cubeCode p)) 0 ω
 
-/-- **`thm:cubelm`** (a local-minimum first moment). For the hypercube, `α > 1`:
-`P(V₁ ≤ (√s_lm − η)n) → 0` for every `η > 0`, and `liminf E V₁/n ≥ √s_lm`. -/
-theorem thm_cubelm {α : ℝ} {n p : ℕ → ℕ} (hα : 1 < α) (hs : Sizes α n p) :
-    (∀ η > 0, ProbTo0 (fun j => gam (n j) (p j) 1)
-      fun j => {ω | cubeV1 (n j) (p j) ω ≤ (√(slm α) - η) * n j}) ∧
-    LiminfGe (fun j => (∫ ω, cubeV1 (n j) (p j) ω ∂gam (n j) (p j) 1) / n j) (√(slm α)) := by
-  sorry
+/- `thm:cubelm` is stated and proved in `Limit/CubeLM.lean`. -/
 
 /-! ### Proof of `lem:lifted1` -/
 
@@ -1234,7 +1229,7 @@ private lemma xk_quad (κ : ℝ) : xk κ ^ 2 + κ * xk κ = 1 := by
 
 /-! ### Proof of `prop:cubelift` -/
 
-private lemma cubeCode_mem_shell (p : ℕ) (i : Fin (Fintype.card (Fin p → Bool))) :
+lemma cubeCode_mem_shell (p : ℕ) (i : Fin (Fintype.card (Fin p → Bool))) :
     cubeCode p i ∈ shell p one1 := by
   ext a b
   have ha : a = 0 := Subsingleton.elim _ _
@@ -1430,7 +1425,7 @@ private lemma integral_exp_abs_gaussianReal (c : ℝ) :
       simp [smul_eq_mul, abs_of_neg (Set.mem_Iio.1 hx), mul_neg, mul_comm]
   rw [ha, hb, hsym, hhalf]; ring
 
-private lemma integral_exp_neg_sq_gaussianReal {θ : ℝ} (hθ : 0 ≤ θ) :
+lemma integral_exp_neg_sq_gaussianReal {θ : ℝ} (hθ : 0 ≤ θ) :
     ∫ x, exp (-θ * x ^ 2) ∂ProbabilityTheory.gaussianReal 0 1 = (1 + 2 * θ) ^ (-(1 / 2 : ℝ)) := by
   have ha_pos : 0 < 1 + 2 * θ := by linarith
   set s := √(1 + 2 * θ)
@@ -1449,7 +1444,7 @@ private lemma integral_exp_neg_sq_gaussianReal {θ : ℝ} (hθ : 0 ≤ θ) :
   simp only [s]
   rw [Real.rpow_neg ha_pos.le, ← Real.sqrt_eq_rpow]
 
-private lemma chi2_lower_tail {n : ℕ} (hn : 0 < n) {r : ℝ} (hr0 : 0 < r) (hr1 : r ≤ 1) :
+lemma chi2_lower_tail {n : ℕ} (hn : 0 < n) {r : ℝ} (hr0 : 0 < r) (hr1 : r ≤ 1) :
     (gaussV (E := Fin n) 1).real {h | ∑ i : Fin n, h i ^ 2 ≤ n * r} ≤
       exp (-(n : ℝ) * (r - 1 - log r) / 2) := by
   set θ := (r⁻¹ - 1) / 2
@@ -2542,11 +2537,13 @@ def MD (U W C : ℝ) : Matrix (Fin 2) (Fin 2) ℝ := !![U + W + 2 * C, -(U - W);
 def Jcube (a d U W C : ℝ) : ℝ := (1 / 2) * (U / a + W / d - 2 - log ((U * W - C ^ 2) / (a * d)))
 
 /-- `F₂(q;s,θ)`: the infimum over `U, W > 0`, `C² < UW`, `S₊, S₋ ≤ s` of
-`αJ + aK(αM_A, θ1 − (α/a)(U+C, U−C)) + dK(αM_D, θ1 − (α/d)(C+W, W−C))`, `a = (1+q)/2`, `d = (1−q)/2`. -/
+`αJ + aK(αM_A, θ1 − (α/a)(U+C, U−C)) + dK(αM_D, θ1 − (α/d)(C+W, W−C))`, `a = (1+q)/2`, `d = (1−q)/2`.
+Points where a threshold is `≤ 0` are left out: there `K = +∞` (and the real supremum in `Kcube` would be `0`). -/
 def F2cube (α q s θ : ℝ) : ℝ :=
   let a := (1 + q) / 2
   let d := (1 - q) / 2
   sInf {v | ∃ U W C : ℝ, 0 < U ∧ 0 < W ∧ C ^ 2 < U * W ∧ U + W + 2 * C ≤ s ∧ U + W - 2 * C ≤ s ∧
+    (∀ i, 0 < θ - α / a * ![U + C, U - C] i) ∧ (∀ i, 0 < θ - α / d * ![C + W, W - C] i) ∧
     v = α * Jcube a d U W C + a * Kcube (α • MA U W C) (fun i => θ - α / a * ![U + C, U - C] i) +
       d * Kcube (α • MD U W C) (fun i => θ - α / d * ![C + W, W - C] i)}
 
@@ -2556,14 +2553,6 @@ def Ibin (q : ℝ) : ℝ := (1 + q) / 2 * log (1 + q) + (1 - q) / 2 * log (1 - q
 /-- `E₂(q) = I_bin(q) + F₂(q;s,θ) − 2F₁(s,θ)`. -/
 def E2cube (α q s θ : ℝ) : ℝ := Ibin q + F2cube α q s θ - 2 * F1cube α s θ
 
-/-- **`prop:cubesm`** (a restricted second moment for the hypercube). For `α > 0`, `s ∈ (0,1)`, `θ > 0`: if
-`F₁(s,θ) < log 2` and `E₂(q) ≥ 0` for every `q ∈ (0,1)`, then `limsup E V₁/n ≤ √s` and
-`P(V₁ ≥ (√s + η)n) → 0` for every `η > 0`. -/
-theorem prop_cubesm {α s θ : ℝ} {n p : ℕ → ℕ} (hα : 0 < α) (hs : Sizes α n p) (hs01 : s ∈ Set.Ioo (0 : ℝ) 1)
-    (hθ : 0 < θ) (hF1 : F1cube α s θ < log 2) (hE2 : ∀ q ∈ Set.Ioo (0 : ℝ) 1, 0 ≤ E2cube α q s θ) :
-    LimsupLe (fun j => (∫ ω, cubeV1 (n j) (p j) ω ∂gam (n j) (p j) 1) / n j) (√s) ∧
-    ∀ η > 0, ProbTo0 (fun j => gam (n j) (p j) 1)
-      fun j => {ω | (√s + η) * n j ≤ cubeV1 (n j) (p j) ω} := by
-  sorry
+/- `prop:cubesm` is stated and proved in `Limit/CubeSM.lean`. -/
 
 end FrozenCGMT.Limit

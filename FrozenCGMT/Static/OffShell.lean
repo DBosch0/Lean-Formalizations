@@ -378,7 +378,7 @@ theorem expect_min_ge :
 
 section OffShellProof
 
-private lemma quad_le_of_entry {k : ℕ} {S : Matrix (Fin k) (Fin k) ℝ} {r : ℝ} (hr : 0 ≤ r)
+lemma quad_le_of_entry {k : ℕ} {S : Matrix (Fin k) (Fin k) ℝ} {r : ℝ} (hr : 0 ≤ r)
     (h : ∀ i j, |S i j| ≤ r) (w : Fin k → ℝ) :
     |w ⬝ᵥ (S *ᵥ w)| ≤ (k : ℝ) * r * (w ⬝ᵥ w) := by
   have h1 : |w ⬝ᵥ (S *ᵥ w)| ≤ ∑ i, ∑ j, |w i| * (|S i j| * |w j|) := by
@@ -401,7 +401,7 @@ private lemma quad_le_of_entry {k : ℕ} {S : Matrix (Fin k) (Fin k) ℝ} {r : �
     _ ≤ r * ((k : ℝ) * (w ⬝ᵥ w)) := mul_le_mul_of_nonneg_left h3 hr
     _ = (k : ℝ) * r * (w ⬝ᵥ w) := by ring
 
-private lemma trace_le_of_quad {k : ℕ} {Q : Matrix (Fin k) (Fin k) ℝ} {Λ : ℝ}
+lemma trace_le_of_quad {k : ℕ} {Q : Matrix (Fin k) (Fin k) ℝ} {Λ : ℝ}
     (hQ : ∀ w, w ⬝ᵥ (Q *ᵥ w) ≤ Λ * (w ⬝ᵥ w)) : trace Q ≤ (k : ℝ) * Λ := by
   have h : ∀ i : Fin k, Q i i ≤ Λ := fun i => by
     have := hQ (Pi.single i 1)
@@ -410,14 +410,14 @@ private lemma trace_le_of_quad {k : ℕ} {Q : Matrix (Fin k) (Fin k) ℝ} {Λ : 
     _ ≤ ∑ _i : Fin k, Λ := Finset.sum_le_sum fun i _ => h i
     _ = (k : ℝ) * Λ := by simp
 
-private lemma frob_sqrt_eq_trace {k : ℕ} {Q : Matrix (Fin k) (Fin k) ℝ} (hQ : Q.PosSemidef) :
+lemma frob_sqrt_eq_trace {k : ℕ} {Q : Matrix (Fin k) (Fin k) ℝ} (hQ : Q.PosSemidef) :
     frob (CFC.sqrt Q) (CFC.sqrt Q) = trace Q := by
   have hsp : (CFC.sqrt Q).PosSemidef := (CFC.sqrt_nonneg Q).posSemidef
   have hsT : (CFC.sqrt Q)ᵀ = CFC.sqrt Q := by
     have := hsp.isHermitian.eq; rwa [conjTranspose_eq_transpose_of_trivial] at this
   rw [frob_eq_trace, hsT, CFC.sqrt_mul_sqrt_self Q hQ.nonneg]
 
-private lemma frob_le_of_quad_cg {m k : ℕ} {L : Mat m k} {Λ : ℝ}
+lemma frob_le_of_quad_cg {m k : ℕ} {L : Mat m k} {Λ : ℝ}
     (hL : ∀ w, w ⬝ᵥ (cg (m : ℝ) L L *ᵥ w) ≤ Λ * (w ⬝ᵥ w)) (hm : 0 < m) :
     frob L L ≤ (m : ℝ) * ((k : ℝ) * Λ) := by
   have hmr : (0 : ℝ) < m := Nat.cast_pos.2 hm
@@ -427,7 +427,7 @@ private lemma frob_le_of_quad_cg {m k : ℕ} {L : Mat m k} {Λ : ℝ}
   rw [e]
   exact mul_le_mul_of_nonneg_left (trace_le_of_quad hL) hmr.le
 
-private lemma compact_posDef_bounds {k : ℕ} (hk : 0 < k) {K : Set (Matrix (Fin k) (Fin k) ℝ)}
+lemma compact_posDef_bounds {k : ℕ} (hk : 0 < k) {K : Set (Matrix (Fin k) (Fin k) ℝ)}
     (hK : IsCompact K) (hKne : K.Nonempty) (hKpd : ∀ Q ∈ K, Q.PosDef) :
     ∃ lam0 > 0, ∃ Λ ≥ (1 : ℝ), ∀ Q ∈ K, ∀ w : Fin k → ℝ,
       lam0 * (w ⬝ᵥ w) ≤ w ⬝ᵥ (Q *ᵥ w) ∧ w ⬝ᵥ (Q *ᵥ w) ≤ Λ * (w ⬝ᵥ w) := by
@@ -483,7 +483,7 @@ private lemma compact_posDef_bounds {k : ℕ} (hk : 0 < k) {K : Set (Matrix (Fin
     rw [heq, div_le_iff₀ hww] at h2
     exact ⟨h1, h2⟩
 
-private lemma compact_net_loewner {k : ℕ} (hk : 0 < k) {K : Set (Matrix (Fin k) (Fin k) ℝ)} (hK : IsCompact K)
+lemma compact_net_loewner {k : ℕ} (hk : 0 < k) {K : Set (Matrix (Fin k) (Fin k) ℝ)} (hK : IsCompact K)
     {δ : ℝ} (hδ : 0 < δ) :
     ∃ F : Finset (Matrix (Fin k) (Fin k) ℝ), (↑F : Set _) ⊆ K ∧
       ∀ Q ∈ K, ∃ Q' ∈ F, ∀ w : Fin k → ℝ, |w ⬝ᵥ ((Q - Q') *ᵥ w)| ≤ δ * (w ⬝ᵥ w) := by
@@ -507,7 +507,7 @@ private lemma compact_net_loewner {k : ℕ} (hk : 0 < k) {K : Set (Matrix (Fin k
   have := quad_le_of_entry hr.le hent w
   rwa [mul_div_cancel₀ δ (Nat.cast_pos.2 hk).ne'] at this
 
-private lemma isCompact_sliceL {m k : ℕ} {S : Set (Mat m k)} (hS : IsCompact (X := Mat m k) S)
+lemma isCompact_sliceL {m k : ℕ} {S : Set (Mat m k)} (hS : IsCompact (X := Mat m k) S)
     (Q : Matrix (Fin k) (Fin k) ℝ) (δ : ℝ) :
     IsCompact (X := Mat m k) (sliceL S Q δ) := by
   have hcg : Continuous (fun L : Mat m k => cg (m : ℝ) L L) := by
@@ -524,7 +524,7 @@ private lemma isCompact_sliceL {m k : ℕ} {S : Set (Mat m k)} (hS : IsCompact (
       (((continuous_apply j |>.comp (continuous_apply i |>.comp hcg)).sub continuous_const).mul continuous_const))
   exact hS.inter_right hcl
 
-private lemma continuousOn_matrix_mul {X : Type*} [TopologicalSpace X] {a b c : Type*}
+lemma continuousOn_matrix_mul {X : Type*} [TopologicalSpace X] {a b c : Type*}
     [Fintype b] {s : Set X} {f : X → Matrix a b ℝ} {g : X → Matrix b c ℝ}
     (hf : ContinuousOn f s) (hg : ContinuousOn g s) :
     ContinuousOn (fun x => f x * g x) s := by
@@ -536,7 +536,7 @@ private lemma continuousOn_matrix_mul {X : Type*} [TopologicalSpace X] {a b c : 
   exact (((continuous_apply r |>.comp (continuous_apply i)).comp_continuousOn hf).mul
     ((continuous_apply j |>.comp (continuous_apply r)).comp_continuousOn hg)).add ih
 
-private lemma continuousOn_projShell {m k : ℕ} (hm : 0 < m) {lam0 : ℝ} (hlam0 : 0 < lam0)
+lemma continuousOn_projShell {m k : ℕ} (hm : 0 < m) {lam0 : ℝ} (hlam0 : 0 < lam0)
     (Q : Matrix (Fin k) (Fin k) ℝ) :
     ContinuousOn (fun L : Mat m k => L * (CFC.sqrt (cg (m : ℝ) L L))⁻¹ * CFC.sqrt Q)
       {L : Mat m k | ∀ w, lam0 * (w ⬝ᵥ w) ≤ w ⬝ᵥ (cg (m : ℝ) L L *ᵥ w)} := by
@@ -621,7 +621,7 @@ private lemma continuousOn_projShell {m k : ℕ} (hm : 0 < m) {lam0 : ℝ} (hlam
     exact ((isUnit_iff_isUnit_det _).1 hspd.isUnit).ne_zero
   exact continuousOn_matrix_mul (continuousOn_matrix_mul continuousOn_id hinv) continuousOn_const
 
-private lemma mmSet_mono_left {E F : Type*} {S₁ S₂ : Set E} {SR : Set F} {H : E → F → ℝ} {M : ℝ}
+lemma mmSet_mono_left {E F : Type*} {S₁ S₂ : Set E} {SR : Set F} {H : E → F → ℝ} {M : ℝ}
     (hsub : S₁ ⊆ S₂) (h1 : S₁.Nonempty) (hR : SR.Nonempty) (hB : ∀ u ∈ S₂, ∀ v ∈ SR, |H u v| ≤ M) :
     mmSet S₁ SR H ≤ mmSet S₂ SR H := by
   have hbdd1 : ∀ v ∈ SR, BddAbove ((fun u => H u v) '' S₁) := fun v hv =>
@@ -637,7 +637,7 @@ private lemma mmSet_mono_left {E F : Type*} {S₁ S₂ : Set E} {SR : Set F} {H 
   rintro _ ⟨v, hv, rfl⟩
   exact (csInf_le hlow1 ⟨v, hv, rfl⟩).trans (csSup_le_csSup (hbdd2 v hv) (h1.image _) (Set.image_mono hsub))
 
-private lemma mmSet_iUnion_right {E F ι : Type*} {SL : Set E} {J : Finset ι} (hJ : J.Nonempty)
+lemma mmSet_iUnion_right {E F ι : Type*} {SL : Set E} {J : Finset ι} (hJ : J.Nonempty)
     {SRi : ι → Set F} (hSL : SL.Nonempty) (hSRi : ∀ i ∈ J, (SRi i).Nonempty)
     {H : E → F → ℝ} {M : ℝ} (hB : ∀ u ∈ SL, ∀ i ∈ J, ∀ v ∈ SRi i, |H u v| ≤ M) :
     mmSet SL (⋃ i ∈ J, SRi i) H = J.inf' hJ (fun i => mmSet SL (SRi i) H) := by
@@ -663,7 +663,7 @@ private lemma mmSet_iUnion_right {E F ι : Type*} {SL : Set E} {J : Finset ι} (
     obtain ⟨i, hi, hvi⟩ := Set.mem_iUnion₂.1 hv
     exact (Finset.inf'_le _ hi).trans (csInf_le (hlow_i i hi) ⟨v, hvi, rfl⟩)
 
-private lemma abs_mmSet_image_le {E F E' F' : Type*} {SL : Set E} {SR : Set F}
+lemma abs_mmSet_image_le {E F E' F' : Type*} {SL : Set E} {SR : Set F}
     (PL : E → E') (PR : F → F') (hSL : SL.Nonempty) (hSR : SR.Nonempty)
     {H : E → F → ℝ} {H' : E' → F' → ℝ} {M Δ : ℝ} (hB : ∀ u ∈ SL, ∀ v ∈ SR, |H u v| ≤ M)
     (hd : ∀ u ∈ SL, ∀ v ∈ SR, |H u v - H' (PL u) (PR v)| ≤ Δ) :
@@ -717,7 +717,7 @@ private lemma abs_mmSet_image_le {E F E' F' : Type*} {SL : Set E} {SR : Set F}
       linarith [hsup1 v hv]
     linarith
 
-private lemma abs_inf'_sub_inf'_le {ι : Type*} {s : Finset ι} (hs : s.Nonempty) (a b : ι → ℝ) {Δ : ℝ}
+lemma abs_inf'_sub_inf'_le {ι : Type*} {s : Finset ι} (hs : s.Nonempty) (a b : ι → ℝ) {Δ : ℝ}
     (h : ∀ i ∈ s, |a i - b i| ≤ Δ) : |s.inf' hs a - s.inf' hs b| ≤ Δ := by
   rw [abs_le]
   constructor
@@ -728,7 +728,7 @@ private lemma abs_inf'_sub_inf'_le {ι : Type*} {s : Finset ι} (hs : s.Nonempty
       Finset.le_inf' hs _ fun i hi => by linarith [(abs_le.1 (h i hi)).2, Finset.inf'_le a hi]
     linarith
 
-private lemma Zc_lip {n p k : ℕ} (hn : 0 < n) (hp : 0 < p) {Λ : ℝ} (hΛ : 0 ≤ Λ)
+lemma Zc_lip {n p k : ℕ} (hn : 0 < n) (hp : 0 < p) {Λ : ℝ} (hΛ : 0 ≤ Λ)
     {L : Mat n k} {R : Mat p k}
     (hL : ∀ w, w ⬝ᵥ (cg (n : ℝ) L L *ᵥ w) ≤ Λ * (w ⬝ᵥ w))
     (hR : ∀ w, w ⬝ᵥ (cg (p : ℝ) R R *ᵥ w) ≤ Λ * (w ⬝ᵥ w))
@@ -782,7 +782,7 @@ private lemma Zc_lip {n p k : ℕ} (hn : 0 < n) (hp : 0 < p) {Λ : ℝ} (hΛ : 0
           (by positivity)
     _ = (k : ℝ) * Λ * √(n : ℝ) * √(∑ e, (ω₁ e - ω₂ e) ^ 2) := by field_simp [hsp.ne']
 
-private lemma PsiGor_lip {n p k : ℕ} (hn : 0 < n) (hp : 0 < p) {Λ : ℝ} (hΛ : 0 ≤ Λ)
+lemma PsiGor_lip {n p k : ℕ} (hn : 0 < n) (hp : 0 < p) {Λ : ℝ} (hΛ : 0 ≤ Λ)
     {L : Mat n k} {R : Mat p k}
     (hL : ∀ w, w ⬝ᵥ (cg (n : ℝ) L L *ᵥ w) ≤ Λ * (w ⬝ᵥ w))
     (hR : ∀ w, w ⬝ᵥ (cg (p : ℝ) R R *ᵥ w) ≤ Λ * (w ⬝ᵥ w))
@@ -866,7 +866,7 @@ private lemma PsiGor_lip {n p k : ℕ} (hn : 0 < n) (hp : 0 < p) {Λ : ℝ} (hΛ
   rw [hdiff]
   linarith [abs_add_le (√((n : ℝ) / p) * frob dG (R * A)) (frob dH (L * B))]
 
-private lemma continuous_of_euclid_lip {ι : Type*} [Fintype ι] {F : (ι → ℝ) → ℝ} {K : ℝ} (hK : 0 ≤ K)
+lemma continuous_of_euclid_lip {ι : Type*} [Fintype ι] {F : (ι → ℝ) → ℝ} {K : ℝ} (hK : 0 ≤ K)
     (hF : ∀ x y, |F x - F y| ≤ K * √(∑ i, (x i - y i) ^ 2)) : Continuous F := by
   rw [Metric.continuous_iff]
   intro x ε hε
@@ -893,7 +893,7 @@ private lemma continuous_of_euclid_lip {ι : Type*} [Fintype ι] {F : (ι → �
     _ < (K + 1) * ((Fintype.card ι + 1 : ℝ) * (ε / ((K + 1) * (Fintype.card ι + 1)))) := by gcongr
     _ = ε := by field_simp
 
-private lemma integrable_of_euclid_lip {ι : Type*} [Fintype ι] {F : (ι → ℝ) → ℝ} {K : ℝ} (hK : 0 ≤ K)
+lemma integrable_of_euclid_lip {ι : Type*} [Fintype ι] {F : (ι → ℝ) → ℝ} {K : ℝ} (hK : 0 ≤ K)
     (hF : ∀ x y, |F x - F y| ≤ K * √(∑ i, (x i - y i) ^ 2)) :
     Integrable F (gaussV (E := ι) 1) := by
   have hcont := continuous_of_euclid_lip hK hF
@@ -922,7 +922,7 @@ private lemma integrable_of_euclid_lip {ι : Type*} [Fintype ι] {F : (ι → �
     exact (hmp.integrable_comp h1.aestronglyMeasurable).2 h1
   exact hint_dom.mono' hcont.aestronglyMeasurable (ae_of_all _ hdom)
 
-private lemma mmSet_euclid_lip {E F ι : Type*} [Fintype ι] {SL : Set E} {SR : Set F}
+lemma mmSet_euclid_lip {E F ι : Type*} [Fintype ι] {SL : Set E} {SR : Set F}
     (hSL : SL.Nonempty) (hSR : SR.Nonempty) {H : E → F → (ι → ℝ) → ℝ} {K : ℝ}
     (hB : ∀ ω, ∃ M, ∀ u ∈ SL, ∀ v ∈ SR, |H u v ω| ≤ M)
     (hL : ∀ u ∈ SL, ∀ v ∈ SR, ∀ ω₁ ω₂, |H u v ω₁ - H u v ω₂| ≤ K * √(∑ i, (ω₁ i - ω₂ i) ^ 2)) :
@@ -933,7 +933,7 @@ private lemma mmSet_euclid_lip {E F ι : Type*} [Fintype ι] {SL : Set E} {SR : 
     id id hSL hSR hM (fun u hu v hv => hL u hu v hv ω₁ ω₂)
   simpa using this
 
-private lemma expect_min_ge_noise {n p k : ℕ} (hn : 0 < n) (hp : 0 < p) {J : Type} [Fintype J] [Nonempty J]
+lemma expect_min_ge_noise {n p k : ℕ} (hn : 0 < n) (hp : 0 < p) {J : Type} [Fintype J] [Nonempty J]
     {K : ℝ} (hK : 0 ≤ K) (F : J → (Noise n p k → ℝ) → ℝ)
     (hF : ∀ j ω₁ ω₂, |F j ω₁ - F j ω₂| ≤ K * √(∑ e, (ω₁ e - ω₂ e) ^ 2)) :
     univ.inf' univ_nonempty (fun j => ∫ ω, F j ω ∂(gaussV 1)) - 3 * K * √(log (2 * Fintype.card J)) ≤
@@ -966,7 +966,7 @@ private lemma expect_min_ge_noise {n p k : ℕ} (hn : 0 < n) (hp : 0 < p) {J : T
   simp_rw [hint_j] at hmain
   rwa [hint_inf] at hmain
 
-private lemma f_bdd_offshell {n p k : ℕ} (hn : 0 < n) (hp : 0 < p) {Λ : ℝ} (hΛ : 0 ≤ Λ)
+lemma f_bdd_offshell {n p k : ℕ} (hn : 0 < n) (hp : 0 < p) {Λ : ℝ} (hΛ : 0 ≤ Λ)
     {SL : Set (Mat n k)} {SR : Set (Mat p k)} (hSL : SL.Nonempty) (hSR : SR.Nonempty)
     (hGL : ∀ L ∈ SL, ∀ w, w ⬝ᵥ (cg (n : ℝ) L L *ᵥ w) ≤ Λ * (w ⬝ᵥ w))
     (hGR : ∀ R ∈ SR, ∀ w, w ⬝ᵥ (cg (p : ℝ) R R *ᵥ w) ≤ Λ * (w ⬝ᵥ w))
@@ -1009,7 +1009,7 @@ private lemma f_bdd_offshell {n p k : ℕ} (hn : 0 < n) (hp : 0 < p) {Λ : ℝ} 
   have := abs_sub_abs_le_abs_sub (f L R) (f L0 R0)
   linarith
 
-private lemma dLR_triangle {n p k : ℕ} (L₁ L₂ L₃ : Mat n k) (R₁ R₂ R₃ : Mat p k) :
+lemma dLR_triangle {n p k : ℕ} (L₁ L₂ L₃ : Mat n k) (R₁ R₂ R₃ : Mat p k) :
     dLR L₁ L₃ R₁ R₃ ≤ dLR L₁ L₂ R₁ R₂ + dLR L₂ L₃ R₂ R₃ := by
   have hL : √(frob (L₁ - L₃) (L₁ - L₃)) ≤ √(frob (L₁ - L₂) (L₁ - L₂)) + √(frob (L₂ - L₃) (L₂ - L₃)) := by
     simpa [dist_vecE, frob] using dist_triangle (vecE L₁) (vecE L₂) (vecE L₃)
@@ -1024,12 +1024,12 @@ private lemma dLR_triangle {n p k : ℕ} (L₁ L₂ L₃ : Mat n k) (R₁ R₂ R
     rw [← add_div]; exact div_le_div_of_nonneg_right hR (Real.sqrt_nonneg _)
   linarith
 
-private lemma frob_sub_symm {m k : ℕ} (A B : Mat m k) :
+lemma frob_sub_symm {m k : ℕ} (A B : Mat m k) :
     frob (A - B) (A - B) = frob (B - A) (B - A) := by
   simp only [frob, Matrix.sub_apply]
   exact Finset.sum_congr rfl fun _ _ => Finset.sum_congr rfl fun _ _ => by ring
 
-private lemma offshell_pert_Z {n p k : ℕ} (hn : 0 < n) (hp : 0 < p) {Λ Cp δL δR : ℝ}
+lemma offshell_pert_Z {n p k : ℕ} (hn : 0 < n) (hp : 0 < p) {Λ Cp δL δR : ℝ}
     (hΛ0 : 0 ≤ Λ) (hCp : 0 < Cp) (hδL : 0 < δL) (hδR : 0 < δR)
     {Q : Matrix (Fin k) (Fin k) ℝ} (hQu : ∀ w, w ⬝ᵥ (Q *ᵥ w) ≤ Λ * (w ⬝ᵥ w))
     {L L' : Mat n k} {R R' : Mat p k}
@@ -1088,7 +1088,7 @@ private lemma offshell_pert_Z {n p k : ℕ} (hn : 0 < n) (hp : 0 < p) {Λ Cp δL
     nlinarith [mul_nonneg (mul_nonneg hCp.le (Real.sqrt_nonneg ((k : ℝ) * Λ))) (by linarith : 0 ≤ δL + δR)]
   linarith
 
-private lemma offshell_pert_Psi {n p k : ℕ} (hn : 0 < n) (hp : 0 < p) {lam0 Λ Cp δL δR : ℝ}
+lemma offshell_pert_Psi {n p k : ℕ} (hn : 0 < n) (hp : 0 < p) {lam0 Λ Cp δL δR : ℝ}
     (hlam0 : 0 < lam0) (hΛ0 : 0 ≤ Λ) (hCp_ge : (k : ℝ) / (2 * √lam0) ≤ Cp) (hδL : 0 < δL) (hδR : 0 < δR)
     {Q QR : Matrix (Fin k) (Fin k) ℝ} (hQpd : Q.PosDef) (hQRpd : QR.PosDef)
     (hQ : ∀ w, lam0 * (w ⬝ᵥ w) ≤ w ⬝ᵥ (Q *ᵥ w) ∧ w ⬝ᵥ (Q *ᵥ w) ≤ Λ * (w ⬝ᵥ w))
@@ -1237,7 +1237,38 @@ private lemma offshell_pert_Psi {n p k : ℕ} (hn : 0 < n) (hp : 0 < p) {lam0 Λ
     nlinarith [mul_nonneg (mul_nonneg hCp (Real.sqrt_nonneg ((k : ℝ) * Λ))) (by linarith : 0 ≤ δL + δR)]
   linarith
 
-private lemma offshell_fixed_Q (hsync : SyncFact) {k : ℕ} (hk : 0 < k) {α lam0 Λ Cp : ℝ}
+/-- The distance `‖L − L'‖_F/√n + A ‖R − R'‖_F/√p`. -/
+def dLRA {n p k : ℕ} (A : ℝ) (L L' : Mat n k) (R R' : Mat p k) : ℝ :=
+  √(frob (L - L') (L - L')) / √(n : ℝ) + A * (√(frob (R - R') (R - R')) / √(p : ℝ))
+
+/-- The landscape condition with weight `A` on the outer distance. `ModContA ϖ 1` is `ModCont ϖ`. -/
+def ModContA {n p k : ℕ} (ϖ : ℝ → ℝ) (A : ℝ) (SL : Set (Mat n k)) (SR : Set (Mat p k)) (f : Mat n k → Mat p k → ℝ) :
+    Prop :=
+  ∀ L ∈ SL, ∀ L' ∈ SL, ∀ R ∈ SR, ∀ R' ∈ SR, |f L R - f L' R'| ≤ n * ϖ (dLRA A L L' R R')
+
+lemma dLRA_triangle {n p k : ℕ} {A : ℝ} (hA : 0 ≤ A) (L₁ L₂ L₃ : Mat n k) (R₁ R₂ R₃ : Mat p k) :
+    dLRA A L₁ L₃ R₁ R₃ ≤ dLRA A L₁ L₂ R₁ R₂ + dLRA A L₂ L₃ R₂ R₃ := by
+  have h0 : ∀ {a b : ℕ} (M : Mat a b), √(frob (M - M) (M - M)) = 0 := fun M => by simp [frob]
+  have h1 := dLR_triangle L₁ L₂ L₃ (0 : Mat p k) 0 0
+  have h2 := dLR_triangle (0 : Mat n k) 0 0 R₁ R₂ R₃
+  simp only [dLR, h0, zero_div, add_zero, zero_add] at h1 h2
+  have h3 := mul_le_mul_of_nonneg_left h2 hA
+  simp only [dLRA]
+  linarith
+
+lemma dLRA_le {n p k : ℕ} {A : ℝ} (hA : 1 ≤ A) (L L' : Mat n k) (R R' : Mat p k) :
+    dLRA A L L' R R' ≤ A * dLR L L' R R' := by
+  have h : 0 ≤ √(frob (L - L') (L - L')) / √(n : ℝ) := by positivity
+  simp only [dLRA, dLR]
+  nlinarith
+
+lemma ModContA.modCont {n p k : ℕ} {ϖ : ℝ → ℝ} (hϖ : Monotone ϖ) {A : ℝ} (hA : 1 ≤ A) {SL : Set (Mat n k)}
+    {SR : Set (Mat p k)} {f : Mat n k → Mat p k → ℝ} (hf : ModContA ϖ A SL SR f) :
+    ModCont (fun r => ϖ (A * r)) SL SR f := fun L hL L' hL' R hR R' hR' =>
+  (hf L hL L' hL' R hR R' hR').trans (mul_le_mul_of_nonneg_left (hϖ (dLRA_le hA L L' R R')) (Nat.cast_nonneg _))
+
+set_option maxHeartbeats 1000000 in
+lemma offshell_fixed_Q (hsync : SyncFact) {k : ℕ} (hk : 0 < k) {α lam0 Λ Cp : ℝ}
     (hα : 0 < α) (hlam0 : 0 < lam0) (hΛ : 1 ≤ Λ)
     (hCp_ge : (k : ℝ) / (2 * √lam0) ≤ Cp)
     (hproj : ∀ (m : ℕ), 0 < m → ∀ (L : Mat m k) (Q : Matrix (Fin k) (Fin k) ℝ) (δ : ℝ),
@@ -1256,7 +1287,7 @@ private lemma offshell_fixed_Q (hsync : SyncFact) {k : ℕ} (hk : 0 < k) {α lam
     (hGR : ∀ j, ∀ R ∈ SR j, ∀ w, lam0 * (w ⬝ᵥ w) ≤ w ⬝ᵥ (cg (p j : ℝ) R R *ᵥ w) ∧
       w ⬝ᵥ (cg (p j : ℝ) R R *ᵥ w) ≤ Λ * (w ⬝ᵥ w))
     {ϖ : ℝ → ℝ} (hϖ : Modulus ϖ) {f : ∀ j, Mat (n j) k → Mat (p j) k → ℝ}
-    (hf : ∀ j, ModCont ϖ (SL j) (SR j) (f j))
+    {A : ℝ} (hA : 1 ≤ A) (hf : ∀ j, ModContA ϖ A (SL j) (SR j) (f j))
     {Q : Matrix (Fin k) (Fin k) ℝ} (hQpd : Q.PosDef)
     (hQ : ∀ w, lam0 * (w ⬝ᵥ w) ≤ w ⬝ᵥ (Q *ᵥ w) ∧ w ⬝ᵥ (Q *ᵥ w) ≤ Λ * (w ⬝ᵥ w))
     {δL δR : ℝ} (hδL : 0 < δL) (hδR : 0 < δR)
@@ -1269,11 +1300,15 @@ private lemma offshell_fixed_Q (hsync : SyncFact) {k : ℕ} (hk : 0 < k) {α lam
     let Cnoise := Cp * √((k : ℝ) * Λ) *
       (√((32 * gm 1 + 1) * (2 + 1 / α)) + √((1 / α + 1) * k + 1) + √(k + 1))
     ∀ ε > 0, ∀ᶠ j in atTop,
-      -(2 * Cnoise * (δL + δR) + 4 * ϖ (3 * Cp * (δL + δR))) - ε ≤
+      -(2 * Cnoise * (δL + δR) + 4 * ϖ (3 * Cp * (δL + A * δR))) - ε ≤
         (EV1 (SL j) (SR j) (f j) - EVaux (SL j) (SR j) (f j) Q δL) / n j := by
   classical
   intro Cnoise ε hε
   have hCp : 0 < Cp := lt_of_lt_of_le (by positivity) hCp_ge
+  have hA0 : 0 ≤ A := by linarith
+  have hAp : 0 < A := by linarith
+  have hδA : δL + δR ≤ δL + A * δR := by nlinarith
+  have hδA0 : 0 < δL + A * δR := by positivity
   have hΛ0 : 0 ≤ Λ := by linarith
   have hQpsd : Q.PosSemidef := hQpd.posSemidef
   have hQRpsd : ∀ i, (QR i).PosSemidef := fun i => (hQRpd i).posSemidef
@@ -1314,7 +1349,7 @@ private lemma offshell_fixed_Q (hsync : SyncFact) {k : ℕ} (hk : 0 < k) {α lam
     simp only [sR, dite_eq_left hz]; exact Classical.choose_spec hz
   let ftilde : ∀ j, ι → Mat (n j) k → Mat (p j) k → ℝ := fun j i y z => f j (sL j y) (sR j i z)
   -- Modulus of `ftilde`
-  have hmod_ftilde : ∀ j i, ModCont (fun r => ϖ (r + 2 * Cp * (δL + δR))) (TL j) (TR j i) (ftilde j i) := by
+  have hmod_ftilde : ∀ j i, ModCont (fun r => ϖ (A * r + 2 * Cp * (δL + A * δR))) (TL j) (TR j i) (ftilde j i) := by
     intro j i y hy y' hy' z hz z' hz'
     have hnr : (0 : ℝ) < n j := Nat.cast_pos.2 (hpos j).1
     have hpr : (0 : ℝ) < p j := Nat.cast_pos.2 (hpos j).2
@@ -1324,24 +1359,26 @@ private lemma offshell_fixed_Q (hsync : SyncFact) {k : ℕ} (hk : 0 < k) {α lam
     have hy2 := hsL_mem j y' hy'
     have hz1 := hsR_mem j i z hz
     have hz2 := hsR_mem j i z' hz'
-    have hd1 : dLR (sL j y) y (sR j i z) z ≤ Cp * (δL + δR) := by
+    have hd1 : dLRA A (sL j y) y (sR j i z) z ≤ Cp * (δL + A * δR) := by
       have h1 := (hprojL j (sL j y) hy1.1).2; rw [hy1.2] at h1
       have h2 := (hprojR j i (sR j i z) hz1.1).2; rw [hz1.2] at h2
-      simp only [dLR]
+      simp only [dLRA]
       have h1' : √(frob (sL j y - y) (sL j y - y)) / √(n j : ℝ) ≤ Cp * δL := by rw [div_le_iff₀ hsn]; linarith
       have h2' : √(frob (sR j i z - z) (sR j i z - z)) / √(p j : ℝ) ≤ Cp * δR := by rw [div_le_iff₀ hsp]; linarith
+      have h2A := mul_le_mul_of_nonneg_left h2' hA0
       linarith
-    have hd2 : dLR y' (sL j y') z' (sR j i z') ≤ Cp * (δL + δR) := by
+    have hd2 : dLRA A y' (sL j y') z' (sR j i z') ≤ Cp * (δL + A * δR) := by
       have h1 := (hprojL j (sL j y') hy2.1).2; rw [hy2.2, frob_sub_symm] at h1
       have h2 := (hprojR j i (sR j i z') hz2.1).2; rw [hz2.2, frob_sub_symm] at h2
-      simp only [dLR]
+      simp only [dLRA]
       have h1' : √(frob (y' - sL j y') (y' - sL j y')) / √(n j : ℝ) ≤ Cp * δL := by rw [div_le_iff₀ hsn]; linarith
       have h2' : √(frob (z' - sR j i z') (z' - sR j i z')) / √(p j : ℝ) ≤ Cp * δR := by rw [div_le_iff₀ hsp]; linarith
+      have h2A := mul_le_mul_of_nonneg_left h2' hA0
       linarith
-    have hd_all : dLR (sL j y) (sL j y') (sR j i z) (sR j i z') ≤ dLR y y' z z' + 2 * Cp * (δL + δR) := by
-      have t1 := dLR_triangle (sL j y) y (sL j y') (sR j i z) z (sR j i z')
-      have t2 := dLR_triangle y y' (sL j y') z z' (sR j i z')
-      linarith
+    have hd_all : dLRA A (sL j y) (sL j y') (sR j i z) (sR j i z') ≤ A * dLR y y' z z' + 2 * Cp * (δL + A * δR) := by
+      have t1 := dLRA_triangle hA0 (sL j y) y (sL j y') (sR j i z) z (sR j i z')
+      have t2 := dLRA_triangle hA0 y y' (sL j y') z z' (sR j i z')
+      linarith [dLRA_le hA y y' z z']
     exact (hf j (sL j y) hy1.1.1 (sL j y') hy2.1.1 (sR j i z) hz1.1.1 (sR j i z') hz2.1.1).trans
       (mul_le_mul_of_nonneg_left (hϖ.mono hd_all) hnr.le)
   -- `ShellSeq` for each `i : ι`
@@ -1364,14 +1401,16 @@ private lemma offshell_fixed_Q (hsync : SyncFact) {k : ℕ} (hk : 0 < k) {α lam
       shR := fun j _ ⟨R, hR, hEq⟩ => hEq ▸ (hprojR j i R hR).1 }
   -- Step 3: `mgordon_quant` for each `i : ι`
   have hstep3_i : ∀ i : ι, ∀ᶠ j in atTop,
-      -(2 * ϖ (3 * Cp * (δL + δR))) - ε / 2 ≤
+      -(2 * ϖ (3 * Cp * (δL + A * δR))) - ε / 2 ≤
         (EVc Ah (Bh i) (TL j) (TR j i) (ftilde j i) 1 - EVc Ah (Bh i) (TL j) (TR j i) (ftilde j i) 0) / n j := by
     intro i
     obtain ⟨Ci, hCi, hmq⟩ := mgordon_quant hsync (hSS i)
-    set δ' := min (1 / 2) (min (Cp * (δL + δR)) (ε / (12 * Ci)))
+    set δ' := min (1 / 2) (min (Cp * (δL + A * δR) / A) (ε / (12 * Ci)))
     have hδ'pos : 0 < δ' := lt_min (by norm_num) (lt_min (by positivity) (by positivity))
     have hδ'lt1 : δ' < 1 := (min_le_left _ _).trans_lt (by norm_num)
-    have hδ'1 : δ' ≤ Cp * (δL + δR) := (min_le_right _ _).trans (min_le_left _ _)
+    have hδ'1 : A * δ' ≤ Cp * (δL + A * δR) := by
+      have h := (min_le_right (1 / 2) _).trans (min_le_left (Cp * (δL + A * δR) / A) (ε / (12 * Ci)))
+      rw [mul_comm]; exact (le_div_iff₀ hAp).1 h
     have hδ'2 : 2 * Ci * δ' ≤ ε / 6 := by
       have : δ' ≤ ε / (12 * Ci) := (min_le_right _ _).trans (min_le_right _ _)
       have h1 : 2 * Ci * δ' ≤ 2 * Ci * (ε / (12 * Ci)) := mul_le_mul_of_nonneg_left this (by positivity)
@@ -1397,13 +1436,13 @@ private lemma offshell_fixed_Q (hsync : SyncFact) {k : ℕ} (hk : 0 < k) {α lam
       have : ε / 6 * (6 * Lterm / ε) ≤ ε / 6 * β := mul_le_mul_of_nonneg_left hβ2 (by positivity)
       have e : ε / 6 * (6 * Lterm / ε) = Lterm := by field_simp [hε.ne']
       linarith
-    have hmq' := hmq (fun r => ϖ (r + 2 * Cp * (δL + δR))) (fun a b hab => hϖ.mono (by linarith))
+    have hmq' := hmq (fun r => ϖ (A * r + 2 * Cp * (δL + A * δR))) (fun a b hab => hϖ.mono (by nlinarith))
       (fun x => hϖ.nonneg _) (fun j => ftilde j i) (fun j => hmod_ftilde j i) β hβ1 δ' ⟨hδ'pos, hδ'lt1⟩ (ε / 6) (by positivity)
     filter_upwards [hmq'] with j hj
-    have hϖle : ϖ (δ' + 2 * Cp * (δL + δR)) ≤ ϖ (3 * Cp * (δL + δR)) := hϖ.mono (by linarith)
+    have hϖle : ϖ (A * δ' + 2 * Cp * (δL + A * δR)) ≤ ϖ (3 * Cp * (δL + A * δR)) := hϖ.mono (by linarith)
     linarith
   have hstep3 : ∀ᶠ j in atTop, ∀ i : ι,
-      -(2 * ϖ (3 * Cp * (δL + δR))) - ε / 2 ≤
+      -(2 * ϖ (3 * Cp * (δL + A * δR))) - ε / 2 ≤
         (EVc Ah (Bh i) (TL j) (TR j i) (ftilde j i) 1 - EVc Ah (Bh i) (TL j) (TR j i) (ftilde j i) 0) / n j :=
     Filter.eventually_all.2 hstep3_i
   -- Asymptotic side conditions: `p j / n j ≤ 1 / α + 1` and Step 4 error `≤ ε / 2`
@@ -1467,27 +1506,29 @@ private lemma offshell_fixed_Q (hsync : SyncFact) {k : ℕ} (hk : 0 < k) {α lam
       _ = Cnoise * (√(n j : ℝ) * √(n j : ℝ)) * (δL + δR) := by dsimp [Cnoise]; ring
       _ = Cnoise * n j * (δL + δR) := by rw [Real.mul_self_sqrt hnr.le]
   have hpert_f : ∀ i, ∀ L ∈ SL' j, ∀ R ∈ SR' j i,
-      |f j L R - ftilde j i (PL j L) (PR j i R)| ≤ n j * ϖ (2 * Cp * (δL + δR)) := fun i L hL R hR => by
+      |f j L R - ftilde j i (PL j L) (PR j i R)| ≤ n j * ϖ (2 * Cp * (δL + A * δR)) := fun i L hL R hR => by
     have hL1 := hsL_mem j (PL j L) ⟨L, hL, rfl⟩
     have hR1 := hsR_mem j i (PR j i R) ⟨R, hR, rfl⟩
-    have hd1 : dLR L (PL j L) R (PR j i R) ≤ Cp * (δL + δR) := by
+    have hd1 : dLRA A L (PL j L) R (PR j i R) ≤ Cp * (δL + A * δR) := by
       have h1 := (hprojL j L hL).2
       have h2 := (hprojR j i R hR).2
-      simp only [dLR]
+      simp only [dLRA]
       have h1' : √(frob (L - PL j L) (L - PL j L)) / √(n j : ℝ) ≤ Cp * δL := by rw [div_le_iff₀ hsn]; linarith
       have h2' : √(frob (R - PR j i R) (R - PR j i R)) / √(p j : ℝ) ≤ Cp * δR := by rw [div_le_iff₀ hsp]; linarith
+      have h2A := mul_le_mul_of_nonneg_left h2' hA0
       linarith
-    have hd2 : dLR (PL j L) (sL j (PL j L)) (PR j i R) (sR j i (PR j i R)) ≤ Cp * (δL + δR) := by
+    have hd2 : dLRA A (PL j L) (sL j (PL j L)) (PR j i R) (sR j i (PR j i R)) ≤ Cp * (δL + A * δR) := by
       have h1 := (hprojL j (sL j (PL j L)) hL1.1).2; rw [hL1.2, frob_sub_symm] at h1
       have h2 := (hprojR j i (sR j i (PR j i R)) hR1.1).2; rw [hR1.2, frob_sub_symm] at h2
-      simp only [dLR]
+      simp only [dLRA]
       have h1' : √(frob (PL j L - sL j (PL j L)) (PL j L - sL j (PL j L))) / √(n j : ℝ) ≤ Cp * δL := by
         rw [div_le_iff₀ hsn]; linarith
       have h2' : √(frob (PR j i R - sR j i (PR j i R)) (PR j i R - sR j i (PR j i R))) / √(p j : ℝ) ≤ Cp * δR := by
         rw [div_le_iff₀ hsp]; linarith
+      have h2A := mul_le_mul_of_nonneg_left h2' hA0
       linarith
-    have hd : dLR L (sL j (PL j L)) R (sR j i (PR j i R)) ≤ 2 * Cp * (δL + δR) :=
-      (dLR_triangle L (PL j L) (sL j (PL j L)) R (PR j i R) (sR j i (PR j i R))).trans (by linarith)
+    have hd : dLRA A L (sL j (PL j L)) R (sR j i (PR j i R)) ≤ 2 * Cp * (δL + A * δR) :=
+      (dLRA_triangle hA0 L (PL j L) (sL j (PL j L)) R (PR j i R) (sR j i (PR j i R))).trans (by linarith)
     exact (hf j L hL.1 (sL j (PL j L)) hL1.1.1 R hR.1 (sR j i (PR j i R)) hR1.1.1).trans
       (mul_le_mul_of_nonneg_left (hϖ.mono hd) hnr.le)
   have hSRne : (SR j).Nonempty := by
@@ -1495,7 +1536,7 @@ private lemma offshell_fixed_Q (hsync : SyncFact) {k : ℕ} (hk : 0 < k) {α lam
     exact (hneR j i0).mono (show sliceL (SR j) (QR i0) δR ⊆ SR j from fun R hR => hR.1)
   have hSLne : (SL j).Nonempty := (hneL j).mono (show sliceL (SL j) Q δL ⊆ SL j from fun L hL => hL.1)
   obtain ⟨Mf, hMf⟩ := f_bdd_offshell hnj hpj hΛ0 hSLne hSRne (fun L hL w => (hGL j L hL w).2)
-    (fun R hR w => (hGR j R hR w).2) hϖ.mono (hf j)
+    (fun R hR w => (hGR j R hR w).2) (fun a b hab => hϖ.mono (by nlinarith)) ((hf j).modCont hϖ.mono hA)
   have hB_Z : ∀ ω, ∃ M, ∀ L ∈ SL j, ∀ R ∈ SR j, |Zc L R ω + f j L R| ≤ M := fun ω => by
     refine ⟨(k : ℝ) * Λ * √(n j : ℝ) * √(∑ e, (ω e) ^ 2) + Mf, fun L hL R hR => ?_⟩
     have hZ0 : Zc L R 0 = 0 := by simp [Zc, Xof, trace, Matrix.mul_apply]
@@ -1513,7 +1554,7 @@ private lemma offshell_fixed_Q (hsync : SyncFact) {k : ℕ} (hk : 0 < k) {α lam
   let V1t : ι → (Noise (n j) (p j) k → ℝ) → ℝ := fun i ω => mmSet (TL j) (TR j i) (fun L R => Zc L R ω + ftilde j i L R)
   let V0t : ι → (Noise (n j) (p j) k → ℝ) → ℝ := fun i ω =>
     mmSet (TL j) (TR j i) (fun L R => PsiC Ah (Bh i) L R ω + ftilde j i L R)
-  have hcmp1 : ∀ i ω, |V1p i ω - V1t i ω| ≤ Mnoise ω + n j * ϖ (2 * Cp * (δL + δR)) := fun i ω => by
+  have hcmp1 : ∀ i ω, |V1p i ω - V1t i ω| ≤ Mnoise ω + n j * ϖ (2 * Cp * (δL + A * δR)) := fun i ω => by
     obtain ⟨M, hM⟩ := hB_Z ω
     exact abs_mmSet_image_le (PL j) (PR j i) (hneL j) (hneR j i)
       (fun L hL R hR => hM L hL.1 R hR.1)
@@ -1525,7 +1566,7 @@ private lemma offshell_fixed_Q (hsync : SyncFact) {k : ℕ} (hk : 0 < k) {α lam
             (Zc L R ω - Zc (PL j L) (PR j i R) ω) + (f j L R - ftilde j i (PL j L) (PR j i R)) := by ring
         rw [this]
         linarith [abs_add_le (Zc L R ω - Zc (PL j L) (PR j i R) ω) (f j L R - ftilde j i (PL j L) (PR j i R))])
-  have hcmp0 : ∀ i ω, |V0p i ω - V0t i ω| ≤ Mnoise ω + n j * ϖ (2 * Cp * (δL + δR)) := fun i ω => by
+  have hcmp0 : ∀ i ω, |V0p i ω - V0t i ω| ≤ Mnoise ω + n j * ϖ (2 * Cp * (δL + A * δR)) := fun i ω => by
     obtain ⟨M, hM⟩ := hB_Psi ω
     exact abs_mmSet_image_le (PL j) (PR j i) (hneL j) (hneR j i)
       (fun L hL R hR => hM L hL.1 R hR.1)
@@ -1618,8 +1659,8 @@ private lemma offshell_fixed_Q (hsync : SyncFact) {k : ℕ} (hk : 0 < k) {α lam
     exact integral_mono hV1Q_int hV1_int fun ω => by
       obtain ⟨M, hM⟩ := hB_Z ω
       exact mmSet_mono_left (fun L hL => hL.1) (hneL j) hSRne hM
-  -- (2) `∫ inf'_i V1p i ≥ ∫ inf'_i V1t i - Cnoise * n * (δL + δR) - n * ϖ (2 * Cp * (δL + δR))`
-  set c2 := (n j : ℝ) * ϖ (2 * Cp * (δL + δR))
+  -- (2) `∫ inf'_i V1p i ≥ ∫ inf'_i V1t i - Cnoise * n * (δL + δR) - n * ϖ (2 * Cp * (δL + A * δR))`
+  set c2 := (n j : ℝ) * ϖ (2 * Cp * (δL + A * δR))
   have hchain2 : ∫ ω, univ.inf' univ_nonempty (fun i => V1t i ω) ∂(gaussV 1) -
       (Cnoise * n j * (δL + δR) + c2) ≤
       ∫ ω, univ.inf' univ_nonempty (fun i => V1p i ω) ∂(gaussV 1) := by
@@ -1643,9 +1684,9 @@ private lemma offshell_fixed_Q (hsync : SyncFact) {k : ℕ} (hk : 0 < k) {α lam
       3 * ((k : ℝ) * Λ * √(n j : ℝ)) * √(log (2 * Fintype.card ι)) ≤
       ∫ ω, univ.inf' univ_nonempty (fun i => V1t i ω) ∂(gaussV 1) :=
     expect_min_ge_noise hnj hpj hK1 V1t hV1t_lip
-  -- (4) `inf'_i (∫ V1t i) ≥ inf'_i (∫ V0t i) - n * (2 * ϖ (3 * Cp * (δL + δR)) + ε / 2)`
+  -- (4) `inf'_i (∫ V1t i) ≥ inf'_i (∫ V0t i) - n * (2 * ϖ (3 * Cp * (δL + A * δR)) + ε / 2)`
   have hchain4 : univ.inf' univ_nonempty (fun i => ∫ ω, V0t i ω ∂(gaussV 1)) -
-      n j * (2 * ϖ (3 * Cp * (δL + δR)) + ε / 2) ≤
+      n j * (2 * ϖ (3 * Cp * (δL + A * δR)) + ε / 2) ≤
       univ.inf' univ_nonempty (fun i => ∫ ω, V1t i ω ∂(gaussV 1)) := by
     refine Finset.le_inf' univ_nonempty _ fun i _ => ?_
     have hi3 := h3 i
@@ -1663,7 +1704,7 @@ private lemma offshell_fixed_Q (hsync : SyncFact) {k : ℕ} (hk : 0 < k) {α lam
       univ.inf' univ_nonempty (fun i => ∫ ω, V0t i ω ∂(gaussV 1)) :=
     Finset.le_inf' univ_nonempty _ fun i _ =>
       integral_mono hV0t_inf_int (hV0t_int i) fun ω => Finset.inf'_le (f := fun i => V0t i ω) (Finset.mem_univ i)
-  -- (6) `∫ inf'_i V0t i ≥ EVaux - Cnoise * n * (δL + δR) - n * ϖ (2 * Cp * (δL + δR))`
+  -- (6) `∫ inf'_i V0t i ≥ EVaux - Cnoise * n * (δL + δR) - n * ϖ (2 * Cp * (δL + A * δR))`
   have hchain6 : EVaux (SL j) (SR j) (f j) Q δL - (Cnoise * n j * (δL + δR) + c2) ≤
       ∫ ω, univ.inf' univ_nonempty (fun i => V0t i ω) ∂(gaussV 1) := by
     have heq : ∀ ω, mmSet (SL' j) (SR j) (fun L R => PsiGor L R ω + f j L R) =
@@ -1691,32 +1732,29 @@ private lemma offshell_fixed_Q (hsync : SyncFact) {k : ℕ} (hk : 0 < k) {α lam
     have := (div_le_iff₀ hsn).1 h4
     have hsq : √(n j : ℝ) * √(n j : ℝ) = n j := Real.mul_self_sqrt hnr.le
     nlinarith [mul_le_mul_of_nonneg_left this hsn.le]
-  have hϖ23 : ϖ (2 * Cp * (δL + δR)) ≤ ϖ (3 * Cp * (δL + δR)) := hϖ.mono (by nlinarith)
+  have hϖ23 : ϖ (2 * Cp * (δL + A * δR)) ≤ ϖ (3 * Cp * (δL + A * δR)) := hϖ.mono (by nlinarith)
   rw [le_div_iff₀ hnr]
   nlinarith
 
-/-- **`thm:offshell`** (with `fact:sync` as the hypothesis `hsync`). Let the index sets be compact and
-non-empty, with Gram matrices in compact subsets `𝒦_L`, `𝒦_R` of the positive definite cone, and `f` with
-`|f(x) − f(x')| ≤ n ϖ(d(x,x'))`. There is `C` (depending on `k`, `α`, `𝒦_L`, `𝒦_R`) such that for every `δ > 0`,
-`liminf_n (E V₁ − sup_{Q ∈ 𝒦_L} E V_aux^{Q,δ})/n ≥ −C(δ + ϖ(Cδ))`; stated uniformly over the `Q` with non-empty
-slice. -/
-theorem thm_offshell (hsync : SyncFact) {k : ℕ} {α : ℝ} (hα : 0 < α) {n p : ℕ → ℕ}
-    (hpos : ∀ j, 0 < n j ∧ 0 < p j) (hn : Tendsto n atTop atTop)
-    (hnp : Tendsto (fun j => (n j : ℝ) / p j) atTop (𝓝 α))
+/-- **`thm:offshell` with a weight on the outer distance.** If `|f(x) − f(x')| ≤ n ϖ(d_L + A d_R)`, the conclusion of
+`thm:offshell` holds with a constant that depends only on `k`, `α`, `𝒦_L`, `𝒦_R`, not on `A ≥ 1` or on the problem. -/
+theorem thm_offshell_aniso (hsync : SyncFact) {k : ℕ} {α : ℝ} (hα : 0 < α)
     {KL KR : Set (Matrix (Fin k) (Fin k) ℝ)} (hKL : IsCompact KL) (hKR : IsCompact KR)
-    (hKLpd : ∀ Q ∈ KL, Q.PosDef) (hKRpd : ∀ Q ∈ KR, Q.PosDef)
+    (hKLpd : ∀ Q ∈ KL, Q.PosDef) (hKRpd : ∀ Q ∈ KR, Q.PosDef) :
+    ∃ C > 0, ∀ {n p : ℕ → ℕ} (hpos : ∀ j, 0 < n j ∧ 0 < p j) (hn : Tendsto n atTop atTop)
+    (hnp : Tendsto (fun j => (n j : ℝ) / p j) atTop (𝓝 α))
     {SL : ∀ j, Set (Mat (n j) k)} {SR : ∀ j, Set (Mat (p j) k)}
     (hcL : ∀ j, IsCompact (X := Matrix (Fin (n j)) (Fin k) ℝ) (SL j))
     (hcR : ∀ j, IsCompact (X := Matrix (Fin (p j)) (Fin k) ℝ) (SR j))
     (hL0 : ∀ j, (SL j).Nonempty) (hR0 : ∀ j, (SR j).Nonempty)
     (hGL : ∀ j, ∀ L ∈ SL j, cg (n j : ℝ) L L ∈ KL) (hGR : ∀ j, ∀ R ∈ SR j, cg (p j : ℝ) R R ∈ KR)
-    {ϖ : ℝ → ℝ} (hϖ : Modulus ϖ) {f : ∀ j, Mat (n j) k → Mat (p j) k → ℝ}
-    (hf : ∀ j, ModCont ϖ (SL j) (SR j) (f j)) :
-    ∃ C > 0, ∀ δ > 0, ∀ ε > 0, ∀ᶠ j in atTop, ∀ Q ∈ KL, (sliceL (SL j) Q δ).Nonempty →
+    {ϖ : ℝ → ℝ} (hϖ : Modulus ϖ) {f : ∀ j, Mat (n j) k → Mat (p j) k → ℝ} {A : ℝ} (hA : 1 ≤ A)
+    (hf : ∀ j, ModContA ϖ A (SL j) (SR j) (f j)),
+    ∀ δ > 0, ∀ ε > 0, ∀ᶠ j in atTop, ∀ Q ∈ KL, (sliceL (SL j) Q δ).Nonempty →
       -(C * (δ + ϖ (C * δ))) - ε ≤ (EV1 (SL j) (SR j) (f j) - EVaux (SL j) (SR j) (f j) Q δ) / n j := by
   -- Case `k = 0`: trivial because `Zc = PsiGor = 0` and `sliceL = SL`
   rcases Nat.eq_zero_or_pos k with rfl | hk
-  · refine ⟨1, one_pos, fun δ hδ ε hε => Filter.Eventually.of_forall fun j Q hQ hne => ?_⟩
+  · refine ⟨1, one_pos, @fun n p hpos hn hnp SL SR hcL hcR hL0 hR0 hGL hGR ϖ hϖ f A hA hf δ hδ ε hε => Filter.Eventually.of_forall fun j Q hQ hne => ?_⟩
     have hsl : sliceL (SL j) Q δ = SL j := by
       ext L; simp only [sliceL, Set.mem_ofPred_eq, and_iff_left_iff_imp]
       intro _ w; simp [dotProduct]
@@ -1729,8 +1767,14 @@ theorem thm_offshell (hsync : SyncFact) {k : ℕ} {α : ℝ} (hα : 0 < α) {n p
     rw [heq, sub_self, zero_div]
     linarith [hϖ.nonneg (1 * δ)]
   -- Case `0 < k`
-  have hKLne : KL.Nonempty := by obtain ⟨L, hL⟩ := hL0 0; exact ⟨cg (n 0 : ℝ) L L, hGL 0 L hL⟩
-  have hKRne : KR.Nonempty := by obtain ⟨R, hR⟩ := hR0 0; exact ⟨cg (p 0 : ℝ) R R, hGR 0 R hR⟩
+  rcases KL.eq_empty_or_nonempty with hKe | hKLne
+  · refine ⟨1, one_pos, @fun n p hpos hn hnp SL SR hcL hcR hL0 hR0 hGL hGR ϖ hϖ f A hA hf δ hδ ε hε => ?_⟩
+    obtain ⟨L, hL⟩ := hL0 0
+    exact absurd (hGL 0 L hL) (by simp [hKe])
+  rcases KR.eq_empty_or_nonempty with hKe | hKRne
+  · refine ⟨1, one_pos, @fun n p hpos hn hnp SL SR hcL hcR hL0 hR0 hGL hGR ϖ hϖ f A hA hf δ hδ ε hε => ?_⟩
+    obtain ⟨R, hR⟩ := hR0 0
+    exact absurd (hGR 0 R hR) (by simp [hKe])
   obtain ⟨lamL, hlamL, ΛL, hΛL, hKLb⟩ := compact_posDef_bounds hk hKL hKLne hKLpd
   obtain ⟨lamR, hlamR, ΛR, hΛR, hKRb⟩ := compact_posDef_bounds hk hKR hKRne hKRpd
   set lam0 := min lamL lamR
@@ -1769,18 +1813,22 @@ theorem thm_offshell (hsync : SyncFact) {k : ℕ} {α : ℝ} (hα : 0 < α) {n p
     (√((32 * gm 1 + 1) * (2 + 1 / α)) + √((1 / α + 1) * k + 1) + √(k + 1))
   set C := max (max (6 * Cnoise) 4) (max (9 * Cp) 1)
   have hC1 : 1 ≤ C := le_max_of_le_right (le_max_right _ _)
-  refine ⟨C, by linarith, fun δ hδ ε hε => ?_⟩
+  refine ⟨C, by linarith, @fun n p hpos hn hnp SL SR hcL hcR hL0 hR0 hGL hGR ϖ hϖ f A hA hf δ hδ ε hε => ?_⟩
+  have hA0 : 0 < A := by linarith
+  have hδA : 0 < δ / A := by positivity
+  have hδA1 : δ / A ≤ δ := div_le_self hδ.le hA
+  have hAδ : A * (δ / A) = δ := by field_simp
   -- Finite `δ`-nets of `KL` and `KR`
   obtain ⟨FL, hFLsub, hFLcov⟩ := compact_net_loewner hk hKL hδ
-  obtain ⟨FR, hFRsub, hFRcov⟩ := compact_net_loewner hk hKR hδ
+  obtain ⟨FR, hFRsub, hFRcov⟩ := compact_net_loewner hk hKR hδA
   -- By contradiction: if the bound fails frequently, extract a subsequence with constant `(Qm, J)`
   by_contra hnot
   rw [Filter.not_eventually] at hnot
   -- For each bad `j`, pick `Qm ∈ FL` and `J ⊆ FR`
   have hfreq : ∃ᶠ j in atTop, ∃ pJ : Matrix (Fin k) (Fin k) ℝ × Finset (Matrix (Fin k) (Fin k) ℝ),
       pJ ∈ FL ×ˢ FR.powerset ∧ (sliceL (SL j) pJ.1 (2 * δ)).Nonempty ∧ pJ.2.Nonempty ∧
-      (∀ Q' ∈ pJ.2, (sliceL (SR j) Q' δ).Nonempty) ∧
-      (SR j = ⋃ Q' ∈ pJ.2, sliceL (SR j) Q' δ) ∧
+      (∀ Q' ∈ pJ.2, (sliceL (SR j) Q' (δ / A)).Nonempty) ∧
+      (SR j = ⋃ Q' ∈ pJ.2, sliceL (SR j) Q' (δ / A)) ∧
       ¬ (-(C * (δ + ϖ (C * δ))) - ε ≤ (EV1 (SL j) (SR j) (f j) - EVaux (SL j) (SR j) (f j) pJ.1 (2 * δ)) / n j) := by
     refine hnot.mono fun j hj => ?_
     push Not at hj
@@ -1802,7 +1850,7 @@ theorem thm_offshell (hsync : SyncFact) {k : ℕ} {α : ℝ} (hα : 0 < α) {n p
       have hpj := (hpos j).2
       have hΛ0 : 0 ≤ Λ := by linarith
       obtain ⟨Mf, hMf⟩ := f_bdd_offshell hnj hpj hΛ0 (hL0 j) (hR0 j)
-        (fun L hL w => (hKLb' _ (hGL j L hL) w).2) (fun R hR w => (hKRb' _ (hGR j R hR) w).2) hϖ.mono (hf j)
+        (fun L hL w => (hKLb' _ (hGL j L hL) w).2) (fun R hR w => (hKRb' _ (hGR j R hR) w).2) (fun a b hab => hϖ.mono (by nlinarith)) ((hf j).modCont hϖ.mono hA)
       have hB : ∀ ω, ∃ M, ∀ L ∈ SL j, ∀ R ∈ SR j, |PsiGor L R ω + f j L R| ≤ M := fun ω => by
         refine ⟨2 * ((k : ℝ) * Λ * √(n j : ℝ)) * √(∑ e, (ω e) ^ 2) + Mf, fun L hL R hR => ?_⟩
         have hP0 : PsiGor L R 0 = 0 := by simp [PsiGor, PsiQ]
@@ -1827,8 +1875,8 @@ theorem thm_offshell (hsync : SyncFact) {k : ℕ} {α : ℝ} (hα : 0 < α) {n p
         obtain ⟨M, hM⟩ := hB ω
         exact mmSet_mono_left hsub hneQ (hR0 j) fun L hL R hR => hM L hL.1 R hR
     classical
-    let J : Finset (Matrix (Fin k) (Fin k) ℝ) := FR.filter fun Q' => (sliceL (SR j) Q' δ).Nonempty
-    have hcov : SR j = ⋃ Q' ∈ J, sliceL (SR j) Q' δ := by
+    let J : Finset (Matrix (Fin k) (Fin k) ℝ) := FR.filter fun Q' => (sliceL (SR j) Q' (δ / A)).Nonempty
+    have hcov : SR j = ⋃ Q' ∈ J, sliceL (SR j) Q' (δ / A) := by
       ext R; simp only [Set.mem_iUnion, exists_prop, J, Finset.mem_filter]
       constructor
       · intro hR
@@ -1849,15 +1897,15 @@ theorem thm_offshell (hsync : SyncFact) {k : ℕ} {α : ℝ} (hα : 0 < α) {n p
   -- Pigeonhole over the finite set `FL ×ˢ FR.powerset`
   have hpig : ∃ pJ ∈ FL ×ˢ FR.powerset, ∃ᶠ j in atTop,
       (sliceL (SL j) pJ.1 (2 * δ)).Nonempty ∧ pJ.2.Nonempty ∧
-      (∀ Q' ∈ pJ.2, (sliceL (SR j) Q' δ).Nonempty) ∧
-      (SR j = ⋃ Q' ∈ pJ.2, sliceL (SR j) Q' δ) ∧
+      (∀ Q' ∈ pJ.2, (sliceL (SR j) Q' (δ / A)).Nonempty) ∧
+      (SR j = ⋃ Q' ∈ pJ.2, sliceL (SR j) Q' (δ / A)) ∧
       ¬ (-(C * (δ + ϖ (C * δ))) - ε ≤ (EV1 (SL j) (SR j) (f j) - EVaux (SL j) (SR j) (f j) pJ.1 (2 * δ)) / n j) := by
     by_contra hall
     push Not at hall
     have hev : ∀ᶠ j in atTop, ∀ pJ : ↥(FL ×ˢ FR.powerset),
         ¬ ((sliceL (SL j) pJ.1.1 (2 * δ)).Nonempty ∧ pJ.1.2.Nonempty ∧
-          (∀ Q' ∈ pJ.1.2, (sliceL (SR j) Q' δ).Nonempty) ∧
-          (SR j = ⋃ Q' ∈ pJ.1.2, sliceL (SR j) Q' δ) ∧
+          (∀ Q' ∈ pJ.1.2, (sliceL (SR j) Q' (δ / A)).Nonempty) ∧
+          (SR j = ⋃ Q' ∈ pJ.1.2, sliceL (SR j) Q' (δ / A)) ∧
           ¬ (-(C * (δ + ϖ (C * δ))) - ε ≤
             (EV1 (SL j) (SR j) (f j) - EVaux (SL j) (SR j) (f j) pJ.1.1 (2 * δ)) / n j)) :=
       Filter.eventually_all.2 fun pJ =>
@@ -1875,8 +1923,8 @@ theorem thm_offshell (hsync : SyncFact) {k : ℕ} {α : ℝ} (hα : 0 < α) {n p
     (fun r => hpos (φ r)) (hn.comp hφ_mono.tendsto_atTop) (hnp.comp hφ_mono.tendsto_atTop)
     (fun r => hcL (φ r)) (fun r => hcR (φ r))
     (fun r L hL w => hKLb' _ (hGL (φ r) L hL) w) (fun r R hR w => hKRb' _ (hGR (φ r) R hR) w)
-    hϖ (fun r => hf (φ r)) (hKLpd Qm hQmKL) (hKLb' Qm hQmKL)
-    (by positivity : 0 < 2 * δ) hδ (fun r => (hφ_prop r).1)
+    hϖ hA (fun r => hf (φ r)) (hKLpd Qm hQmKL) (hKLb' Qm hQmKL)
+    (by positivity : 0 < 2 * δ) hδA (fun r => (hφ_prop r).1)
     (ι := {Q' // Q' ∈ J}) (fun i => i.1) (fun i => hKRpd i.1 (hFRsub (hJsubFR i.2)))
     (fun i w => hKRb' i.1 (hFRsub (hJsubFR i.2)) w)
     (fun r i => (hφ_prop r).2.2.1 i.1 i.2)
@@ -1886,16 +1934,40 @@ theorem thm_offshell (hsync : SyncFact) {k : ℕ} {α : ℝ} (hα : 0 < α) {n p
     ε hε
   obtain ⟨r, hr⟩ := hfixed.exists
   have hbad_r := (hφ_prop r).2.2.2.2
-  have hC_noise : 2 * Cnoise * (2 * δ + δ) ≤ C * δ := by
+  have hC_noise : 2 * Cnoise * (2 * δ + δ / A) ≤ C * δ := by
     have : 6 * Cnoise ≤ C := le_max_of_le_left (le_max_left _ _)
-    nlinarith
-  have hC_w : 4 * ϖ (3 * Cp * (2 * δ + δ)) ≤ C * ϖ (C * δ) := by
+    have hCn0 : 0 ≤ Cnoise := by positivity
+    nlinarith [mul_le_mul_of_nonneg_left hδA1 hCn0]
+  have hC_w : 4 * ϖ (3 * Cp * (2 * δ + A * (δ / A))) ≤ C * ϖ (C * δ) := by
     have h4 : (4 : ℝ) ≤ C := le_max_of_le_left (le_max_right _ _)
     have h9 : 9 * Cp ≤ C := le_max_of_le_right (le_max_left _ _)
-    have hm : ϖ (3 * Cp * (2 * δ + δ)) ≤ ϖ (C * δ) := hϖ.mono (by nlinarith)
+    have hm : ϖ (3 * Cp * (2 * δ + A * (δ / A))) ≤ ϖ (C * δ) := by rw [hAδ]; exact hϖ.mono (by nlinarith)
     have hw0 : 0 ≤ ϖ (C * δ) := hϖ.nonneg _
-    nlinarith [hϖ.nonneg (3 * Cp * (2 * δ + δ))]
+    nlinarith [hϖ.nonneg (3 * Cp * (2 * δ + A * (δ / A)))]
   exact hbad_r (by linarith)
+
+/-- **`thm:offshell`** (with `fact:sync` as the hypothesis `hsync`). Let the index sets be compact and
+non-empty, with Gram matrices in compact subsets `𝒦_L`, `𝒦_R` of the positive definite cone, and `f` with
+`|f(x) − f(x')| ≤ n ϖ(d(x,x'))`. There is `C` (depending on `k`, `α`, `𝒦_L`, `𝒦_R`) such that for every `δ > 0`,
+`liminf_n (E V₁ − sup_{Q ∈ 𝒦_L} E V_aux^{Q,δ})/n ≥ −C(δ + ϖ(Cδ))`; stated uniformly over the `Q` with non-empty
+slice. -/
+theorem thm_offshell (hsync : SyncFact) {k : ℕ} {α : ℝ} (hα : 0 < α) {n p : ℕ → ℕ}
+    (hpos : ∀ j, 0 < n j ∧ 0 < p j) (hn : Tendsto n atTop atTop)
+    (hnp : Tendsto (fun j => (n j : ℝ) / p j) atTop (𝓝 α))
+    {KL KR : Set (Matrix (Fin k) (Fin k) ℝ)} (hKL : IsCompact KL) (hKR : IsCompact KR)
+    (hKLpd : ∀ Q ∈ KL, Q.PosDef) (hKRpd : ∀ Q ∈ KR, Q.PosDef)
+    {SL : ∀ j, Set (Mat (n j) k)} {SR : ∀ j, Set (Mat (p j) k)}
+    (hcL : ∀ j, IsCompact (X := Matrix (Fin (n j)) (Fin k) ℝ) (SL j))
+    (hcR : ∀ j, IsCompact (X := Matrix (Fin (p j)) (Fin k) ℝ) (SR j))
+    (hL0 : ∀ j, (SL j).Nonempty) (hR0 : ∀ j, (SR j).Nonempty)
+    (hGL : ∀ j, ∀ L ∈ SL j, cg (n j : ℝ) L L ∈ KL) (hGR : ∀ j, ∀ R ∈ SR j, cg (p j : ℝ) R R ∈ KR)
+    {ϖ : ℝ → ℝ} (hϖ : Modulus ϖ) {f : ∀ j, Mat (n j) k → Mat (p j) k → ℝ}
+    (hf : ∀ j, ModCont ϖ (SL j) (SR j) (f j)) :
+    ∃ C > 0, ∀ δ > 0, ∀ ε > 0, ∀ᶠ j in atTop, ∀ Q ∈ KL, (sliceL (SL j) Q δ).Nonempty →
+      -(C * (δ + ϖ (C * δ))) - ε ≤ (EV1 (SL j) (SR j) (f j) - EVaux (SL j) (SR j) (f j) Q δ) / n j := by
+  obtain ⟨C, hC, h⟩ := thm_offshell_aniso hsync hα hKL hKR hKLpd hKRpd
+  exact ⟨C, hC, h hpos hn hnp hcL hcR hL0 hR0 hGL hGR hϖ le_rfl fun j L hL L' hL' R hR R' hR' => by
+    simpa [dLRA, dLR] using hf j L hL L' hL' R hR R' hR'⟩
 
 end OffShellProof
 

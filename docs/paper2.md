@@ -21,7 +21,7 @@ proved, with no `sorry` and no added axioms:
   concentration in the `L¹` form, the symmetrization (Steps 1–4, `Static/MGordon`), and the quantitative final display
   `mgordon_quant` with `thm_mgordon` (Step 5, `Static/MGordonQuant`);
 - `rem:rsb-mult` (c): `thm:rsb` (a) for `k = 1` on compact subsets of the shells;
-- **`thm:offshell`**, all steps (`Static/OffShell`, `Static/MaureyPisier`): Lipschitz square root (`sqrt_sub_le`), projection onto a shell (`proj_shell`), the expected minimum of Euclidean-Lipschitz functions of a Gaussian vector (`expect_min_ge`), and the off-shell asymptotic matrix Gordon inequality `thm_offshell` (with `fact:sync` as `hsync`);
+- **`thm:offshell`**, all steps (`Static/OffShell`, `Static/MaureyPisier`): Lipschitz square root (`sqrt_sub_le`), projection onto a shell (`proj_shell`), the expected minimum of Euclidean-Lipschitz functions of a Gaussian vector (`expect_min_ge`), and the off-shell asymptotic matrix Gordon inequality `thm_offshell` (with `fact:sync` as `hsync`), deduced from `thm_offshell_aniso`, whose constant is uniform in a weight `A ≥ 1` on the outer distance (used in Paper IV);
 - **`prop:crossing`**, **`rem:crossing-size`** and **`cor:spacing`** (`Static/Crossing`): the zero-temperature level-crossing identity `prop_crossing`, the jittered identity `prop_crossing_jitter` (together with `interp_C2`, `spacing_small_le`, `continuous_EVmm`, the size bounds `crossing_size_card`, `crossing_size_affine`, and `jitter_value_le`), and `cor_spacing`;
 - **`prop:counter`**, all steps: the reduction of the orbit model to six i.i.d. `N(0, 2)` coefficients
   (`orbit_reduction`), `rem:frozen`, the expansion `prop_counter` (with `max_cos_pert` for Step 2), the gap
@@ -260,3 +260,18 @@ None — all stubs (`prop_crossing`, `prop_crossing_jitter`, `thm_offshell`) hav
 - Heuristic or numerical remarks: `rem:rsb-mult` (a)–(b), `rem:rsb` (b)–(c), `rem:regimes`, the heuristic link after
   `rem:crossing-size`, `rem:mgordon`, `rem:remaining`, the Laplace computation after `cor:intra`, and the numerical
   experiments (`sec:numerics`).
+
+<a id="paper-II-future"></a>
+## Changes to consider in the paper
+
+Noted while formalising Paper V (2026-12-23). The paper has not been edited.
+
+These changes rest on `lem:skew_vanish` and `cor:gordon_nosync` of Paper V. Both have a written proof in `paper5.tex`, but in Lean they
+are still stubs. Wait for the Lean proofs before changing the status of a claim.
+
+- **`thm:mgordon` for `k > 1` on fixed Gram shells.** The synchronization input `fact:sync` should not be needed.
+  `cor:gordon_nosync` gives the same inequality for every `k`, with the rate `p^{−1/12} log p`. In Lean, `thm_mgordon` would lose the
+  hypothesis `SyncFact`.
+- **`thm:offshell`.** Its Lean proof uses `SyncFact` in one place only, the call of `mgordon_quant` in `offshell_fixed_Q`. A version of
+  `mgordon_quant` that follows from `cor:gordon_nosync` would remove the hypothesis here too. To check: that the constants
+  of `cor:gordon_nosync`, which depend on `Q_L, Q_R`, are uniform enough for that call.

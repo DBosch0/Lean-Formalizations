@@ -71,42 +71,42 @@ def sq (α γ : ℝ) : ℝ := sInf {s ∈ Ioo (wm α) 1 | Iq α s ≤ γ}
 
 /-! ### Basic properties of `wm`, `wp`, `mpDens`, `mpLaw'`, `mpLaw` -/
 
-private lemma rpow_neg_half {α : ℝ} (hα : 0 < α) : α ^ (-(1 / 2 : ℝ)) = (√α)⁻¹ := by
+lemma rpow_neg_half {α : ℝ} (hα : 0 < α) : α ^ (-(1 / 2 : ℝ)) = (√α)⁻¹ := by
   rw [rpow_neg hα.le, ← sqrt_eq_rpow]
 
-private lemma wm_eq {α : ℝ} (hα : 0 < α) : wm α = Ridge.lamMinus α / α := by
+lemma wm_eq {α : ℝ} (hα : 0 < α) : wm α = Ridge.lamMinus α / α := by
   have hsα : 0 < √α := sqrt_pos.2 hα
   have hsq : √α ^ 2 = α := sq_sqrt hα.le
   rw [wm, rpow_neg_half hα, Ridge.lamMinus]
   field_simp [hsα.ne']
   rw [hsq]; ring
 
-private lemma wp_eq {α : ℝ} (hα : 0 < α) : wp α = Ridge.lamPlus α / α := by
+lemma wp_eq {α : ℝ} (hα : 0 < α) : wp α = Ridge.lamPlus α / α := by
   have hsα : 0 < √α := sqrt_pos.2 hα
   have hsq : √α ^ 2 = α := sq_sqrt hα.le
   rw [wp, rpow_neg_half hα, Ridge.lamPlus]
   field_simp [hsα.ne']
   rw [hsq]
 
-private lemma wm_pos {α : ℝ} (hα : 1 < α) : 0 < wm α := by
+lemma wm_pos {α : ℝ} (hα : 1 < α) : 0 < wm α := by
   rw [wm_eq (by linarith)]
   have hsα : 1 < √α := by rw [← sqrt_one]; exact sqrt_lt_sqrt zero_le_one hα
   exact div_pos (sq_pos_of_pos (by linarith)) (by linarith)
 
-private lemma wm_lt_one {α : ℝ} (hα : 1 < α) : wm α < 1 := by
+lemma wm_lt_one {α : ℝ} (hα : 1 < α) : wm α < 1 := by
   rw [wm, rpow_neg_half (by linarith)]
   have hsα : 1 < √α := by rw [← sqrt_one]; exact sqrt_lt_sqrt zero_le_one hα
   have hinv_pos : 0 < (√α)⁻¹ := inv_pos.2 (by linarith)
   have hinv_lt : (√α)⁻¹ < 1 := inv_lt_one_of_one_lt₀ hsα
   nlinarith
 
-private lemma one_lt_wp {α : ℝ} (hα : 1 < α) : 1 < wp α := by
+lemma one_lt_wp {α : ℝ} (hα : 1 < α) : 1 < wp α := by
   rw [wp, rpow_neg_half (by linarith)]
   have hsα : 0 < √α := sqrt_pos.2 (by linarith)
   have hinv_pos : 0 < (√α)⁻¹ := inv_pos.2 hsα
   nlinarith
 
-private lemma mpDens_eq_mul_mpDensity {α : ℝ} (hα : 0 < α) (w : ℝ) :
+lemma mpDens_eq_mul_mpDensity {α : ℝ} (hα : 0 < α) (w : ℝ) :
     mpDens α w = α * Ridge.mpDensity α (α * w) := by
   unfold mpDens Ridge.mpDensity
   have hiff : (wm α < w ∧ w < wp α) ↔ α * w ∈ Ioo (Ridge.lamMinus α) (Ridge.lamPlus α) := by
@@ -123,16 +123,16 @@ private lemma mpDens_eq_mul_mpDensity {α : ℝ} (hα : 0 < α) (w : ℝ) :
   · exact absurd (hiff.2 h2) h1
   · rw [mul_zero]
 
-private lemma mpDens_nonneg {α : ℝ} (hα : 0 < α) (w : ℝ) : 0 ≤ mpDens α w := by
+lemma mpDens_nonneg {α : ℝ} (hα : 0 < α) (w : ℝ) : 0 ≤ mpDens α w := by
   rw [mpDens_eq_mul_mpDensity hα]
   exact mul_nonneg hα.le (Ridge.mpDensity_nonneg α (α * w))
 
-private lemma measurable_mpDens {α : ℝ} (hα : 0 < α) : Measurable (mpDens α) := by
+lemma measurable_mpDens {α : ℝ} (hα : 0 < α) : Measurable (mpDens α) := by
   have h : mpDens α = fun w => α * Ridge.mpDensity α (α * w) := funext (mpDens_eq_mul_mpDensity hα)
   rw [h]
   exact measurable_const.mul ((Ridge.measurable_mpDensity α).comp (measurable_const.mul measurable_id))
 
-private lemma integral_mpLaw'_eq {α : ℝ} (hα : 0 < α) (f : ℝ → ℝ) :
+lemma integral_mpLaw'_eq {α : ℝ} (hα : 0 < α) (f : ℝ → ℝ) :
     ∫ w, f w ∂(mpLaw' α) = ∫ t, Ridge.mpDensity α t * f (t / α) := by
   rw [mpLaw', integral_withDensity_eq_integral_toReal_smul (measurable_mpDens hα).ennreal_ofReal
     (Eventually.of_forall fun _ => ENNReal.ofReal_lt_top)]
@@ -146,7 +146,7 @@ private lemma integral_mpLaw'_eq {α : ℝ} (hα : 0 < α) (f : ℝ → ℝ) :
   simp only [abs_of_pos (inv_pos.2 hα), smul_eq_mul]
   rw [← mul_assoc, mul_inv_cancel₀ hα.ne', one_mul]
 
-private lemma mpLaw_eq_mpBulkReal {α : ℝ} (hα : 0 < α) : mpLaw α = Ridge.mpBulkReal α := by
+lemma mpLaw_eq_mpBulkReal {α : ℝ} (hα : 0 < α) : mpLaw α = Ridge.mpBulkReal α := by
   ext s hs
   have hmul_meas : Measurable (fun w : ℝ => α * w) := measurable_const.mul measurable_id
   rw [mpLaw, Measure.map_apply hmul_meas hs, mpLaw',
@@ -188,7 +188,7 @@ private lemma mpLaw_eq_mpBulkReal {α : ℝ} (hα : 0 < α) : mpLaw α = Ridge.m
   simp only [abs_of_pos (inv_pos.2 hα), smul_eq_mul]
   rw [← mul_assoc, mul_inv_cancel₀ hα.ne', one_mul]
 
-private lemma integral_mpLaw_eq {α : ℝ} (hα : 0 < α) (f : ℝ → ℝ) :
+lemma integral_mpLaw_eq {α : ℝ} (hα : 0 < α) (f : ℝ → ℝ) :
     ∫ t, f t ∂(mpLaw α) = ∫ t, Ridge.mpDensity α t * f t := by
   rw [mpLaw_eq_mpBulkReal hα, Ridge.mpBulkReal,
     integral_withDensity_eq_integral_toReal_smul (Ridge.measurable_mpDensity α).ennreal_ofReal
@@ -197,7 +197,7 @@ private lemma integral_mpLaw_eq {α : ℝ} (hα : 0 < α) (f : ℝ → ℝ) :
   dsimp only
   rw [ENNReal.toReal_ofReal (Ridge.mpDensity_nonneg α t), smul_eq_mul]
 
-private lemma isProbabilityMeasure_mpLaw' {α : ℝ} (hα : 1 < α) : IsProbabilityMeasure (mpLaw' α) := by
+lemma isProbabilityMeasure_mpLaw' {α : ℝ} (hα : 1 < α) : IsProbabilityMeasure (mpLaw' α) := by
   constructor
   have hα0 : 0 < α := by linarith
   have hmul_meas : Measurable (fun w : ℝ => α * w) := measurable_const.mul measurable_id
@@ -209,7 +209,7 @@ private lemma isProbabilityMeasure_mpLaw' {α : ℝ} (hα : 1 < α) : IsProbabil
   rw [← ofReal_integral_eq_lintegral_ofReal hi (Eventually.of_forall (Ridge.mpDensity_nonneg α)),
     hint, min_eq_left hα.le, ENNReal.ofReal_one]
 
-private lemma isProbabilityMeasure_mpLaw {α : ℝ} (hα : 1 < α) : IsProbabilityMeasure (mpLaw α) := by
+lemma isProbabilityMeasure_mpLaw {α : ℝ} (hα : 1 < α) : IsProbabilityMeasure (mpLaw α) := by
   constructor
   have hα0 : 0 < α := by linarith
   rw [mpLaw_eq_mpBulkReal hα0, Ridge.mpBulkReal, withDensity_apply _ MeasurableSet.univ,
@@ -218,7 +218,7 @@ private lemma isProbabilityMeasure_mpLaw {α : ℝ} (hα : 1 < α) : IsProbabili
   rw [← ofReal_integral_eq_lintegral_ofReal hi (Eventually.of_forall (Ridge.mpDensity_nonneg α)),
     hint, min_eq_left hα.le, ENNReal.ofReal_one]
 
-private lemma ae_mem_Ioo_mpLaw' {α : ℝ} (hα : 0 < α) :
+lemma ae_mem_Ioo_mpLaw' {α : ℝ} (hα : 0 < α) :
     ∀ᵐ w ∂(mpLaw' α), w ∈ Ioo (wm α) (wp α) := by
   rw [ae_iff, mpLaw']
   change (volume.withDensity fun w => ENNReal.ofReal (mpDens α w)) (Ioo (wm α) (wp α))ᶜ = 0
@@ -251,7 +251,7 @@ private lemma integrable_mpLaw_of_continuousOn {α : ℝ} (hα : 0 < α) {f : �
   rw [heq]
   exact (Ridge.integral_mpDensity_mul hα hf).1
 
-private lemma integrable_mpLaw'_of_continuousOn {α : ℝ} (hα : 0 < α) {f : ℝ → ℝ}
+lemma integrable_mpLaw'_of_continuousOn {α : ℝ} (hα : 0 < α) {f : ℝ → ℝ}
     (hf : ContinuousOn f (Icc (wm α) (wp α))) :
     Integrable f (mpLaw' α) := by
   have hg : ContinuousOn (fun t => f (t / α)) (Icc (Ridge.lamMinus α) (Ridge.lamPlus α)) :=
@@ -485,7 +485,7 @@ def mpL (α z : ℝ) : ℝ := ∫ w, log (w - z) ∂(mpLaw' α)
 /-- `𝖦(z) = ∫ dμ'(w)/(w − z)`, for `z < w'₋`. -/
 def mpG (α z : ℝ) : ℝ := ∫ w, 1 / (w - z) ∂(mpLaw' α)
 
-private lemma ue_pos {α : ℝ} (hα : 1 < α) : 0 < ue α := by
+lemma ue_pos {α : ℝ} (hα : 1 < α) : 0 < ue α := by
   have : 1 < √α := by rw [← sqrt_one]; exact sqrt_lt_sqrt zero_le_one hα
   exact div_pos one_pos (by linarith)
 

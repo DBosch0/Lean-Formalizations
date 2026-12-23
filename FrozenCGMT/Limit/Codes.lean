@@ -2,8 +2,9 @@
 Paper III, `sec:firstmoment`: random spherical codes and first moments (`prop:code`, `prop:fm`, `prop:rotinv`,
 `lem:radial`, `prop:remclass`).
 
-**Status: partial.** `prop:fm` (`prop_fm_finite`, `prop_fm`) and `prop:rotinv` (`prop_rotinv_finite`, `prop_rotinv`)
-are proved; `prop_code`, `lem_radial`, and `prop_remclass` remain stubs (`sorry`).
+**Status: complete.** `prop:fm` (`prop_fm_finite`, `prop_fm`) and `prop:rotinv` (`prop_rotinv_finite`, `prop_rotinv`)
+are proved here; `prop_code` is proved in `Limit/PureCode.lean`, `lem_radial` in `Limit/Radial.lean` and `prop_remclass`
+in `Limit/RemClass.lean`.
 
 Formulation.
 * *Uniform points on a sphere.* `shellUnif p` is the law of `√p g/|g|` for `g` standard Gaussian in `ℝ^{p×1}`: the
@@ -65,29 +66,7 @@ def v0 (a : ℝ) (j : ℕ) (x : Ω γ n p j) : ℝ := V0 (√a • one1) one1 (s
 
 end PureCode
 
-open PureCode in
-/-- **`prop:code`** (random spherical codes; `α > 1`, `γ > 0`).
-(i) `liminf E V₁/n ≥ √s_γ` and `P(V₁/n ≤ √s) → 0` for `s < s_γ`;
-(ii) if `s_γ > 1 − α^{-1/2}`, `V₁/n → √s_γ` in probability and in `L¹`;
-(iii) `E V₀^a/n → 1 − √(a c_γ/α)` for every `a ≥ 0`;
-(iv) if `1 − e^{−2γ} ≥ γ`, then `√s_γ > 1 − √(c_γ/α)`;
-(v) under the hypotheses of (ii) and (iv), `a_eff ∈ (0,1)` and `(E V₁ − E V₀^a)/n → 0` exactly for `a = a_eff`;
-(vi) `a_eff → ½` as `γ → 0`. -/
-theorem prop_code {α γ : ℝ} {n p : ℕ → ℕ} (hα : 1 < α) (hγ : 0 < γ) (hs : Sizes α n p) :
-    LiminfGe (fun j => (∫ x, v1 γ n p j x ∂μ γ n p j) / n j) (√(sgam α γ)) ∧
-    (∀ s < sgam α γ, ProbTo0 (μ γ n p) fun j => {x | v1 γ n p j x / n j ≤ √s}) ∧
-    (1 - α ^ (-(1 / 2 : ℝ)) < sgam α γ →
-      ConvProb (μ γ n p) (fun j x => v1 γ n p j x / n j) (√(sgam α γ)) ∧
-      ConvL1 (μ γ n p) (fun j x => v1 γ n p j x / n j) (√(sgam α γ))) ∧
-    (∀ a ≥ 0, Tendsto (fun j => (∫ x, v0 γ n p a j x ∂μ γ n p j) / n j) atTop
-      (𝓝 (1 - √(a * cgam γ / α)))) ∧
-    (γ ≤ cgam γ → 1 - √(cgam γ / α) < √(sgam α γ)) ∧
-    (1 - α ^ (-(1 / 2 : ℝ)) < sgam α γ → γ ≤ cgam γ →
-      aeff α γ ∈ Ioo (0 : ℝ) 1 ∧
-      ∀ a ≥ 0, (Tendsto (fun j => ((∫ x, v1 γ n p j x ∂μ γ n p j) - ∫ x, v0 γ n p a j x ∂μ γ n p j) / n j)
-        atTop (𝓝 0) ↔ a = aeff α γ)) ∧
-    Tendsto (fun γ' => aeff α γ') (𝓝[>] 0) (𝓝 (1 / 2)) := by
-  sorry
+/- `prop:code` is stated and proved in `Limit/PureCode.lean`. -/
 
 /-! ### The shared first moment -/
 
@@ -753,7 +732,7 @@ end RotModel
 
 /-! #### Helpers for `prop:rotinv` -/
 
-private lemma rotinv_lip_of_form {n k : ℕ} (hn : 0 < n) {QL : Matrix (Fin k) (Fin k) ℝ} {Cf : ℝ}
+lemma rotinv_lip_of_form {n k : ℕ} (hn : 0 < n) {QL : Matrix (Fin k) (Fin k) ℝ} {Cf : ℝ}
     {Φ : Mat n k → ℝ}
     (hΦ : ∃ S ⊆ shell n QL (m := n), S.Nonempty ∧ ∃ fL : Mat n k → ℝ, (∀ L, |fL L| ≤ Cf * n) ∧
       ∀ y, Φ y = sSup ((fun L => trace (Lᵀ * y) + fL L) '' S)) :
@@ -845,7 +824,7 @@ private lemma sqn_orth_mul_right {n k : ℕ} (Q : Matrix (Fin k) (Fin k) ℝ)
   simp only [sqn, frob_eq_trace, Matrix.transpose_mul]
   rw [Matrix.trace_mul_cycle, Matrix.mul_assoc A Q Qᵀ, hQ, Matrix.mul_one, Matrix.trace_mul_comm]
 
-private lemma exists_orth_map_orthonormal_cols {n k : ℕ} (hn : 0 < n) (U U' : Mat n k)
+lemma exists_orth_map_orthonormal_cols {n k : ℕ} (hn : 0 < n) (U U' : Mat n k)
     (hU : Uᵀ * U = 1) (hU' : U'ᵀ * U' = 1) :
     ∃ O : Matrix (Fin n) (Fin n) ℝ, O ∈ orthogonalGroup (Fin n) ℝ ∧ O * U = U' := by
   let toE : (Fin n → ℝ) → EuclideanSpace ℝ (Fin n) := fun v => WithLp.toLp 2 v
@@ -1227,13 +1206,13 @@ private lemma measureReal_le_one {α : Type*} [MeasurableSpace α] {μ : Measure
   rw [Measure.real]
   exact ENNReal.toReal_le_of_le_ofReal zero_le_one (by simpa using prob_le_one (μ := μ) (s := s))
 
-private def rotGridCode {n k : ℕ} (m : ℕ) (y : Mat n k) : Fin n × Fin k → ℤ :=
+def rotGridCode {n k : ℕ} (m : ℕ) (y : Mat n k) : Fin n × Fin k → ℤ :=
   fun rc => ⌊(2 : ℝ) ^ m * y rc.1 rc.2⌋
 
-private def rotGridVal {n k : ℕ} (m : ℕ) (z : Fin n × Fin k → ℤ) : Mat n k :=
+def rotGridVal {n k : ℕ} (m : ℕ) (z : Fin n × Fin k → ℤ) : Mat n k :=
   fun r c => (z (r, c) : ℝ) / (2 : ℝ) ^ m
 
-private lemma rotinv_eval_aemeasurable {α : Type*} [MeasurableSpace α] {μA : Measure α}
+lemma rotinv_eval_aemeasurable {α : Type*} [MeasurableSpace α] {μA : Measure α}
     [SFinite μA] {n k : ℕ} (hn : 0 < n) {QL : Matrix (Fin k) (Fin k) ℝ} {Cf : ℝ}
     {ν : Measure (Mat n k → ℝ)} (hν : InvLaw n k QL Cf ν)
     {Y : α → Mat n k} (hY : Measurable Y) :
@@ -1317,10 +1296,10 @@ private lemma rotinv_eval_aemeasurable {α : Type*} [MeasurableSpace α] {μA : 
     exact (hbound m).trans_lt hNm
   exact aemeasurable_of_tendsto_metrizable_ae atTop (fun m => (hf_meas m).aemeasurable) hae
 
-private def rotPsi {n k : ℕ} (ν : Measure (Mat n k → ℝ)) (c : ℝ) (y : Mat n k) : ℝ :=
+def rotPsi {n k : ℕ} (ν : Measure (Mat n k → ℝ)) (c : ℝ) (y : Mat n k) : ℝ :=
   ν.real {Φ | Φ y ≤ c}
 
-private lemma rotPsi_aemeasurable {α : Type*} [MeasurableSpace α] {μA : Measure α}
+lemma rotPsi_aemeasurable {α : Type*} [MeasurableSpace α] {μA : Measure α}
     [SFinite μA] {n k : ℕ} (hn : 0 < n) {QL : Matrix (Fin k) (Fin k) ℝ} {Cf : ℝ}
     {ν : Measure (Mat n k → ℝ)} (hν : InvLaw n k QL Cf ν)
     {Y : α → Mat n k} (hY : Measurable Y) (c : ℝ) :
@@ -1346,7 +1325,7 @@ private lemma rotPsi_aemeasurable {α : Type*} [MeasurableSpace α] {μA : Measu
   rw [← heq]
   exact ENNReal.measurable_toReal.comp_aemeasurable hlin
 
-private lemma rotPsi_compl_ennreal {n k : ℕ} (ν : Measure (Mat n k → ℝ)) [IsProbabilityMeasure ν]
+lemma rotPsi_compl_ennreal {n k : ℕ} (ν : Measure (Mat n k → ℝ)) [IsProbabilityMeasure ν]
     (c : ℝ) (y : Mat n k) :
     ν {φ | c < φ y} = ENNReal.ofReal (1 - rotPsi ν c y) := by
   have hms : MeasurableSet {φ : Mat n k → ℝ | φ y ≤ c} :=
@@ -1358,7 +1337,7 @@ private lemma rotPsi_compl_ennreal {n k : ℕ} (ν : Measure (Mat n k → ℝ)) 
   rw [rotPsi, Measure.real, ENNReal.ofReal_sub _ ENNReal.toReal_nonneg, ENNReal.ofReal_one,
     ENNReal.ofReal_toReal hne]
 
-private lemma lintegral_fin_prod_eq_prod {α : Type*} [MeasurableSpace α] {M : ℕ}
+lemma lintegral_fin_prod_eq_prod {α : Type*} [MeasurableSpace α] {M : ℕ}
     (μ : Measure α) [IsProbabilityMeasure μ] (f : Fin M → α → ENNReal)
     (hfm : ∀ i, AEMeasurable (f i) μ) :
     ∫⁻ x : Fin M → α, (∏ i : Fin M, f i (x i)) ∂(Measure.pi fun _ => μ) =
@@ -1398,7 +1377,7 @@ private lemma measurable_Xc_mul_right {n p k : ℕ} (ω : Noise n p k → ℝ) :
   exact Finset.measurable_sum Finset.univ fun b _ =>
     measurable_const.mul ((measurable_pi_apply a).comp (measurable_pi_apply b))
 
-private lemma rotinv_tail_v1 {n p k M : ℕ} (hn : 0 < n) (hM : 0 < M)
+lemma rotinv_tail_v1 {n p k M : ℕ} (hn : 0 < n) (hM : 0 < M)
     {QL : Matrix (Fin k) (Fin k) ℝ} {Cf : ℝ}
     (ρ : Measure (Mat p k)) [IsProbabilityMeasure ρ]
     (ν : Measure (Mat n k → ℝ)) (hν : InvLaw n k QL Cf ν) (c : ℝ) :
@@ -1557,7 +1536,7 @@ private lemma rotinv_tail_v1 {n p k M : ℕ} (hn : 0 < n) (hM : 0 < M)
   rw [← MeasureTheory.integral_toReal houter_aem (ae_of_all _ houter_lt)]
   exact integral_congr_ae (ae_of_all _ hinner_eq)
 
-private lemma rotinv_tail_v0 {n p k M : ℕ} (hn : 0 < n) (hM : 0 < M)
+lemma rotinv_tail_v0 {n p k M : ℕ} (hn : 0 < n) (hM : 0 < M)
     {QL Bh : Matrix (Fin k) (Fin k) ℝ} {Cf : ℝ}
     (ρ : Measure (Mat p k)) [IsProbabilityMeasure ρ]
     (ν : Measure (Mat n k → ℝ)) (hν : InvLaw n k QL Cf ν) (x : ℝ) :
@@ -2089,7 +2068,7 @@ private lemma gam_coord_integrable_pow {n p k : ℕ} (e : Noise n p k) (m : ℕ)
   have hmp := measurePreserving_eval (fun _ : Noise n p k => ProbabilityTheory.gaussianReal (0 : ℝ) 1) e
   exact integrable_comp_mp hmp (integrable_pow_gaussianReal_std m)
 
-private lemma gam_sqn_hc_Bh {n p k : ℕ} {QR Bh : Matrix (Fin k) (Fin k) ℝ} (hBh : Bh * Bhᵀ = QR) :
+lemma gam_sqn_hc_Bh {n p k : ℕ} {QR Bh : Matrix (Fin k) (Fin k) ℝ} (hBh : Bh * Bhᵀ = QR) :
     Integrable (fun ω : Noise n p k → ℝ => sqn (hc ω * Bhᵀ)) (gam n p k) ∧
     ∫ ω, sqn (hc ω * Bhᵀ) ∂(gam n p k) = (n : ℝ) * trace QR := by
   have hexp : ∀ ω : Noise n p k → ℝ,
@@ -2412,7 +2391,7 @@ private lemma gam_sqn_hc_gram_le {n p k : ℕ} (hn : 0 < n) :
     _ = ((k : ℝ) ^ 2 * (1 + C4)) / n := by
         simp [Finset.sum_const, nsmul_eq_mul]; ring
 
-private lemma rotinv_v0_v1_integrable_and_bounds {n p k M : ℕ} (hn : 0 < n) (hp : 0 < p) (hM : 0 < M)
+lemma rotinv_v0_v1_integrable_and_bounds {n p k M : ℕ} (hn : 0 < n) (hp : 0 < p) (hM : 0 < M)
     {QL QR Bh : Matrix (Fin k) (Fin k) ℝ} {Cf : ℝ} (hBh : Bh * Bhᵀ = QR)
     (ρ : Measure (Mat p k)) [IsProbabilityMeasure ρ] (hρ : ∀ᵐ R ∂ρ, R ∈ shell p QR)
     (ν : Measure (Mat n k → ℝ)) (hν : InvLaw n k QL Cf ν) :
@@ -2667,7 +2646,7 @@ private lemma rotinv_v0_v1_integrable_and_bounds {n p k M : ℕ} (hn : 0 < n) (h
     exact hbd_i0.trans (Finset.single_le_sum (fun i _ => hnn i) (Finset.mem_univ i0))
   exact ⟨htrL, htrR, hv0_int, hv1_int, hU0_int, hU02_int, hU1_int, hU12_int, hv0_ae, hv1_ae, hU02_bd, hU12_bd⟩
 
-private lemma rotinv_tail_upper {α : Type} [MeasurableSpace α] {m : Measure α} [IsProbabilityMeasure m]
+lemma rotinv_tail_upper {α : Type} [MeasurableSpace α] {m : Measure α} [IsProbabilityMeasure m]
     {Y U : α → ℝ} {A : Set α} {η B C2 t : ℝ} (hη : 0 < η) (hB : 0 ≤ B) (hC2 : 0 ≤ C2) (ht : 0 < t)
     (hA : NullMeasurableSet A m) (hY : Integrable Y m) (hU : Integrable U m)
     (hU2 : Integrable (fun x => U x ^ 2) m)
@@ -3062,14 +3041,7 @@ theorem prop_rotinv {k : ℕ} {α Cf : ℝ} {n p M : ℕ → ℕ} (hα : 0 < α)
 
 /-! ### The first-moment limit for random codes (`sec:remclass`) -/
 
-/-- **`lem:radial`** (quenched radial large deviations). For `R₁` uniform on the sphere of radius `√p`,
-independent of `X`, `r ∈ W` and `ε > 0`:
-`P( P(| |XR₁|²/n − r| ≤ ε | X) ≥ e^{−p(I(r)+ε)} ) → 1`. -/
-theorem lem_radial {α r ε : ℝ} {n p : ℕ → ℕ} (hα : 1 < α) (hs : Sizes α n p) (hr : r ∈ window α) (hε : 0 < ε) :
-    ProbTo1 (fun j => gam (n j) (p j) 1) fun j =>
-      {ω | exp (-(p j) * (Irate α r + ε)) ≤
-        (shellUnif (p j)).real {R | |sqn (Xc ω * R) / n j - r| ≤ ε}} := by
-  sorry
+/- `lem:radial` is stated and proved in `Limit/Radial.lean`. -/
 
 /-- `−(1/p) log q` in `EReal`, with `−log 0 = +∞`. -/
 def negLogRate (q : ℝ) (p : ℕ) : EReal := if q ≤ 0 then ⊤ else ((-(log q) / p : ℝ) : EReal)
@@ -3128,22 +3100,6 @@ def remμ (γ : ℝ) (n p : ℕ → ℕ) (ν : ∀ j, Measure (Mat (n j) 1 → �
 
 lemma Mcode_pos (γ : ℝ) (p : ℕ) : 0 < Mcode γ p := Nat.lt_ceil.mpr (by simpa using exp_pos (γ * p))
 
-/-- **`prop:remclass`** (first-moment limit for random codes with invariant landscapes).
-(i) `P(V₁ ≤ xn) → 0` for `x < x_FM` and `P(V₁ > xn) → 0` for `x > x_W`;
-(ii) `P(V₀⁰ ≤ xn) → 0` for `x < x₀₀⁻` and `P(V₀⁰ > xn) → 0` for `x > x₀₀`;
-if `x_FM = x_W` then `V₁/n → x_FM`, and if `x₀₀⁻ = x₀₀` then `V₀⁰/n → x₀₀`, in probability and in `L¹`. -/
-theorem prop_remclass {α γ Cf : ℝ} {n p : ℕ → ℕ} {ν : ∀ j, Measure (Mat (n j) 1 → ℝ)}
-    (h : RemClass α γ Cf n p ν) :
-    let V1j := fun j y => RotModel.v1 (Mcode_pos γ (p j)) y / (n j : ℝ)
-    let V0j := fun j y => RotModel.v0 (Mcode_pos γ (p j)) one1 y / (n j : ℝ)
-    (∀ x < xFM α γ p ν, ProbTo0 (remμ γ n p ν) fun j => {y | V1j j y ≤ x}) ∧
-    (∀ x > xW α γ p ν, ProbTo0 (remμ γ n p ν) fun j => {y | x < V1j j y}) ∧
-    (∀ x < x00m γ p ν, ProbTo0 (remμ γ n p ν) fun j => {y | V0j j y ≤ x}) ∧
-    (∀ x > x00 γ p ν, ProbTo0 (remμ γ n p ν) fun j => {y | x < V0j j y}) ∧
-    (xFM α γ p ν = xW α γ p ν →
-      ConvProb (remμ γ n p ν) V1j (xFM α γ p ν) ∧ ConvL1 (remμ γ n p ν) V1j (xFM α γ p ν)) ∧
-    (x00m γ p ν = x00 γ p ν →
-      ConvProb (remμ γ n p ν) V0j (x00 γ p ν) ∧ ConvL1 (remμ γ n p ν) V0j (x00 γ p ν)) := by
-  sorry
+-- `prop_remclass` is proved in `Limit/RemClass.lean`.
 
 end FrozenCGMT.Limit

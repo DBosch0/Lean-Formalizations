@@ -2,22 +2,37 @@
 Paper III, `sec:spectral`: conditioning on the spectrum (`lem:qradial`, `prop:remclassq`, `prop:finiterank`,
 `thm:spectral`, `cor:spectral`, `prop:allcodes`, `lem:pairangle`, `lem:ranktwo`, `thm:spread`).
 
-**Status: stub.** Every statement has proof `sorry`.
+**Status:** `thm_spectral_ii` is proved (from the conditional moment bounds of `Limit/CondMom.lean`).
+`thm_spectral_iii` is stated and proved in `Limit/SpectralIII.lean` (with `n ≥ 2`, using `Limit/Haar.lean`).
+`lem_pairangle` is proved in `Limit/PairAngle.lean`. `thm_spread` (deterministic spread codes) is stated and
+proved in `Limit/Spread.lean`. `thm_spread_random` (the random-code part of `thm:spread`) is proved, from the overlap law of
+`Limit/Overlap.lean`, Markov's inequality and Borel–Cantelli. `lem_qradial` is stated and proved in
+`Limit/QRadial.lean` (it needs the spectral law of `Limit/SpecLaw.lean`, which imports this file); likewise
+`prop_remclassq` in `Limit/RemClassQ.lean` and `prop_allcodes_a`, `prop_allcodes_cube`, `prop_allcodes_b` in
+`Limit/AllCodes.lean`, `prop_finiterank` in `Limit/FiniteRank.lean`, and `lem_ranktwo` in `Limit/RankTwo.lean`. No statement has proof `sorry`.
 
 Formulation.
 * *Haar measures* enter through the invariance that characterises them: `IsHaarO η` (a probability on `O(n)`
   invariant under left multiplication by `O(n)`) and `IsHaarSO η` (the same for `SO(n)`). The Haar measure on a
   coset `V₀ SO(p)` is the image of `IsHaarSO` under `V ↦ V₀V`. Existence and uniqueness of Haar measure are not
-  needed for the statements.
+  needed for the statements; existence is proved in `Limit/Haar.lean` (`exists_isHaarO`, `exists_isHaarSO`).
 * *Bi-orthogonal invariance* (`thm:spectral`): an abstract probability space carries `U`, `Δ`, `V` with
   `UΔVᵀ` distributed as `X`, `U`, `V` Haar, and `(U,V)`, `Δ` independent (`SVDModel`). The σ-algebra
   `𝔖 = σ(Δ, det U, det V)` is a `comap`, and conditional probabilities given `𝔖` are conditional expectations of
   indicators.
 * `thm:spectral` (iii) is stated in the form used afterwards, `P_𝔖(Φ(XR) ≤ x) = E_u ψ(x, uᵀW'u)` for every
   measurable `Φ`; the factorisation `XR = |XR|θ` is not stated separately.
+* `thm:spectral` is split into `thm_spectral_i` (concentration; it carries the constant `c₀`), `thm_spectral_ii`
+  (conditional first and second moment) and `thm_spectral_iii` (the conditional law of `XR`).
 * `‖·‖` on matrices is the operator norm, written `opn` (a supremum over unit vectors).
+* *Random codes, one for each `p`* (`thm_spread_random`, `prop_allcodes_b`): the sizes `p_j` are assumed distinct
+  (`Function.Injective p`), as in the paper, where the codes are indexed by `p`. Without this the a.s. statements are
+  false: `Sizes` lets each value of `p` repeat any finite number of times, and with independent codes and fast enough
+  repetition a fixed-`p` bad event (all codewords in one cap) occurs infinitely often. The maps `code j` are assumed
+  a.e.-measurable: in Mathlib the image of a non-measurable map is a Dirac mass, so `P.map (code j) = codeMeas …`
+  alone does not make `code j` a random variable.
 -/
-import FrozenCGMT.Limit.SecMom
+import FrozenCGMT.Limit.CondMom
 
 open Finset Real MeasureTheory Matrix Filter Topology Set ProbabilityTheory
 open FrozenCGMT.Static
@@ -71,21 +86,8 @@ def V1X {n p k : ℕ} (SL : Set (Mat n k)) (SR : Set (Mat p k)) (f : Mat n k →
 
 /-! ### Quenched radial large deviations -/
 
-/-- **`lem:qradial`** (quenched radial large deviations, all regimes). For `u` uniform on the unit sphere,
-independent of `X`, `r ∈ (w'₋, w'₊)` and `ε > 0`, with probability tending to one over `X`:
-(a) `P(uᵀW'u ≤ r | X) ≤ e^{−p(I_q(r) − ε)}` if `r ≤ 1`, and `P(uᵀW'u ≥ r | X) ≤ e^{−p(I_q(r) − ε)}` if `r ≥ 1`;
-(b) `P(|uᵀW'u − r| ≤ ε | X) ≥ e^{−p(I_q(r) + ε)}`. -/
-theorem lem_qradial {α r ε : ℝ} {n p : ℕ → ℕ} (hα : 1 < α) (hs : Sizes α n p) (hr : r ∈ Ioo (wm α) (wp α))
-    (hε : 0 < ε) :
-    let q := fun j (X : Matrix (Fin (n j)) (Fin (p j)) ℝ) (S : Set ℝ) =>
-      (unitUnif (p j)).real {u | quadF (Wprime α X) u ∈ S}
-    (r ≤ 1 → ProbTo1 (fun j => Xlaw (n j) (p j))
-      fun j => {X | q j X (Iic r) ≤ exp (-(p j) * (Iq α r - ε))}) ∧
-    (1 ≤ r → ProbTo1 (fun j => Xlaw (n j) (p j))
-      fun j => {X | q j X (Ici r) ≤ exp (-(p j) * (Iq α r - ε))}) ∧
-    ProbTo1 (fun j => Xlaw (n j) (p j))
-      fun j => {X | exp (-(p j) * (Iq α r + ε)) ≤ q j X (Icc (r - ε) (r + ε))} := by
-  sorry
+-- `lem:qradial` is proved in `FrozenCGMT/Limit/QRadial.lean` (theorem `lem_qradial`), which needs the
+-- spectral law of `W'` (`SpecLaw.lean`) and so cannot be imported here.
 
 /-- `Λ_q^-(x) = inf_{r ∈ (w'₋,w'₊)} [I_q(r) + J⁻(x,r)]`. -/
 def LamQm (α : ℝ) {n : ℕ → ℕ} (p : ℕ → ℕ) (ν : ∀ j, Measure (Mat (n j) 1 → ℝ)) (x : ℝ) : EReal :=
@@ -106,19 +108,7 @@ def xqp (α γ : ℝ) {n : ℕ → ℕ} (p : ℕ → ℕ) (ν : ∀ j, Measure (
 /-- The pure-code landscape `Φ(y) = √n |y|`. -/
 def pureLand (n : ℕ) : Mat n 1 → ℝ := fun y => √(n : ℝ) * √(sqn y)
 
-/-- **`prop:remclassq`** (random codes with invariant landscapes, all regimes). `P(V₁ ≤ xn) → 0` for `x < x_q⁻` and
-`P(V₁ > xn) → 0` for `x > x_q⁺`; if `x_q⁻ = x_q⁺ = x_q`, then `V₁/n → x_q` in probability and in `L¹`. For the pure
-code (`ν = δ_{√n|·|}`), `x_q⁻ = x_q⁺ = √s_q` for every `γ > 0`. -/
-theorem prop_remclassq {α γ Cf : ℝ} {n p : ℕ → ℕ} {ν : ∀ j, Measure (Mat (n j) 1 → ℝ)}
-    (h : RemClass α γ Cf n p ν) :
-    let V1j := fun j y => RotModel.v1 (Mcode_pos γ (p j)) y / (n j : ℝ)
-    (∀ x < xqm α γ p ν, ProbTo0 (remμ γ n p ν) fun j => {y | V1j j y ≤ x}) ∧
-    (∀ x > xqp α γ p ν, ProbTo0 (remμ γ n p ν) fun j => {y | x < V1j j y}) ∧
-    (xqm α γ p ν = xqp α γ p ν →
-      ConvProb (remμ γ n p ν) V1j (xqm α γ p ν) ∧ ConvL1 (remμ γ n p ν) V1j (xqm α γ p ν)) ∧
-    ((∀ j, ν j = Measure.dirac (pureLand (n j))) →
-      xqm α γ p ν = √(sq α γ) ∧ xqp α γ p ν = √(sq α γ)) := by
-  sorry
+-- `prop:remclassq` is proved in `FrozenCGMT/Limit/RemClassQ.lean` (theorem `prop_remclassq`).
 
 /-- `C(c) = −½ log(1 − |c|²)` on the closed unit ball of `ℝ^m`, `+∞` on the sphere. -/
 def Cball {m : ℕ} (c : Fin m → ℝ) : EReal := if c ⬝ᵥ c < 1 then ((-(1 / 2) * log (1 - c ⬝ᵥ c) : ℝ) : EReal) else ⊤
@@ -127,47 +117,13 @@ def Cball {m : ℕ} (c : Fin m → ℝ) : EReal := if c ⬝ᵥ c < 1 then ((-(1 
 def jfr (α : ℝ) {m : ℕ} (φ : ℝ → (Fin m → ℝ) → ℝ) (x r : ℝ) : EReal :=
   (α : EReal) * ⨅ c ∈ {c : Fin m → ℝ | c ⬝ᵥ c ≤ 1 ∧ φ r c ≤ x}, Cball c
 
-/-- **`prop:finiterank`** (finite-rank landscapes). In the setting of `prop:remclass` with `k = 1`, let
-`Φ₁(y) = n φ(|y|²/n, U_nᵀO₁y/|y|)` for `y ≠ 0`, with `U_n` deterministic with orthonormal columns, `O₁` Haar on
-`O(n)`, and `φ(r, ·)` continuous on `B̄_m`. With `j(x,r) = α inf{C(c) : φ(r,c) ≤ x}`:
-(a) `J⁺(x',r) ≤ j(x,r) ≤ J⁻(x,r)` for `r > 0`, `x < x'`;
-(b) with `Λ_j(x) = inf_{r ∈ (w'₋,w'₊)} [I_q(r) + j(x,r)]` and its thresholds `x_j^±`:
-`x_j⁻ ≤ x_q⁻ ≤ x_q⁺ ≤ x_j⁺`; `x_j⁻ < x_j⁺` only if `Λ_j = γ` on an interval; this happens for at most countably many
-`γ`; for every other `γ`, `V₁/n → x_j⁻` in probability and in `L¹`;
-(c) the same for `V₀⁰` with `j(·,1)` and the thresholds `x₀₀^±` of `prop:remclass` (ii).
-The landscape law does not depend on `γ`; the model at rate `γ` has `M = ⌈e^{γp}⌉` codewords. -/
-theorem prop_finiterank {α Cf : ℝ} {m : ℕ} {n p : ℕ → ℕ} (hα : 1 < α) (hs : Sizes α n p)
-    (hnm : ∀ j, m + 3 ≤ n j) (φ : ℝ → (Fin m → ℝ) → ℝ)
-    (hφ : ∀ r > 0, ContinuousOn (φ r) {c | c ⬝ᵥ c ≤ 1})
-    (U : ∀ j, Matrix (Fin (n j)) (Fin m) ℝ) (hU : ∀ j, (U j)ᵀ * U j = 1)
-    (η : ∀ j, Measure (Matrix (Fin (n j)) (Fin (n j)) ℝ)) (hη : ∀ j, IsHaarO (n j) (η j)) (Φ0 : ℝ)
-    (ν : ∀ j, Measure (Mat (n j) 1 → ℝ))
-    (hν : ∀ j, ν j = (η j).map fun O y => if y = 0 then Φ0 else
-      (n j : ℝ) * φ (sqn y / n j) (fun a => ((U j)ᵀ * O * y) a 0 / √(sqn y)))
-    (hinv : ∀ j, InvLaw (n j) 1 one1 Cf (ν j)) :
-    let Λj := fun (x : ℝ) => ⨅ r ∈ Set.Ioo (wm α) (wp α), ((Iq α r : ℝ) : EReal) + jfr α φ x r
-    let xjm := fun (γ : ℝ) => sSup {x | (γ : EReal) < Λj x}
-    let xjp := fun (γ : ℝ) => sInf {x | Λj x < (γ : EReal)}
-    let x0m := fun (γ : ℝ) => sSup {x | (γ : EReal) < jfr α φ x 1}
-    let x0p := fun (γ : ℝ) => sInf {x | jfr α φ x 1 < (γ : EReal)}
-    (∀ r > 0, ∀ x x', x < x' → Jp p ν x' r ≤ jfr α φ x r ∧ jfr α φ x r ≤ Jm p ν x r) ∧
-    (∀ γ > 0, xjm γ ≤ xqm α γ p ν ∧ xqm α γ p ν ≤ xqp α γ p ν ∧ xqp α γ p ν ≤ xjp γ) ∧
-    (∀ γ > 0, xjm γ < xjp γ → ∃ a b, a < b ∧ ∀ x ∈ Set.Ioo a b, Λj x = (γ : EReal)) ∧
-    {γ | 0 < γ ∧ xjm γ ≠ xjp γ}.Countable ∧
-    (∀ γ > 0, xjm γ = xjp γ →
-      ConvProb (remμ γ n p ν) (fun j y => RotModel.v1 (Mcode_pos γ (p j)) y / n j) (xjm γ) ∧
-      ConvL1 (remμ γ n p ν) (fun j y => RotModel.v1 (Mcode_pos γ (p j)) y / n j) (xjm γ)) ∧
-    (∀ γ > 0, x0m γ ≤ x00m γ p ν ∧ x00m γ p ν ≤ x00 γ p ν ∧ x00 γ p ν ≤ x0p γ) ∧
-    {γ | 0 < γ ∧ x0m γ ≠ x0p γ}.Countable ∧
-    (∀ γ > 0, x0m γ = x0p γ →
-      ConvProb (remμ γ n p ν) (fun j y => RotModel.v0 (Mcode_pos γ (p j)) one1 y / n j) (x0m γ) ∧
-      ConvL1 (remμ γ n p ν) (fun j y => RotModel.v0 (Mcode_pos γ (p j)) one1 y / n j) (x0m γ)) := by
-  sorry
+-- `prop:finiterank` is proved in `FrozenCGMT/Limit/FiniteRank.lean` (theorem `prop_finiterank`).
 
 /-! ### Conditioning on the spectrum -/
 
 /-- The bi-orthogonal representation `X = UΔVᵀ` on a probability space: `UΔVᵀ` has the law of `X`, `U` and `V` are
-Haar, and `(U, V)` is independent of `Δ`. -/
+Haar, `(U, V)` is independent of `Δ`, and `U` is independent of `(V, Δ)`. The two independence fields together say
+that `U`, `V`, `Δ` are mutually independent, as in the paper. -/
 structure SVDModel (n p : ℕ) {Ω : Type*} [MeasurableSpace Ω] (P : Measure Ω)
     (U : Ω → Matrix (Fin n) (Fin n) ℝ) (Δ : Ω → Matrix (Fin n) (Fin p) ℝ) (V : Ω → Matrix (Fin p) (Fin p) ℝ) :
     Prop where
@@ -176,6 +132,7 @@ structure SVDModel (n p : ℕ) {Ω : Type*} [MeasurableSpace Ω] (P : Measure Ω
   haarU : IsHaarO n (P.map U)
   haarV : IsHaarO p (P.map V)
   indep : IndepFun (fun ω => (U ω, V ω)) Δ P
+  indepU : IndepFun U (fun ω => (V ω, Δ ω)) P
   measU : Measurable U
   measΔ : Measurable Δ
   measV : Measurable V
@@ -207,31 +164,88 @@ def SS {Ω β : Type*} [MeasurableSpace Ω] [MeasurableSpace β] {n p k M : ℕ}
     (f : Mat n k → Mat p k → ℝ) (x : ℝ) : Ω → ℝ :=
   ∑ i, ∑ i', condP G P {ω | PhiR SL f (Rf i) (X ω * Rf i) ≤ x ∧ PhiR SL f (Rf i') (X ω * Rf i') ≤ x}
 
-/-- **`thm:spectral`** (spectral first and second moment). In the setting of `thm:secmom`, `p ≥ 3`,
-`c = tr Q_L tr Q_R`, `s_max = ‖X‖`. There is an absolute `c₀ > 0` such that for all `n`, `x`, `t ≥ 0`, a.s.:
-(i) `P_𝔖(V₁ − E_𝔖V₁ ≥ t)` and `P_𝔖(V₁ − E_𝔖V₁ ≤ −t)` are at most `exp(−c₀t²/(c n s_max²))`;
-(ii) `P_𝔖(V₁ ≤ x) ≤ N^𝔖(x)`, and `P_𝔖(V₁ ≤ x) ≥ N^𝔖(x)²/S^𝔖(x)` where `N^𝔖(x) > 0`;
-(iii) for `k = 1`, `Q_R = 1` and every measurable `Φ`, `P_𝔖(Φ(XR) ≤ x) = E_u ψ(x, uᵀW'u)` with
-`ψ(x,r) = P(Φ(√(rn) θ) ≤ x)`, `θ` and `u` uniform on the unit spheres. -/
-theorem thm_spectral : ∃ c₀ > 0, ∀ {n p k M : ℕ} {QL QR : Matrix (Fin k) (Fin k) ℝ} {SL : Set (Mat n k)}
-    {Rf : Fin M → Mat p k} {f : Mat n k → Mat p k → ℝ}, SecMomSetting QL QR SL Rf f → 3 ≤ p →
-    ∀ {Ω : Type*} [MeasurableSpace Ω] (P : Measure Ω) (U : Ω → Matrix (Fin n) (Fin n) ℝ)
-      (Δ : Ω → Matrix (Fin n) (Fin p) ℝ) (V : Ω → Matrix (Fin p) (Fin p) ℝ), SVDModel n p P U Δ V →
+/- **`thm:spectral`** (spectral first and second moment), split into its three parts. In the setting of
+`thm:secmom`, `p ≥ 3`, `c = tr Q_L tr Q_R`, `s_max = ‖X‖`.
+(i) (`thm_spectral_i`) There is an absolute `c₀ > 0` such that for all `n`, `t ≥ 0`, a.s.
+`P_𝔖(V₁ − E_𝔖V₁ ≥ t)` and `P_𝔖(V₁ − E_𝔖V₁ ≤ −t)` are at most `exp(−c₀t²/(c n s_max²))`.
+`thm_spectral_i` is stated (with `n + p` in place of `n`; the paper's form is false for `n ≪ p`) and proved in
+`Limit/SpectralI.lean`. -/
+
+/-- `Φ_R` is lower semicontinuous, hence measurable. -/
+lemma measurable_PhiR {n p k M : ℕ} {QL QR : Matrix (Fin k) (Fin k) ℝ} {SL : Set (Mat n k)}
+    {Rf : Fin M → Mat p k} {f : Mat n k → Mat p k → ℝ} (h : SecMomSetting QL QR SL Rf f) (i : Fin M) :
+    Measurable (PhiR SL f (Rf i)) := by
+  obtain ⟨C, hC⟩ := h.bdd
+  have hPhi_lsc : LowerSemicontinuous (PhiR SL f (Rf i)) := by
+    rw [lowerSemicontinuous_iff_isOpen_preimage]
+    intro a
+    have hpre : PhiR SL f (Rf i) ⁻¹' Set.Ioi a =
+        ⋃ L ∈ SL, {y : Mat n k | a < trace (Lᵀ * y) + f L (Rf i)} := by
+      ext y
+      simp only [Set.mem_preimage, Set.mem_Ioi, Set.mem_iUnion, Set.mem_ofPred_eq, PhiR]
+      rw [lt_csSup_iff (bddAbove_inner_shell h.sub (fun L hL => hC L hL i) y) (h.ne.image _)]
+      constructor
+      · rintro ⟨_, ⟨L, hL, rfl⟩, ha⟩; exact ⟨L, hL, ha⟩
+      · rintro ⟨L, hL, ha⟩; exact ⟨trace (Lᵀ * y) + f L (Rf i), ⟨L, hL, rfl⟩, ha⟩
+    rw [hpre]
+    refine isOpen_biUnion fun L _ => ?_
+    have hcont : Continuous (fun y : Mat n k => trace (Lᵀ * y) + f L (Rf i)) := by
+      simp only [Matrix.trace, Matrix.diag_apply, Matrix.mul_apply]; fun_prop
+    exact isOpen_lt continuous_const hcont
+  exact hPhi_lsc.measurable
+
+/-- `V₁(X) ≤ x` iff `Φ_R(XR) ≤ x` for some codeword. -/
+lemma V1X_le_iff {n p k M : ℕ} {SL : Set (Mat n k)} {Rf : Fin M → Mat p k} {f : Mat n k → Mat p k → ℝ}
+    (hM : 0 < M) (X : Matrix (Fin n) (Fin p) ℝ) (x : ℝ) :
+    V1X SL (range Rf) f X ≤ x ↔ ∃ i, PhiR SL f (Rf i) (X * Rf i) ≤ x := by
+  have : Nonempty (Fin M) := ⟨⟨0, hM⟩⟩
+  have heq : V1X SL (range Rf) f X = sInf (range fun i : Fin M => PhiR SL f (Rf i) (X * Rf i)) := by
+    simp only [V1X, mmSet]
+    congr 1
+    rw [← Set.range_comp]
+    congr 1; funext i
+    simp only [Function.comp_apply, supSet, PhiR, Matrix.mul_assoc]
+  rw [heq]
+  constructor
+  · intro hx
+    obtain ⟨i, _, hi⟩ := Finset.exists_min_image Finset.univ
+      (fun i : Fin M => PhiR SL f (Rf i) (X * Rf i)) Finset.univ_nonempty
+    exact ⟨i, (le_csInf (Set.range_nonempty _) (by rintro _ ⟨j, rfl⟩; exact hi j (Finset.mem_univ j))).trans hx⟩
+  · rintro ⟨i, hi⟩
+    exact (csInf_le (Set.finite_range _).bddBelow ⟨i, rfl⟩).trans hi
+
+/-- **`thm:spectral` (ii)**: a.s. `P_𝔖(V₁ ≤ x) ≤ N^𝔖(x)`, and `P_𝔖(V₁ ≤ x) ≥ N^𝔖(x)²/S^𝔖(x)` where `N^𝔖(x) > 0`.
+(This part holds for any σ-algebra: it is the union bound and the conditional Paley–Zygmund inequality.) -/
+theorem thm_spectral_ii {n p k M : ℕ} {QL QR : Matrix (Fin k) (Fin k) ℝ} {SL : Set (Mat n k)}
+    {Rf : Fin M → Mat p k} {f : Mat n k → Mat p k → ℝ} (h : SecMomSetting QL QR SL Rf f) (hp3 : 3 ≤ p)
+    {Ω : Type*} [MeasurableSpace Ω] (P : Measure Ω) (U : Ω → Matrix (Fin n) (Fin n) ℝ)
+    (Δ : Ω → Matrix (Fin n) (Fin p) ℝ) (V : Ω → Matrix (Fin p) (Fin p) ℝ) (hsvd : SVDModel n p P U Δ V) :
     let X := fun ω => U ω * Δ ω * (V ω)ᵀ
-    let c := trace QL * trace QR
     let V₁ := fun ω => V1X SL (range Rf) f (X ω)
-    (∀ t ≥ 0, ∀ᵐ ω ∂P,
-      condP (svdGen U Δ V) P {ω' | t ≤ V₁ ω' - condE (svdGen U Δ V) P V₁ ω'} ω ≤ exp (-c₀ * t ^ 2 / (c * n * opn (X ω) ^ 2)) ∧
-      condP (svdGen U Δ V) P {ω' | V₁ ω' - condE (svdGen U Δ V) P V₁ ω' ≤ -t} ω ≤ exp (-c₀ * t ^ 2 / (c * n * opn (X ω) ^ 2))) ∧
-    (∀ x, ∀ᵐ ω ∂P, condP (svdGen U Δ V) P {ω' | V₁ ω' ≤ x} ω ≤ NS (svdGen U Δ V) P X SL Rf f x ω ∧
+    ∀ x, ∀ᵐ ω ∂P, condP (svdGen U Δ V) P {ω' | V₁ ω' ≤ x} ω ≤ NS (svdGen U Δ V) P X SL Rf f x ω ∧
       (0 < NS (svdGen U Δ V) P X SL Rf f x ω →
-        NS (svdGen U Δ V) P X SL Rf f x ω ^ 2 / SS (svdGen U Δ V) P X SL Rf f x ω ≤ condP (svdGen U Δ V) P {ω' | V₁ ω' ≤ x} ω)) ∧
-    (k = 1 → ∀ (hk : k = 1) (R : Mat p k), R ∈ shell p (1 : Matrix (Fin k) (Fin k) ℝ) →
-      ∀ (Φ : Mat n k → ℝ), Measurable Φ → ∀ x, ∀ᵐ ω ∂P,
-        condP (svdGen U Δ V) P {ω' | Φ (X ω' * R) ≤ x} ω =
-          ∫ u, (unitUnif n).real {θ | Φ (hk ▸ (√(quadF (Wprime ((n : ℝ) / p) (X ω)) u * n) • θ)) ≤ x}
-            ∂(unitUnif p)) := by
-  sorry
+        NS (svdGen U Δ V) P X SL Rf f x ω ^ 2 / SS (svdGen U Δ V) P X SL Rf f x ω ≤
+          condP (svdGen U Δ V) P {ω' | V₁ ω' ≤ x} ω) := by
+  intro X V₁ x
+  have := hsvd.prob
+  have hX : Measurable X := by
+    refine measurable_pi_iff.2 fun i => measurable_pi_iff.2 fun j => ?_
+    simp only [X, Matrix.mul_apply, Matrix.transpose_apply]
+    exact Finset.measurable_sum _ fun l _ => (Finset.measurable_sum _ fun k _ =>
+      ((measurable_mat_entry i k).comp hsvd.measU).mul ((measurable_mat_entry k l).comp hsvd.measΔ)).mul
+        ((measurable_mat_entry j l).comp hsvd.measV)
+  set A : Fin M → Set Ω := fun i => {ω | PhiR SL f (Rf i) (X ω * Rf i) ≤ x}
+  have hA : ∀ i, MeasurableSet (A i) := fun i =>
+    measurableSet_le ((measurable_PhiR h i).comp
+      ((continuous_id.matrix_mul continuous_const).measurable.comp hX)) measurable_const
+  have hE : {ω' | V₁ ω' ≤ x} = ⋃ i, A i := by
+    ext ω; simp only [Set.mem_ofPred_eq, Set.mem_iUnion, A, V₁]; exact V1X_le_iff h.hM (X ω) x
+  have key := condP_union_bounds (P := P) (svdGen U Δ V) A hA
+  simp only [condP, NS, SS, hE, Finset.sum_apply]
+  exact key
+
+/- `thm:spectral` (iii) is stated and proved in `Limit/SpectralIII.lean` (it needs `n ≥ 2` and the Haar
+   lemmas of `Limit/Haar.lean`). -/
 
 /-- A sequence of spectral models for a sequence of problems as in `thm:secmom`. -/
 structure SpecSeq (k : ℕ) (α : ℝ) (QL QR : Matrix (Fin k) (Fin k) ℝ) (n p M : ℕ → ℕ)
@@ -244,27 +258,7 @@ structure SpecSeq (k : ℕ) (α : ℝ) (QL QR : Matrix (Fin k) (Fin k) ℝ) (n p
   svd : ∀ j, SVDModel (n j) (p j) (P j) (U j) (Δ j) (V j)
   Cf : ∃ Cf, ∀ j, ∀ L ∈ SL j, ∀ i, |f j L (Rf j i)| ≤ Cf * n j
 
-/-- **`cor:spectral`** (spectral identification). With `x_q = sup {x : N^𝔖(xn) → 0 in probability}`:
-(a) `x_q ≥ x_FM`, `P(V₁ ≤ (x_q − η)n) → 0`, and `liminf E V₁/n ≥ x_q`;
-(b) if `P(D_n^𝔖(x) ≤ δ) → 1` for every `x > x_q` and `δ > 0`, then `V₁/n → x_q` in probability and in `L¹`.
-(`x_q` and `x_FM` are assumed finite.) -/
-theorem cor_spectral {k : ℕ} {α : ℝ} {QL QR : Matrix (Fin k) (Fin k) ℝ} {n p M : ℕ → ℕ}
-    {SL : ∀ j, Set (Mat (n j) k)} {Rf : ∀ j, Fin (M j) → Mat (p j) k} {f : ∀ j, Mat (n j) k → Mat (p j) k → ℝ}
-    {Ω : ℕ → Type*} [∀ j, MeasurableSpace (Ω j)] {P : ∀ j, Measure (Ω j)}
-    {U : ∀ j, Ω j → Matrix (Fin (n j)) (Fin (n j)) ℝ} {Δ : ∀ j, Ω j → Matrix (Fin (n j)) (Fin (p j)) ℝ}
-    {V : ∀ j, Ω j → Matrix (Fin (p j)) (Fin (p j)) ℝ} (h : SpecSeq k α QL QR n p M SL Rf f Ω P U Δ V) :
-    let X := fun j ω => U j ω * Δ j ω * (V j ω)ᵀ
-    let N := fun j x => NS (svdGen (U j) (Δ j) (V j)) (P j) (X j) (SL j) (Rf j) (f j) (x * n j)
-    let S := fun j x => SS (svdGen (U j) (Δ j) (V j)) (P j) (X j) (SL j) (Rf j) (f j) (x * n j)
-    let xq := sSup {x | ∀ η > 0, ProbTo0 P fun j => {ω | η < N j x ω}}
-    let V₁ := fun j ω => V1X (SL j) (range (Rf j)) (f j) (X j ω) / n j
-    BddAbove {x | ∀ η > 0, ProbTo0 P fun j => {ω | η < N j x ω}} →
-    {x | ∃ c < 0, ∀ᶠ j in atTop, Nn (SL j) (Rf j) (f j) (x * n j) ≤ exp (c * n j)}.Nonempty →
-    (xFMseq SL Rf f ≤ xq ∧ (∀ η > 0, ProbTo0 P fun j => {ω | V₁ j ω ≤ xq - η}) ∧
-      LiminfGe (fun j => ∫ ω, V₁ j ω ∂P j) xq) ∧
-    ((∀ x > xq, ∀ δ > 0, ProbTo1 P fun j => {ω | 0 < N j x ω ∧ log (S j x ω / N j x ω ^ 2) / n j ≤ δ}) →
-      ConvProb P V₁ xq ∧ ConvL1 P V₁ xq) := by
-  sorry
+/- `cor:spectral` is stated and proved in `Limit/CorSpectral.lean` (it uses `thm:spectral`(i)). -/
 
 /-! ### Spherical codes -/
 
@@ -272,37 +266,10 @@ theorem cor_spectral {k : ℕ} {α : ℝ} {QL QR : Matrix (Fin k) (Fin k) ℝ} {
 def cubeCode (p : ℕ) : Fin (Fintype.card (Fin p → Bool)) → Mat p 1 := fun i =>
   Matrix.of fun r _ => if (Fintype.equivFin (Fin p → Bool)).symm i r then 1 else -1
 
-/-- **`prop:allcodes`** (a) (all spherical codes, every rate). Let `k = 1`, `Q_L = Q_R = 1`, `f = 0`, `I_L = 𝕊_L`,
-`α > 1`. For every sequence of deterministic codes on `𝕊_R` with `(1/p) log M → γ > 0`:
-`P(V₁ ≤ (√s_q − η)n) → 0` for every `η > 0`, and `liminf E V₁/n ≥ √s_q`. -/
-theorem prop_allcodes_a {α γ : ℝ} {n p M : ℕ → ℕ} {code : ∀ j, Fin (M j) → Mat (p j) 1}
-    (h : FixedCodes α γ n p M code) :
-    (∀ η > 0, ProbTo0 (fun j => gam (n j) (p j) 1)
-      fun j => {ω | V1 (shell (n j) one1) (range (code j)) 0 ω ≤ (√(sq α γ) - η) * n j}) ∧
-    LiminfGe (fun j => (∫ ω, V1 (shell (n j) one1) (range (code j)) 0 ω ∂gam (n j) (p j) 1) / n j)
-      (√(sq α γ)) := by
-  sorry
+-- `prop:allcodes` (a) and its hypercube case are proved in `FrozenCGMT/Limit/AllCodes.lean`
+-- (theorems `prop_allcodes_a`, `prop_allcodes_cube`).
 
-/-- **`prop:allcodes`** (a) for the hypercube `{±1}^p` (`γ = log 2`). -/
-theorem prop_allcodes_cube {α : ℝ} {n p : ℕ → ℕ} (hα : 1 < α) (hs : Sizes α n p) :
-    (∀ η > 0, ProbTo0 (fun j => gam (n j) (p j) 1)
-      fun j => {ω | V1 (shell (n j) one1) (range (cubeCode (p j))) 0 ω ≤ (√(sq α (log 2)) - η) * n j}) ∧
-    LiminfGe (fun j => (∫ ω, V1 (shell (n j) one1) (range (cubeCode (p j))) 0 ω ∂gam (n j) (p j) 1) / n j)
-      (√(sq α (log 2))) := by
-  sorry
-
-/-- **`prop:allcodes`** (b). If the codes are random, `M = ⌈e^{γp}⌉` i.i.d. uniform codewords for each `p`, then
-for almost every realisation of the sequence of codes, `V₁/n → √s_q` in probability and in `L¹`. -/
-theorem prop_allcodes_b {α γ : ℝ} {n p : ℕ → ℕ} (hα : 1 < α) (hγ : 0 < γ) (hs : Sizes α n p)
-    {Ω' : Type*} [MeasurableSpace Ω'] (P : Measure Ω') [IsProbabilityMeasure P]
-    (code : ∀ j, Ω' → Fin (Mcode γ (p j)) → Mat (p j) 1)
-    (hcode : ∀ j, P.map (code j) = codeMeas (p j) (Mcode γ (p j))) :
-    ∀ᵐ ω' ∂P,
-      ConvProb (fun j => gam (n j) (p j) 1)
-        (fun j ω => V1 (shell (n j) one1) (range (code j ω')) 0 ω / n j) (√(sq α γ)) ∧
-      ConvL1 (fun j => gam (n j) (p j) 1)
-        (fun j ω => V1 (shell (n j) one1) (range (code j ω')) 0 ω / n j) (√(sq α γ)) := by
-  sorry
+-- `prop:allcodes` (b) is proved in `FrozenCGMT/Limit/AllCodes.lean` (theorem `prop_allcodes_b`).
 
 /-- The Haar law on the coset `V₀ SO(p)`. -/
 def haarCoset {p : ℕ} (η : Measure (Matrix (Fin p) (Fin p) ℝ)) (V₀ : Matrix (Fin p) (Fin p) ℝ) :
@@ -312,67 +279,106 @@ def haarCoset {p : ℕ} (η : Measure (Matrix (Fin p) (Fin p) ℝ)) (V₀ : Matr
 /-- `κ_p = ∫₀^π sin^{p−2} φ dφ`. -/
 def kappaP (p : ℕ) : ℝ := ∫ φ in (0 : ℝ)..π, sin φ ^ (p - 2)
 
-/-- **`lem:pairangle`** (pairs at a fixed angle, given the spectrum). Let `p ≥ 3`, `u₁, u₂` unit vectors at angle
-`θ ∈ (0, π)`, `V` Haar on a coset of `SO(p)`, `Λ` symmetric (deterministic: `V` is independent of `Λ`),
-`A_y = {v : vᵀΛv ≤ y}` and `q(y) = P(u ∈ A_y)` for `u` uniform. For `δ ∈ (0, π/8)`:
-`P(Vᵀu₁ ∈ A_y, Vᵀu₂ ∈ A_y) ≤ (κ_p/δ)(sin θ cos 2δ)^{−(p−2)} q(y + 4‖Λ‖δ)²`. -/
-theorem lem_pairangle {p : ℕ} (hp : 3 ≤ p) (u₁ u₂ : Mat p 1) (hu₁ : sqn u₁ = 1) (hu₂ : sqn u₂ = 1) {θ : ℝ}
-    (hθ : θ ∈ Ioo 0 π) (hang : frob u₁ u₂ = cos θ) (η : Measure (Matrix (Fin p) (Fin p) ℝ)) (hη : IsHaarSO p η)
-    (V₀ : Matrix (Fin p) (Fin p) ℝ) (hV₀ : V₀ ∈ orthogonalGroup (Fin p) ℝ) (Λ : Matrix (Fin p) (Fin p) ℝ)
-    (hΛ : Λ.IsSymm) (y δ : ℝ) (hδ : δ ∈ Ioo 0 (π / 8)) :
-    (haarCoset η V₀).real {V | quadF Λ (Vᵀ * u₁) ≤ y ∧ quadF Λ (Vᵀ * u₂) ≤ y} ≤
-      kappaP p / δ * (sin θ * cos (2 * δ)) ^ (-((p : ℝ) - 2)) *
-        (unitUnif p).real {u | quadF Λ u ≤ y + 4 * opn Λ * δ} ^ 2 := by
-  sorry
+/- `lem:pairangle` is stated and proved in `Limit/PairAngle.lean`. -/
 
 /-- `R_q(s,q) = inf {I_q(m₊) + I_q(m₋) : m_± ∈ (w'₋,w'₊), (1+q)m₊ + (1−q)m₋ ≤ 2s}`. -/
 def Rq (α s q : ℝ) : ℝ :=
   sInf {v | ∃ mp ∈ Ioo (wm α) (wp α), ∃ mm ∈ Ioo (wm α) (wp α),
     (1 + q) * mp + (1 - q) * mm ≤ 2 * s ∧ v = Iq α mp + Iq α mm}
 
-/-- **`lem:ranktwo`** (pairs given the spectrum: a lower bound). Let `u₁ · u₂ = q ∈ (−1,1)`, `V` Haar on a coset of
-`SO(p)` independent of the spectrum, `Λ` the diagonal matrix of eigenvalues of `W'`, `A_y = {v : vᵀΛv ≤ y}`. If
-`m_± ∈ (w'₋,w'₊)` and `(1+q)m₊ + (1−q)m₋ < 2s`, then for every `ε > 0`, with probability tending to one,
-`P(Vᵀu₁ ∈ A_s, Vᵀu₂ ∈ A_s | Λ) ≥ e^{−p(I_q(m₊) + I_q(m₋) + ε)}`. In particular
-`liminf (1/p) log P(Vᵀu₁ ∈ A_s, Vᵀu₂ ∈ A_s | Λ) ≥ −R_q(s,q)` in probability, for `s < w'₊`. -/
-theorem lem_ranktwo {α q s mp mm : ℝ} {n p : ℕ → ℕ} (hα : 1 < α) (hs : Sizes α n p) (hq : q ∈ Set.Ioo (-1) 1)
-    (u₁ u₂ : ∀ j, Mat (p j) 1) (hu : ∀ j, sqn (u₁ j) = 1 ∧ sqn (u₂ j) = 1 ∧ frob (u₁ j) (u₂ j) = q)
-    (η : ∀ j, Measure (Matrix (Fin (p j)) (Fin (p j)) ℝ)) (hη : ∀ j, IsHaarSO (p j) (η j))
-    (V₀ : ∀ j, Matrix (Fin (p j)) (Fin (p j)) ℝ) (hV₀ : ∀ j, V₀ j ∈ orthogonalGroup (Fin (p j)) ℝ) :
-    let Pr := fun j (X : Matrix (Fin (n j)) (Fin (p j)) ℝ) (y : ℝ) => (haarCoset (η j) (V₀ j)).real
-      {V | quadF (specDiag α X) (Vᵀ * u₁ j) ≤ y ∧ quadF (specDiag α X) (Vᵀ * u₂ j) ≤ y}
-    (mp ∈ Ioo (wm α) (wp α) → mm ∈ Ioo (wm α) (wp α) → (1 + q) * mp + (1 - q) * mm < 2 * s →
-      ∀ ε > 0, ProbTo1 (fun j => Xlaw (n j) (p j))
-        fun j => {X | exp (-(p j) * (Iq α mp + Iq α mm + ε)) ≤ Pr j X s}) ∧
-    (s < wp α → ∀ ε > 0, ProbTo1 (fun j => Xlaw (n j) (p j))
-        fun j => {X | -Rq α s q - ε ≤ log (Pr j X s) / p j}) := by
-  sorry
+/- `lem:ranktwo` is stated and proved in `Limit/RankTwo.lean`. -/
+
+/-- The capped pair weight `min{(1 − Γ²)^{−p/2}, M}`, with value `M` at `Γ = ±1` (where `(1 − Γ²)^{−p/2} = +∞`;
+Lean's `0 ^ (−p/2) = 0` would otherwise give `0`). -/
+def sigW (p M : ℕ) (q : ℝ) : ℝ := if q ^ 2 < 1 then min ((1 - q ^ 2) ^ (-(p : ℝ) / 2)) (M : ℝ) else M
 
 /-- `Σ_p = (1/p) log((1/M²) Σ_{i≠j} min{(1 − Γ_ij²)^{−p/2}, M})`, for `M ≥ 2`. -/
 def SigmaP {p M : ℕ} (code : Fin M → Mat p 1) : ℝ :=
-  log ((1 / (M : ℝ) ^ 2) * ∑ i, ∑ i' ∈ univ.erase i, min ((1 - ovl code i i' ^ 2) ^ (-(p : ℝ) / 2)) (M : ℝ)) / p
+  log ((1 / (M : ℝ) ^ 2) * ∑ i, ∑ i' ∈ univ.erase i, sigW p M (ovl code i i')) / p
 
 /-- `limsup_p Σ_p ≤ 0` (`Σ_p = −∞` when `M = 1`). -/
 def SigmaLimsupNonpos {p M : ℕ → ℕ} (code : ∀ j, Fin (M j) → Mat (p j) 1) : Prop :=
   ∀ ε > 0, ∀ᶠ j in atTop, M j ≤ 1 ∨ SigmaP (code j) ≤ ε
 
-/-- **`thm:spread`** (spread codes, every rate), deterministic part: if `limsup_p Σ_p ≤ 0`, then `V₁/n → √s_q` in
-probability and in `L¹`. -/
-theorem thm_spread {α γ : ℝ} {n p M : ℕ → ℕ} {code : ∀ j, Fin (M j) → Mat (p j) 1}
-    (h : FixedCodes α γ n p M code) (hSig : SigmaLimsupNonpos (p := p) code) :
-    ConvProb (fun j => gam (n j) (p j) 1)
-        (fun j ω => V1 (shell (n j) one1) (range (code j)) 0 ω / n j) (√(sq α γ)) ∧
-      ConvL1 (fun j => gam (n j) (p j) 1)
-        (fun j ω => V1 (shell (n j) one1) (range (code j)) 0 ω / n j) (√(sq α γ)) := by
-  sorry
+/- `thm:spread` (deterministic part) is stated and proved in `Limit/Spread.lean`. -/
 
 /-- **`thm:spread`**, random codes: codes with `M = ⌈e^{γp}⌉` i.i.d. uniform codewords satisfy `limsup Σ_p ≤ 0`
 almost surely. -/
 theorem thm_spread_random {α γ : ℝ} {n p : ℕ → ℕ} (hα : 1 < α) (hγ : 0 < γ) (hs : Sizes α n p)
+    (hp_inj : Function.Injective p)
     {Ω' : Type*} [MeasurableSpace Ω'] (P : Measure Ω') [IsProbabilityMeasure P]
     (code : ∀ j, Ω' → Fin (Mcode γ (p j)) → Mat (p j) 1)
+    (hmeas : ∀ j, AEMeasurable (code j) P)
     (hcode : ∀ j, P.map (code j) = codeMeas (p j) (Mcode γ (p j))) :
     ∀ᵐ ω' ∂P, SigmaLimsupNonpos (p := p) fun j => code j ω' := by
-  sorry
+  refine ae_forall_pos_eventually
+    (fun ε j ω' => Mcode γ (p j) ≤ 1 ∨ SigmaP (code j ω') ≤ ε) ?_
+    (fun ε ε' j ω hle h => h.imp id fun h' => h'.trans hle)
+  intro ε hε
+  have hev_p : ∀ᶠ j in atTop, 2 ≤ p j := hs.tend.eventually_ge_atTop 2
+  let G : ℕ → ℝ → ℝ := fun j q => sigW (p j) (Mcode γ (p j)) q
+  let B : ∀ j, Set (Fin (Mcode γ (p j)) → Mat (p j) 1) := fun j =>
+    {c | ¬ (∀ i, sqn (c i) = p j) ∨ exp (ε * p j) * (Mcode γ (p j) : ℝ) ^ 2 ≤
+      ∑ i, ∑ i' ∈ univ.erase i, G j (frob (c i) (c i') / p j)}
+  have hB : ∀ᶠ j in atTop, codeMeas (p j) (Mcode γ (p j)) (B j) ≤
+      ENNReal.ofReal (π * (4 * exp (2 * γ)) * p j * exp (-ε * p j)) := by
+    filter_upwards [hev_p] with j hp2
+    have hp0 : (0 : ℝ) < p j := by exact_mod_cast (hs.pos j).2
+    set M : ℝ := (Mcode γ (p j) : ℝ)
+    have hM1 : 1 ≤ M := by simp only [M]; exact_mod_cast Mcode_pos γ (p j)
+    have hE1 : 1 ≤ exp (γ * p j) := one_le_exp (by positivity)
+    have hMle : M ≤ 2 * exp (γ * p j) := by
+      have := (Nat.ceil_lt_add_one (exp_pos (γ * p j)).le).le
+      simp only [M, Mcode]; linarith
+    have hb : M ^ (2 / (p j : ℝ)) ≤ 4 * exp (2 * γ) := by
+      calc M ^ (2 / (p j : ℝ)) ≤ (2 * exp (γ * p j)) ^ (2 / (p j : ℝ)) :=
+            Real.rpow_le_rpow (by linarith) hMle (by positivity)
+        _ = 2 ^ (2 / (p j : ℝ)) * exp (2 * γ) := by
+            rw [Real.mul_rpow (by norm_num) (exp_pos _).le, ← exp_mul]; congr 2; field_simp
+        _ ≤ 4 * exp (2 * γ) := by
+            gcongr
+            calc (2 : ℝ) ^ (2 / (p j : ℝ)) ≤ 2 ^ (2 : ℝ) := Real.rpow_le_rpow_of_exponent_le (by norm_num)
+                  (by rw [div_le_iff₀ hp0]; have : (2 : ℝ) ≤ p j := by exact_mod_cast hp2
+                      nlinarith)
+              _ = 4 := by norm_num
+    have hGm : Measurable (G j) := by
+      simp only [G, sigW]
+      exact Measurable.ite (measurableSet_lt (by fun_prop) measurable_const) (by fun_prop) measurable_const
+    refine (code_pairsum_markov hp2 (Mcode_pos γ _) (G j) hGm ?_ (b := 4 * exp (2 * γ))
+      (by positivity) ?_ (exp_pos (ε * p j))).trans ?_
+    · intro q hq
+      simp only [G, sigW]
+      split_ifs with h1
+      · exact le_min (Real.rpow_nonneg (by linarith) _) (by linarith)
+      · linarith
+    · intro θ hθ
+      have hc : cos θ ^ 2 < 1 := by
+        have hs := sin_pos_of_pos_of_lt_pi hθ.1 hθ.2
+        nlinarith [sin_sq_add_cos_sq θ]
+      simp only [G, sigW, if_pos hc]
+      exact (Sigma_integrand_le hp2 hM1 hθ).trans hb
+    · refine ENNReal.ofReal_le_ofReal ?_
+      have hsq : √(p j : ℝ) ≤ p j := by
+        have : (1 : ℝ) ≤ p j := by exact_mod_cast (show 1 ≤ p j by omega)
+        calc √(p j : ℝ) ≤ √(p j : ℝ) * √(p j : ℝ) := le_mul_of_one_le_right (Real.sqrt_nonneg _)
+                (by rw [Real.one_le_sqrt]; exact this)
+          _ = p j := Real.mul_self_sqrt hp0.le
+      calc π * (4 * exp (2 * γ)) * √(p j : ℝ) / exp (ε * p j)
+          = π * (4 * exp (2 * γ)) * √(p j : ℝ) * exp (-ε * p j) := by
+            rw [div_eq_mul_inv, ← Real.exp_neg, neg_mul]
+        _ ≤ π * (4 * exp (2 * γ)) * p j * exp (-ε * p j) := by gcongr
+  have hae := ae_eventually_code_notMem hp_inj P code hmeas hcode B (by positivity) hε hB
+  filter_upwards [hae] with ω' hω'
+  filter_upwards [hω'] with j hj
+  right
+  simp only [B, Set.mem_ofPred_eq, not_or, not_not, not_le] at hj
+  obtain ⟨hsh, hlt⟩ := hj
+  have hp0 : 0 < p j := (hs.pos j).2
+  refine log_avg_le hε.le ?_ (Mcode_pos γ _) hp0 hlt
+  refine Finset.sum_nonneg fun i _ => Finset.sum_nonneg fun i' _ => ?_
+  simp only [sigW]
+  split_ifs with h1
+  · exact le_min (Real.rpow_nonneg (by linarith) _) (Nat.cast_nonneg _)
+  · exact Nat.cast_nonneg _
 
 end FrozenCGMT.Limit

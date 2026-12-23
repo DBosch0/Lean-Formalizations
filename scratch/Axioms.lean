@@ -2382,8 +2382,7 @@ section
 end
 
 -- ===================================================================
--- Paper III and Paper IV STUBS: every line below is expected to report `sorryAx`
--- (except `Mcode_pos`, which is proved). See docs/paper3.md and docs/paper4.md.
+-- Paper III and Paper IV: all proved. See docs/paper3.md and docs/paper4.md.
 -- ===================================================================
 -- Limit/Setting
 #print axioms FrozenCGMT.Limit.lem_process
@@ -2412,15 +2411,26 @@ end
 -- Limit/SecMom
 #print axioms FrozenCGMT.Limit.thm_secmom
 #print axioms FrozenCGMT.Limit.cor_secmom
+#print axioms FrozenCGMT.Limit.cor_secmompos
 #print axioms FrozenCGMT.Limit.cor_restricted_finite
 #print axioms FrozenCGMT.Limit.cor_restricted
 #print axioms FrozenCGMT.Limit.prop_fixedcode_a
 #print axioms FrozenCGMT.Limit.prop_fixedcode_b
 -- Limit/Spectral
 #print axioms FrozenCGMT.Limit.lem_qradial
+#print axioms FrozenCGMT.Limit.qradial_a_low
+#print axioms FrozenCGMT.Limit.qradial_a_high
+#print axioms FrozenCGMT.Limit.qradial_b
+#print axioms FrozenCGMT.Limit.cnt_upper
+#print axioms FrozenCGMT.Limit.cnt_lower
+#print axioms FrozenCGMT.Limit.edge_up
+#print axioms FrozenCGMT.Limit.edge_low
+#print axioms FrozenCGMT.Limit.emp_conv
 #print axioms FrozenCGMT.Limit.prop_remclassq
 #print axioms FrozenCGMT.Limit.prop_finiterank
-#print axioms FrozenCGMT.Limit.thm_spectral
+#print axioms FrozenCGMT.Limit.thm_spectral_i
+#print axioms FrozenCGMT.Limit.thm_spectral_ii
+#print axioms FrozenCGMT.Limit.thm_spectral_iii
 #print axioms FrozenCGMT.Limit.cor_spectral
 #print axioms FrozenCGMT.Limit.prop_allcodes_a
 #print axioms FrozenCGMT.Limit.prop_allcodes_cube
@@ -2450,11 +2460,15 @@ end
 #print axioms FrozenCGMT.Limit.prop_hierad
 #print axioms FrozenCGMT.Limit.lem_hiercode
 #print axioms FrozenCGMT.Limit.thm_hiersupinf
+#print axioms FrozenCGMT.Limit.thm_hiersupinf_lim
+#print axioms FrozenCGMT.Limit.lem_frozen_a
+#print axioms FrozenCGMT.Limit.lem_frozen_b
 #print axioms FrozenCGMT.Limit.prop_hiercoupled
 #print axioms FrozenCGMT.Limit.cor_hiersign
 #print axioms FrozenCGMT.Limit.cor_hierend
 #print axioms FrozenCGMT.Limit.cor_hierad
-#print axioms FrozenCGMT.Limit.prop_rootcond
+#print axioms FrozenCGMT.Limit.prop_rootcond_a
+#print axioms FrozenCGMT.Limit.prop_rootcond_b
 -- Limit/Edge
 #print axioms FrozenCGMT.Limit.thm_edgeub
 #print axioms FrozenCGMT.Limit.prop_plantedub
@@ -2506,3 +2520,104 @@ end
 #print axioms FrozenCGMT.Attention.prop_linubk
 #print axioms FrozenCGMT.Attention.prop_ampubk
 #print axioms FrozenCGMT.Attention.softProxK_adm
+#print axioms FrozenCGMT.Limit.remclassq_lower
+#print axioms FrozenCGMT.Limit.upper_v1_of_rate
+#print axioms FrozenCGMT.Limit.qrad_gam_event
+#print axioms FrozenCGMT.Limit.prop_remclassq_gen
+#print axioms FrozenCGMT.Limit.pure_thresholds
+#print axioms FrozenCGMT.Limit.Xlaw_map_mul_orth
+#print axioms FrozenCGMT.Limit.fixed_eq_rand
+#print axioms FrozenCGMT.Limit.allcodes_a_prob
+#print axioms FrozenCGMT.Limit.upper_code_avg
+#print axioms FrozenCGMT.Limit.allcodes_b_upper
+#print axioms FrozenCGMT.Limit.exists_isHaarO
+#print axioms FrozenCGMT.Limit.exists_isHaarSO
+#print axioms FrozenCGMT.Limit.cosetHaar_mgf
+#print axioms FrozenCGMT.Limit.prod_mgf
+#print axioms FrozenCGMT.Limit.chernoff_prod
+#print axioms FrozenCGMT.Limit.joint_law
+#print axioms FrozenCGMT.Limit.spectral_i_le
+
+-- Paper V (Cascade/): partly proved; the claims not proved yet show `sorryAx`
+-- Cascade/Ruelle
+#print axioms FrozenCGMT.Cascade.ruelle_log
+#print axioms FrozenCGMT.Cascade.lem_cascade_i
+#print axioms FrozenCGMT.Cascade.lem_cascade_ii
+#print axioms FrozenCGMT.Cascade.lem_logZ
+-- Cascade/Setting
+#print axioms FrozenCGMT.Cascade.lem_exchange
+#print axioms FrozenCGMT.Cascade.lem_exchange_lim
+#print axioms FrozenCGMT.Cascade.eq_split
+#print axioms FrozenCGMT.Cascade.state_recFin
+#print axioms FrozenCGMT.Cascade.lem_cascade_iii
+#print axioms FrozenCGMT.Cascade.lem_cascade_iv
+-- Cascade/Interp
+#print axioms FrozenCGMT.Cascade.lem_sumrule_a
+#print axioms FrozenCGMT.Cascade.lem_sumrule_b
+#print axioms FrozenCGMT.Cascade.lem_onesided
+#print axioms FrozenCGMT.Cascade.lem_skew_vanish
+#print axioms FrozenCGMT.Cascade.lem_skew_vanish_theta
+-- Cascade/NoSync
+#print axioms FrozenCGMT.Cascade.lem_compact_shells_a
+#print axioms FrozenCGMT.Cascade.lem_compact_shells_b
+#print axioms FrozenCGMT.Cascade.thm_sympath_nosync
+#print axioms FrozenCGMT.Cascade.cor_gordon_nosync
+#print axioms FrozenCGMT.Cascade.cor_kbounds_nosync
+#print axioms FrozenCGMT.Cascade.cor_kbounds_nosync_hull
+-- Cascade/HighT
+#print axioms FrozenCGMT.Cascade.thm_upper_brouwer_a
+#print axioms FrozenCGMT.Cascade.thm_upper_brouwer_b
+#print axioms FrozenCGMT.Cascade.thm_upper_brouwer_c
+#print axioms FrozenCGMT.Cascade.thm_conc_k
+#print axioms FrozenCGMT.Cascade.lem_logconc
+#print axioms FrozenCGMT.Cascade.eq_cubeTout
+#print axioms FrozenCGMT.Cascade.prop_stiefel_cvx_a
+#print axioms FrozenCGMT.Cascade.prop_stiefel_cvx_b
+#print axioms FrozenCGMT.Cascade.thm_highT_a
+#print axioms FrozenCGMT.Cascade.thm_highT_b
+#print axioms FrozenCGMT.Cascade.lem_typemod
+#print axioms FrozenCGMT.Cascade.thm_matrix_hj_slice_a
+#print axioms FrozenCGMT.Cascade.thm_matrix_hj_slice_b
+-- Cascade/Lower
+#print axioms FrozenCGMT.Cascade.lem_ggibp
+#print axioms FrozenCGMT.Cascade.lem_finsync
+#print axioms FrozenCGMT.Cascade.Pn_zero
+#print axioms FrozenCGMT.Cascade.lem_contactgg
+#print axioms FrozenCGMT.Cascade.thm_lowerall_k
+-- Cascade/Types
+#print axioms FrozenCGMT.Cascade.lem_functionals_a_psi
+#print axioms FrozenCGMT.Cascade.lem_functionals_a_in
+#print axioms FrozenCGMT.Cascade.lem_functionals_b
+#print axioms FrozenCGMT.Cascade.lem_functionals_c
+#print axioms FrozenCGMT.Cascade.lem_gtype_a
+#print axioms FrozenCGMT.Cascade.lem_gtype_b
+#print axioms FrozenCGMT.Cascade.lem_gtype_c
+#print axioms FrozenCGMT.Cascade.lem_usc
+-- Cascade/Product
+#print axioms FrozenCGMT.Cascade.thm_matrix_typeall_a
+#print axioms FrozenCGMT.Cascade.thm_matrix_typeall_b
+#print axioms FrozenCGMT.Cascade.thm_matrix_typeall_c
+#print axioms FrozenCGMT.Cascade.cor_statbound
+#print axioms FrozenCGMT.Cascade.lem_twopoint_k
+#print axioms FrozenCGMT.Cascade.lem_twopoint_k_cvx
+#print axioms FrozenCGMT.Cascade.cor_matrix_compact_ab
+#print axioms FrozenCGMT.Cascade.cor_matrix_compact_two
+#print axioms FrozenCGMT.Cascade.cor_matrix_compact_c_ub
+#print axioms FrozenCGMT.Cascade.cor_matrix_compact_c_lim
+#print axioms FrozenCGMT.Cascade.lem_nuc_red_a
+#print axioms FrozenCGMT.Cascade.lem_nuc_red_b
+#print axioms FrozenCGMT.Cascade.lem_tinquad_k
+#print axioms FrozenCGMT.Cascade.lem_tinquad_scalar
+#print axioms FrozenCGMT.Cascade.cor_matrix_gramshell_ub
+#print axioms FrozenCGMT.Cascade.cor_matrix_gramshell_lim
+-- Cascade/Cavity
+#print axioms FrozenCGMT.Cascade.lem_huber
+#print axioms FrozenCGMT.Cascade.lem_cavconc
+#print axioms FrozenCGMT.Cascade.lem_cavoverlap
+#print axioms FrozenCGMT.Cascade.lem_cavinc
+#print axioms FrozenCGMT.Cascade.lem_cavfun
+#print axioms FrozenCGMT.Cascade.lem_cavcons
+-- Cascade/CubeLim
+#print axioms FrozenCGMT.Cascade.thm_cubelimit
+#print axioms FrozenCGMT.Cascade.lem_ampse
+#print axioms FrozenCGMT.Cascade.prop_ampcube

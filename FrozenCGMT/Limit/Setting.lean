@@ -1,6 +1,6 @@
 /-
 Paper III (`paper3.tex`, "The limit of non-convex Gaussian min–max problems"): the setting (`sec:setting`) and the
-common vocabulary of the stubs.
+common vocabulary of `Limit/`.
 
 **Status: proved, no `sorry`.** Definitions and `lem:process` (`lem_process`) are proved.
 See `docs/paper3.md`.
@@ -120,6 +120,48 @@ def Sn {M : ℕ} (SL : Set (Mat n k)) (Rf : Fin M → Mat p k) (f : Mat n k → 
 
 /-- The cross-Gram `Γ_R^{RR'} = RᵀR'/p`. -/
 def GamR (R R' : Mat p k) : Matrix (Fin k) (Fin k) ℝ := cg (p : ℝ) R R'
+
+/-- The auxiliary value as a minimum over `R` (part (b) of `lem:process`, without integrability assumptions). -/
+lemma V0_eq_sInf (Ah Bh : Matrix (Fin k) (Fin k) ℝ) (SL : Set (Mat n k)) (SR : Set (Mat p k))
+    (f : Mat n k → Mat p k → ℝ) (hSL : SL.Nonempty)
+    (hbddL : ∀ R ∈ SR, ∀ y : Mat n k, BddAbove ((fun L => trace (Lᵀ * y) + f L R) '' SL))
+    (ω : Noise n p k → ℝ) : V0 Ah Bh SL SR f ω =
+      sInf ((fun R => √((n : ℝ) / p) * trace ((gc ω)ᵀ * R * Ah) + PhiR SL f R (hc ω * Bhᵀ)) '' SR) := by
+  simp only [V0, Vt, mmSet]
+  congr 1
+  refine Set.image_congr fun R hR => ?_
+  simp only [supSet, Hc, sqrt_zero, zero_mul, zero_add, sub_zero, sqrt_one, one_mul]
+  have hPsi : ∀ L : Mat n k, PsiC Ah Bh L R ω =
+      √((n : ℝ) / p) * trace ((gc ω)ᵀ * R * Ah) + trace (Lᵀ * (hc ω * Bhᵀ)) := fun L => by
+    simp only [PsiC, PsiQ, gc, hc]
+    congr 1
+    · congr 1
+      simp only [Matrix.trace, Matrix.diag_apply, Fintype.sum_prod_type, Matrix.mul_apply,
+        Matrix.transpose_apply, Xof, Matrix.of_apply, Finset.sum_mul, Finset.mul_sum]
+      rw [Finset.sum_comm]
+      refine Finset.sum_congr rfl fun j _ => ?_
+      rw [Finset.sum_comm]
+      refine Finset.sum_congr rfl fun a _ => Finset.sum_congr rfl fun l _ => by ring
+    · simp only [Matrix.trace, Matrix.diag_apply, Fintype.sum_prod_type, Matrix.mul_apply,
+        Matrix.transpose_apply, Xof, Matrix.of_apply, Finset.mul_sum]
+      conv_rhs => rw [Finset.sum_comm]
+      refine Finset.sum_congr rfl fun i _ => ?_
+      conv_rhs => rw [Finset.sum_comm]
+      refine Finset.sum_congr rfl fun l _ => ?_
+      exact Finset.sum_congr rfl fun a _ => by ring
+  have heq : (fun L => PsiC Ah Bh L R ω + f L R) '' SL =
+      (fun y => √((n : ℝ) / p) * trace ((gc ω)ᵀ * R * Ah) + y) ''
+        ((fun L => trace (Lᵀ * (hc ω * Bhᵀ)) + f L R) '' SL) := by
+    rw [Set.image_image]
+    refine Set.image_congr fun L _ => ?_
+    rw [hPsi L]; ring
+  rw [heq, PhiR]
+  have hmono : Monotone (fun y : ℝ => √((n : ℝ) / p) * trace ((gc ω)ᵀ * R * Ah) + y) :=
+    fun _ _ h => by linarith
+  have hcont : Continuous (fun y : ℝ => √((n : ℝ) / p) * trace ((gc ω)ᵀ * R * Ah) + y) :=
+    continuous_const.add continuous_id
+  exact (hmono.map_csSup_of_continuousAt hcont.continuousAt (hSL.image _) (hbddL R hR (hc ω * Bhᵀ))).symm
+
 
 /-- **`lem:process`.** (a) For fixed `R, R'`, `E[(XR)_{ia}(XR')_{jb}] = δ_{ij}(Γ_R^{RR'})_{ab}`. (b) `V₁ = min_R Φ_R(XR)`
 and `V₀^A = min_R [√α tr(gᵀRÂ) + Φ_R(hB̂ᵀ)]` (`V₀^A` with the factor `B̂` of `Q_R`). (c) On the shell, `XR` has the law

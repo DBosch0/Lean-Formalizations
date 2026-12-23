@@ -1,7 +1,7 @@
 /-
 Paper III, `sec:edge` (end of `sec:spectral`): upper bounds by edge conditioning (`thm:edgeub`, `prop:plantedub`).
 
-**Status: stub.** Every statement has proof `sorry`.
+**Status:** definitions only; `thm:edgeub` and `prop:plantedub` are proved in `Limit/Planted.lean`.
 
 Formulation.
 * `thm:edgeub` is stated for the pure random code `PureCode` of `Codes.lean`.
@@ -23,11 +23,7 @@ noncomputable section
 
 namespace FrozenCGMT.Limit
 
-/-- **`thm:edgeub`** (upper bound by edge conditioning). For the pure random code and every `γ > 0`,
-`limsup E V₁/n ≤ √s_q`. -/
-theorem thm_edgeub {α γ : ℝ} {n p : ℕ → ℕ} (hα : 1 < α) (hγ : 0 < γ) (hs : Sizes α n p) :
-    LimsupLe (fun j => (∫ x, PureCode.v1 γ n p j x ∂PureCode.μ γ n p j) / n j) (√(sq α γ)) := by
-  sorry
+/- `thm:edgeub` is stated and proved in `Limit/Planted.lean` (it needs `thm_hiersupinf_lim`, whose file imports this one). -/
 
 /-- The first basis vector of `ℝ^m` as a column. -/
 def e0 (m : ℕ) : Mat m 1 := theta0 m
@@ -54,17 +50,6 @@ def residCode {p M : ℕ} (code : Fin M → Mat p 1) (m δ : ℝ) :
   let r : Mat (p - 1) 1 := Matrix.of fun a _ => R ⟨a + 1, by omega⟩ 0
   (√((p : ℝ) - 1) / √(sqn r)) • r
 
-/-- **`prop:plantedub`** (planted model, fixed codes). For deterministic codes on `𝕊_R`, `m ∈ (0,1)`, `δ > 0`: if
-`(1/p) log |S| → γ' > 0` and the residual code satisfies the hypothesis of `prop:fixedcode`(a) in dimension `p − 1`
-at rate `γ'`, then `limsup E V₁(X̂)/n ≤ √(w'₋(m + δ) + (1 − m + δ)s_{γ'})`. -/
-theorem prop_plantedub {α γ' m δ : ℝ} {n p M : ℕ → ℕ} (code : ∀ j, Fin (M j) → Mat (p j) 1)
-    (hs : Sizes α n p) (hα : 1 < α) (hcode : ∀ j i, code j i ∈ shell (p j) one1) (hm : m ∈ Set.Ioo (0 : ℝ) 1)
-    (hδ : 0 < δ) (hγ' : 0 < γ')
-    (hres : FixedCodes α γ' (fun j => n j - 1) (fun j => p j - 1) (fun j => (edgeShell (code j) m δ).card)
-      (fun j => residCode (code j) m δ))
-    (hT : TpLimsupNonpos (n := fun j => n j - 1) (fun j => residCode (code j) m δ) ((1 - sgam α γ') ^ 2)) :
-    LimsupLe (fun j => (∫ ω, V1hat α (code j) ω ∂gam (n j) (p j) 1) / n j)
-      (√(wm α * (m + δ) + (1 - m + δ) * sgam α γ')) := by
-  sorry
+/- `prop:plantedub` is stated and proved in `Limit/Planted.lean`. -/
 
 end FrozenCGMT.Limit

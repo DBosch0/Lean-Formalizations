@@ -1,7 +1,7 @@
 /-
 Paper IV, `sec:lb`: the Gordon potential (`def:potential`) and the lower bound (`thm:lb`).
 
-**Status: stub.** The definitions are complete; `thm_lb` has proof `sorry`.
+**Status: definitions.** `thm_lb` is proved in `Attention/Uncond.lean` (from `lb_event`, `Attention/LowerBound.lean`).
 
 Formulation.
 * `z = (z_{il})_{i,l ∈ {1,2}}` is standard Gaussian on `Fin 2 × Fin 2 → ℝ` (`z (0, l) = z_{1l}`,
@@ -57,16 +57,5 @@ def eC (P : Params) (α : ℝ) (C : Set (ℝ × ℝ)) : ℝ :=
 
 /-- `e_* = inf e`. -/
 def eStar (P : Params) (α : ℝ) : ℝ := eC P α Set.univ
-
-/-- **`thm:lb`** (lower bound). For every non-empty closed set `C ⊆ ℝ²` of overlaps,
-`liminf_d E min{𝓛_n(Q) : (θ'(Q), m(Q)) ∈ C} ≥ inf{e(θ',m,Q_w) : (θ',m) ∈ C, Q_w ≥ 0}`; in particular
-`liminf_d E min_Q 𝓛_n(Q) ≥ e_*`. -/
-theorem thm_lb (P : Params) {α : ℝ} {n d : ℕ → ℕ} {u Qs : ∀ j, Fin (d j) → ℝ} (hS : AttnSeq α n d u Qs)
-    {C : Set (ℝ × ℝ)} (hC : IsClosed C) (hne : C.Nonempty) :
-    FrozenCGMT.Limit.LiminfGe
-      (fun j => ∫ x, minRisk P (u j) (Qs j) x (ovSet (u j) (Qs j) C) ∂dataLaw P.σ (n j) (d j)) (eC P α C) ∧
-    FrozenCGMT.Limit.LiminfGe
-      (fun j => ∫ x, minRisk P (u j) (Qs j) x Set.univ ∂dataLaw P.σ (n j) (d j)) (eStar P α) := by
-  sorry
 
 end FrozenCGMT.Attention

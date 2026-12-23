@@ -2,8 +2,9 @@
 Paper III, `sec:secmom`: identifying the limit by a second moment (`thm:secmom`, `cor:secmom`, `cor:restricted`,
 `prop:fixedcode`).
 
-**Status: partial.** `thm_secmom`, `cor_secmom`, `cor_restricted_finite`, `cor_restricted`, and
-`prop_fixedcode_a` are proved; `prop_fixedcode_b` remains a stub (`sorry`).
+**Status: proved.** `thm_secmom`, `cor_secmom`, `cor_secmompos`, `cor_restricted_finite`, `cor_restricted`,
+`prop_fixedcode_a` and `prop_fixedcode_b` are proved (the latter from the overlap law of `Limit/Overlap.lean`,
+Markov's inequality and Borel–Cantelli).
 
 Formulation.
 * *Exponential rates.* `x_FM = sup {x : limsup (1/n) log N_n(xn) < 0}` is written with `N_n(xn) ≤ e^{cn}`
@@ -12,9 +13,13 @@ Formulation.
   stated for each `x` and each such `D₀`, which is equivalent.
 * *Events measurable with respect to `X`* (`cor:restricted`) are sets of values of `X`.
 * *Codes for different `p` may be dependent* (`prop:fixedcode` (b)): one probability space carries the whole sequence
-  of codes, each with the law of `M` i.i.d. uniform codewords; the conclusion holds for almost every sequence.
+  of codes, each with the law of `M` i.i.d. uniform codewords; the conclusion holds for almost every sequence. The
+  sizes `p_j` are distinct (`Function.Injective p`, one code for each `p`, as in the paper), and each `code j` is
+  a.e.-measurable. Without distinct sizes the statement is false: `Sizes` lets a value of `p` repeat arbitrarily
+  (finitely) often, and with independent codes a fixed-`p` event of positive probability (all codewords in one cap,
+  making `T_p` large) then occurs infinitely often.
 -/
-import FrozenCGMT.Limit.Codes
+import FrozenCGMT.Limit.Overlap
 
 open Finset Real MeasureTheory Matrix Filter Topology Set
 open FrozenCGMT.Static
@@ -43,7 +48,7 @@ structure SecMomSetting {n p k M : ℕ} (QL QR : Matrix (Fin k) (Fin k) ℝ) (SL
 
 /-! ### Helpers for `thm:secmom`, `cor:secmom`, and `cor:restricted` -/
 
-private lemma V1_eq_sInf_range {n p k M : ℕ} (SL : Set (Mat n k)) (Rf : Fin M → Mat p k)
+lemma V1_eq_sInf_range {n p k M : ℕ} (SL : Set (Mat n k)) (Rf : Fin M → Mat p k)
     (f : Mat n k → Mat p k → ℝ) (ω : Noise n p k → ℝ) :
     V1 SL (range Rf) f ω = sInf (range fun i : Fin M => PhiR SL f (Rf i) (Xc ω * Rf i)) := by
   simp only [V1, Vt, mmSet]
@@ -55,7 +60,7 @@ private lemma V1_eq_sInf_range {n p k M : ℕ} (SL : Set (Mat n k)) (Rf : Fin M 
   refine Set.image_congr fun L _ => ?_
   simp only [Zc, Xc, Matrix.mul_smul, Matrix.smul_mul, trace_smul, smul_eq_mul, Matrix.mul_assoc]
 
-private lemma measurable_PhiR_Xc {n p k M : ℕ} {QL QR : Matrix (Fin k) (Fin k) ℝ} {SL : Set (Mat n k)}
+lemma measurable_PhiR_Xc {n p k M : ℕ} {QL QR : Matrix (Fin k) (Fin k) ℝ} {SL : Set (Mat n k)}
     {Rf : Fin M → Mat p k} {f : Mat n k → Mat p k → ℝ} (h : SecMomSetting QL QR SL Rf f) (i : Fin M) :
     Measurable (fun ω : Noise n p k → ℝ => PhiR SL f (Rf i) (Xc ω * Rf i)) := by
   obtain ⟨C, hC⟩ := h.bdd
@@ -80,7 +85,7 @@ private lemma measurable_PhiR_Xc {n p k M : ℕ} {QL QR : Matrix (Fin k) (Fin k)
     simp only [Xc, Matrix.smul_apply, smul_eq_mul, Matrix.mul_apply, Xof, Matrix.of_apply]; fun_prop
   exact hPhi_lsc.measurable.comp hc.measurable
 
-private lemma prob_V1_le_Nn {n p k M : ℕ} {QL QR : Matrix (Fin k) (Fin k) ℝ} {SL : Set (Mat n k)}
+lemma prob_V1_le_Nn {n p k M : ℕ} {QL QR : Matrix (Fin k) (Fin k) ℝ} {SL : Set (Mat n k)}
     {Rf : Fin M → Mat p k} {f : Mat n k → Mat p k → ℝ} (h : SecMomSetting QL QR SL Rf f) (x : ℝ) :
     (gam n p k).real {ω | V1 SL (range Rf) f ω ≤ x} ≤ Nn SL Rf f x := by
   have : Nonempty (Fin M) := ⟨⟨0, h.hM⟩⟩
@@ -100,7 +105,7 @@ private lemma prob_V1_le_Nn {n p k M : ℕ} {QL QR : Matrix (Fin k) (Fin k) ℝ}
         measureReal_biUnion_finset_le _ _
     _ = Nn SL Rf f x := rfl
 
-private lemma sq_integral_mul_le' {α : Type*} [MeasurableSpace α] {μ : Measure α}
+lemma sq_integral_mul_le' {α : Type*} [MeasurableSpace α] {μ : Measure α}
     {a b : α → ℝ} (ha2 : Integrable (fun x => a x ^ 2) μ) (hb2 : Integrable (fun x => b x ^ 2) μ)
     (hab : Integrable (fun x => a x * b x) μ) :
     (∫ x, a x * b x ∂μ) ^ 2 ≤ (∫ x, a x ^ 2 ∂μ) * (∫ x, b x ^ 2 ∂μ) := by
@@ -356,7 +361,7 @@ non-empty and bounded above).
 (b) `limsup E V₁/n ≤ x + √(2cD₀)` whenever `D(x) ≤ D₀`;
 (c) if `D(x) → 0` as `x ↓ x_FM`, then `E V₁/n → x_FM` and `V₁/n → x_FM` in probability; if moreover
 `max |f| ≤ C_f n`, then `limsup (E V₁ − E V₀⁰)/n ≤ 0`. -/
-private lemma tendsto_n_atTop {α : ℝ} {n p : ℕ → ℕ} (hα : 0 < α) (hs : Sizes α n p) :
+lemma tendsto_n_atTop {α : ℝ} {n p : ℕ → ℕ} (hα : 0 < α) (hs : Sizes α n p) :
     Tendsto (fun j => (n j : ℝ)) atTop atTop := by
   have hpR : Tendsto (fun j => (p j : ℝ)) atTop atTop :=
     tendsto_natCast_atTop_atTop.comp hs.tend
@@ -623,6 +628,20 @@ theorem cor_secmom {k : ℕ} {α : ℝ} {QL QR : Matrix (Fin k) (Fin k) ℝ} {n 
     (fun j => (h.setting j).hM) (fun j => (h.setting j).hR) f hf hconvP
     (fun η hη => by simp_rw [hNn_eq]; exact hNn_zero (x₀ - η) (by linarith))).2.2
 
+/-- **`cor:secmompos`** (inner positivity under the two-replica condition): in the setting of `cor:secmom` with
+`max |f| ≤ C_f n`, if `D(x) → 0` as `x ↓ x_FM`, then `limsup (E V₁ − E V₀⁰)/n ≤ 0`. -/
+theorem cor_secmompos {k : ℕ} {α : ℝ} {QL QR : Matrix (Fin k) (Fin k) ℝ} {n p M : ℕ → ℕ}
+    {SL : ∀ j, Set (Mat (n j) k)} {Rf : ∀ j, Fin (M j) → Mat (p j) k} {f : ∀ j, Mat (n j) k → Mat (p j) k → ℝ}
+    (h : SecMomSeq k α QL QR n p M SL Rf f)
+    (hfin : BddAbove {x | ∃ c < 0, ∀ᶠ j in atTop, Nn (SL j) (Rf j) (f j) (x * n j) ≤ exp (c * n j)} ∧
+      {x | ∃ c < 0, ∀ᶠ j in atTop, Nn (SL j) (Rf j) (f j) (x * n j) ≤ exp (c * n j)}.Nonempty)
+    (hD : ∀ ε > 0, ∃ δ > 0, ∀ x ∈ Ioo (xFMseq SL Rf f) (xFMseq SL Rf f + δ), DLe SL Rf f x ε)
+    {Cf : ℝ} (hf : ∀ j, ∀ L ∈ SL j, ∀ i, |f j L (Rf j i)| ≤ Cf * n j)
+    {Bh : Matrix (Fin k) (Fin k) ℝ} (hBh : Bh * Bhᵀ = QR) :
+    LimsupLe (fun j => ((∫ ω, V1 (SL j) (range (Rf j)) (f j) ω ∂gam (n j) (p j) k) -
+      ∫ ω, V0 0 Bh (SL j) (range (Rf j)) (f j) ω ∂gam (n j) (p j) k) / n j) 0 :=
+  ((cor_secmom h hfin).2.2 hD).2.2 Cf Bh hBh hf
+
 /-- The restricted first moment `N^𝓔_n(x) = Σ_R P(Φ_R(XR) ≤ x, X ∈ 𝓔_R)`. -/
 def NnE {n p k M : ℕ} (SL : Set (Mat n k)) (Rf : Fin M → Mat p k) (f : Mat n k → Mat p k → ℝ)
     (E : Fin M → Set (Matrix (Fin n) (Fin p) ℝ)) (x : ℝ) : ℝ :=
@@ -756,7 +775,7 @@ structure FixedCodes (α γ : ℝ) (n p M : ℕ → ℕ) (code : ∀ j, Fin (M j
 
 /-! #### Helpers for `prop:fixedcode` (a) -/
 
-private lemma Irate_strictAntiOn {α : ℝ} (hα : 0 < α) :
+lemma Irate_strictAntiOn {α : ℝ} (hα : 0 < α) :
     StrictAntiOn (Irate α) (Set.Ioc 0 1) := by
   intro a ha b hb hab
   simp only [Irate]
@@ -775,7 +794,7 @@ private lemma Irate_strictAntiOn {α : ℝ} (hα : 0 < α) :
     exact h3
   linarith
 
-private lemma sgam_props {α γ : ℝ} (hα : 0 < α) (hγ : 0 < γ) :
+lemma sgam_props {α γ : ℝ} (hα : 0 < α) (hγ : 0 < γ) :
     sgam α γ ∈ Set.Ioo (0 : ℝ) 1 ∧
     Irate α (sgam α γ) = γ ∧
     (∀ s ∈ Set.Ioo (0 : ℝ) (sgam α γ), γ < Irate α s) ∧
@@ -832,7 +851,7 @@ private lemma sgam_props {α γ : ℝ} (hα : 0 < α) (hγ : 0 < γ) :
     rw [← hs0_eq]
     exact hanti ⟨hs0_pos, hs0_lt1.le⟩ ⟨hs0_pos.trans hs0s, hs1.le⟩ hs0s
 
-private lemma shell_one1_nonempty {n : ℕ} (hn : 0 < n) : (shell n one1 (m := n)).Nonempty := by
+lemma shell_one1_nonempty {n : ℕ} (hn : 0 < n) : (shell n one1 (m := n)).Nonempty := by
   have hn0 : (0 : ℝ) < n := Nat.cast_pos.2 hn
   refine ⟨√(n : ℝ) • theta0 n, ?_⟩
   show (√(n : ℝ) • theta0 n)ᵀ * (√(n : ℝ) • theta0 n) = (n : ℝ) • one1
@@ -847,7 +866,7 @@ private lemma shell_one1_nonempty {n : ℕ} (hn : 0 < n) : (shell n one1 (m := n
     simp [this]
   · intro h; exact absurd (Finset.mem_univ _) h
 
-private lemma isCompact_shell_one1 (n : ℕ) : IsCompact (shell n one1 (m := n)) := by
+lemma isCompact_shell_one1 (n : ℕ) : IsCompact (shell n one1 (m := n)) := by
   have hclosed : IsClosed (shell n one1 (m := n)) := by
     have hc : Continuous (fun L : Mat n 1 => Lᵀ * L) := by
       refine continuous_pi fun a => continuous_pi fun b => ?_
@@ -868,7 +887,7 @@ private lemma isCompact_shell_one1 (n : ℕ) : IsCompact (shell n one1 (m := n))
     rw [← Real.sqrt_sq_eq_abs]; exact Real.sqrt_le_sqrt hsq
   exact abs_le.1 habs
 
-private lemma PhiR_shell_one1 {n p : ℕ} (hn : 0 < n) (R : Mat p 1) (y : Mat n 1) :
+lemma PhiR_shell_one1 {n p : ℕ} (hn : 0 < n) (R : Mat p 1) (y : Mat n 1) :
     PhiR (shell n one1) (fun _ _ => 0) R y = √((n : ℝ) * sqn y) := by
   have hn0 : (0 : ℝ) < n := Nat.cast_pos.2 hn
   have htr1 : trace (one1 : Matrix (Fin 1) (Fin 1) ℝ) = 1 := by simp [one1, Matrix.trace]
@@ -941,7 +960,7 @@ private lemma integral_exp_neg_mul_sq_N01 {a : ℝ} (ha : 0 ≤ a) :
     field_simp [hsp, hs2, hs1]
   rw [h2, Real.rpow_neg h1.le, Real.sqrt_eq_rpow]
 
-private lemma chi2_lower_tail_ub {n p : ℕ} (hn : 0 < n) {s : ℝ} (hs : s ∈ Set.Ioo (0 : ℝ) 1) :
+lemma chi2_lower_tail_ub {n p : ℕ} (hn : 0 < n) {s : ℝ} (hs : s ∈ Set.Ioo (0 : ℝ) 1) :
     (gam n p 1).real {ω | sqn (hc ω) ≤ s * n} ≤ exp (-((n : ℝ) / 2) * (s - 1 - log s)) := by
   have hn0 : (0 : ℝ) < n := Nat.cast_pos.2 hn
   set u : ℝ := (1 - s) / (2 * s)
@@ -1012,7 +1031,7 @@ private lemma chi2_lower_tail_ub {n p : ℕ} (hn : 0 < n) {s : ℝ} (hs : s ∈ 
   field_simp [hs.1.ne']
   ring
 
-private lemma integral_comp_mp {α β : Type*} [MeasurableSpace α] [MeasurableSpace β]
+lemma integral_comp_mp {α β : Type*} [MeasurableSpace α] [MeasurableSpace β]
     {μ : Measure α} {ν : Measure β} {f : α → β} (hmp : MeasurePreserving f μ ν)
     {g : β → ℝ} (hg : Integrable g ν) :
     ∫ x, g (f x) ∂μ = ∫ y, g y ∂ν := by
@@ -1020,7 +1039,7 @@ private lemma integral_comp_mp {α β : Type*} [MeasurableSpace α] [MeasurableS
   rw [hmp.map_eq] at h
   exact h.symm
 
-private lemma pi_chi2_var {n : ℕ} (hn : 0 < n) :
+lemma pi_chi2_var {n : ℕ} (hn : 0 < n) :
     let μ1 : Measure (Fin n → ℝ) := Measure.pi fun _ => ProbabilityTheory.gaussianReal (0 : ℝ) 1
     let C4 : ℝ := ∫ x : ℝ, (x ^ 2 - 1) ^ 2 ∂(ProbabilityTheory.gaussianReal 0 1)
     Integrable (fun y : Fin n → ℝ => ((n : ℝ)⁻¹ * (∑ r : Fin n, y r ^ 2) - 1) ^ 2) μ1 ∧
@@ -1130,7 +1149,7 @@ private lemma pi_chi2_var {n : ℕ} (hn : 0 < n) :
   rw [Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul]
   field_simp [hn0.ne']
 
-private lemma gaussianPi_eq_withDensity (n : ℕ) (v : NNReal) (hv : v ≠ 0) :
+lemma gaussianPi_eq_withDensity (n : ℕ) (v : NNReal) (hv : v ≠ 0) :
     Measure.pi (fun _ : Fin n => ProbabilityTheory.gaussianReal (0 : ℝ) v) =
       (volume : Measure (Fin n → ℝ)).withDensity
         (fun x => ∏ r : Fin n, ProbabilityTheory.gaussianPDF 0 v (x r)) := by
@@ -1750,6 +1769,73 @@ private lemma two_point_tail_bound {n p : ℕ} (hn : 0 < n) (hp : 0 < p)
   congr 1
   simp only [u]; field_simp [hs.1.ne']; ring
 
+/-- A code on the shell, with `I_L` the whole sphere and `f = 0`, is in the setting of `sec:secmom`. -/
+lemma secMomSetting_code {n p M : ℕ} (hn : 0 < n) (hp : 0 < p) (hM : 0 < M) (code : Fin M → Mat p 1)
+    (hc : ∀ i, code i ∈ shell p one1) :
+    SecMomSetting one1 one1 (shell n one1 (m := n)) code (fun _ _ => 0) :=
+  { hn := hn
+    hp := hp
+    hM := hM
+    hQL := by simpa [one1] using Matrix.PosSemidef.one
+    hQR := by simpa [one1] using Matrix.PosSemidef.one
+    cpt := isCompact_shell_one1 n
+    ne := shell_one1_nonempty hn
+    sub := fun _ hL => hL
+    hR := hc
+    bdd := ⟨0, fun _ _ _ => by simp⟩ }
+
+/-- For a code on the shell, `N_n(x n) = M P(|h|² ≤ x² n)`. -/
+lemma Nn_code_eq {n p M : ℕ} (hn : 0 < n) (hp : 0 < p) (code : Fin M → Mat p 1)
+    (hcs : ∀ i, code i ∈ shell p one1) (x : ℝ) (hx : 0 ≤ x) :
+    Nn (n := n) (shell n one1 (m := n)) code (fun _ _ => 0) (x * n) =
+      (M : ℝ) * (gam n p 1).real {ω | sqn (hc ω) ≤ x ^ 2 * n} := by
+  have hn0 : (0 : ℝ) < n := Nat.cast_pos.2 hn
+  have hlaw := (lem_process (n := n) (p := p) (k := 1) hp one1 one1 (by simp [one1])
+    ({0} : Set (Mat n 1)) ∅ (fun _ _ => 0) (Set.singleton_nonempty 0)
+    (fun _ hm => absurd hm (Set.notMem_empty _)) (fun _ => ⟨by simp, by simp⟩)
+    ⟨(integrable_const (0 : ℝ)).congr (ae_of_all _ fun ω => by simp [V1, Vt, mmSet]),
+     (integrable_const (0 : ℝ)).congr (ae_of_all _ fun ω => by simp [V0, Vt, mmSet])⟩
+    (fun _ hm => absurd hm (Set.notMem_empty _))).2.2.2.1
+  simp only [Nn]
+  have hterm : ∀ i : Fin M,
+      (gam n p 1).real {ω | PhiR (shell n one1 (m := n)) (fun _ _ => 0) (code i) (Xc ω * code i) ≤ x * n} =
+        (gam n p 1).real {ω | sqn (hc ω) ≤ x ^ 2 * n} := by
+    intro i
+    have hset : ∀ y : Mat n 1,
+        PhiR (shell n one1 (m := n)) (fun _ _ => 0) (code i) y ≤ x * n ↔ sqn y ≤ x ^ 2 * n := fun y => by
+      rw [PhiR_shell_one1 hn]
+      rw [Real.sqrt_le_iff]
+      exact ⟨fun ⟨_, h2⟩ => by nlinarith, fun h2 => ⟨by positivity, by nlinarith⟩⟩
+    have hms : MeasurableSet {y : Mat n 1 | sqn y ≤ x ^ 2 * n} := by
+      have hc : Continuous (fun y : Mat n 1 => sqn y) := by simp only [sqn, frob]; fun_prop
+      exact measurableSet_le hc.measurable measurable_const
+    have hXc_m : Measurable (fun ω : Noise n p 1 → ℝ => Xc ω * code i) := by
+      refine Measurable.of_eval fun r => Measurable.of_eval fun a => ?_
+      simp only [Xc, Matrix.smul_apply, smul_eq_mul, Matrix.mul_apply, Xof, Matrix.of_apply]; fun_prop
+    have hhc_m : Measurable (fun ω : Noise n p 1 → ℝ => hc ω * one1ᵀ) := by
+      refine Measurable.of_eval fun r => Measurable.of_eval fun a => ?_
+      simp only [hc, Matrix.mul_apply, Xof, Matrix.of_apply, Matrix.transpose_apply]; fun_prop
+    have h1 : (gam n p 1).real {ω | PhiR (shell n one1 (m := n)) (fun _ _ => 0) (code i) (Xc ω * code i) ≤ x * n} =
+        ((gam n p 1).map (fun ω => Xc ω * code i)).real {y | sqn y ≤ x ^ 2 * n} := by
+      rw [Measure.real, Measure.real, Measure.map_apply hXc_m hms]
+      congr 2; ext ω; exact hset (Xc ω * code i)
+    have h2 : ((gam n p 1).map (fun ω => hc ω * one1ᵀ)).real {y | sqn y ≤ x ^ 2 * n} =
+        (gam n p 1).real {ω | sqn (hc ω) ≤ x ^ 2 * n} := by
+      rw [Measure.real, Measure.real, Measure.map_apply hhc_m hms]
+      congr 2; ext ω; simp [one1]
+    rw [h1, hlaw (code i) (hcs i), h2]
+  simp_rw [hterm]
+  simp [Finset.sum_const, nsmul_eq_mul]
+
+/-- The first-moment bound for a code on the shell: `P(V₁ ≤ √s n) ≤ M e^{−(n/2)(s − 1 − log s)}`. -/
+lemma prob_V1_code_le {n p M : ℕ} (hn : 0 < n) (hp : 0 < p) (hM : 0 < M) (code : Fin M → Mat p 1)
+    (hcs : ∀ i, code i ∈ shell p one1) {s : ℝ} (hs : s ∈ Set.Ioo (0 : ℝ) 1) :
+    (gam n p 1).real {ω | V1 (shell n one1 (m := n)) (range code) (fun _ _ => 0) ω ≤ √s * n} ≤
+      (M : ℝ) * exp (-((n : ℝ) / 2) * (s - 1 - log s)) := by
+  have h1 := prob_V1_le_Nn (secMomSetting_code (n := n) hn hp hM code hcs) (√s * n)
+  rw [Nn_code_eq hn hp code hcs _ (Real.sqrt_nonneg _), Real.sq_sqrt hs.1.le] at h1
+  exact h1.trans (mul_le_mul_of_nonneg_left (chi2_lower_tail_ub (p := p) hn hs) (Nat.cast_nonneg _))
+
 set_option maxHeartbeats 400000 in
 /-- **`prop:fixedcode`** (a). If `limsup_p T_p((1 − s_γ)²) ≤ 0`, then `V₁/n → √s_γ` in probability,
 `E V₁/n → √s_γ`, and `limsup (E V₁ − E V₀⁰)/n ≤ 0`. -/
@@ -2245,10 +2331,95 @@ theorem prop_fixedcode_a {α γ : ℝ} {n p M : ℕ → ℕ} {code : ∀ j, Fin 
 /-- **`prop:fixedcode`** (b). For random codes, `M = ⌈e^{γp}⌉` i.i.d. uniform codewords for each `p` (the codes for
 different `p` may be dependent), if `s_γ ≥ 1 − α^{-1/2}`, then almost surely `limsup_p T_p((1 − s_γ)²) ≤ 0`. -/
 theorem prop_fixedcode_b {α γ : ℝ} {n p : ℕ → ℕ} (hα : 1 < α) (hγ : 0 < γ) (hs : Sizes α n p)
+    (hp_inj : Function.Injective p)
     (hw : 1 - α ^ (-(1 / 2 : ℝ)) ≤ sgam α γ) {Ω' : Type*} [MeasurableSpace Ω'] (P : Measure Ω')
     [IsProbabilityMeasure P] (code : ∀ j, Ω' → Fin (Mcode γ (p j)) → Mat (p j) 1)
+    (hmeas : ∀ j, AEMeasurable (code j) P)
     (hcode : ∀ j, P.map (code j) = codeMeas (p j) (Mcode γ (p j))) :
     ∀ᵐ ω' ∂P, TpLimsupNonpos (n := n) (fun j => code j ω') ((1 - sgam α γ) ^ 2) := by
-  sorry
+  obtain ⟨hs01, -, -, -⟩ := sgam_props (by linarith : 0 < α) hγ
+  set β : ℝ := (1 - sgam α γ) ^ 2 with hβdef
+  have h1s : 0 < 1 - sgam α γ := by linarith [hs01.2]
+  have hβ : β ∈ Ioo (0 : ℝ) 1 := ⟨by positivity, by
+    rw [hβdef]; nlinarith [hs01.1, hs01.2]⟩
+  -- `αβ ≤ 1`, from `1 − s_γ ≤ α^{−1/2}`
+  have hαβ : α * β ≤ 1 := by
+    have ha0 : 0 < α := by linarith
+    have h1 : 1 - sgam α γ ≤ α ^ (-(1 / 2 : ℝ)) := by linarith
+    have h2 : β ≤ (α ^ (-(1 / 2 : ℝ))) ^ 2 := by
+      rw [hβdef]; exact pow_le_pow_left₀ h1s.le h1 2
+    have h3 : (α ^ (-(1 / 2 : ℝ))) ^ 2 = α⁻¹ := by
+      rw [← Real.rpow_natCast, ← Real.rpow_mul ha0.le]; norm_num [Real.rpow_neg_one]
+    rw [h3] at h2
+    calc α * β ≤ α * α⁻¹ := mul_le_mul_of_nonneg_left h2 ha0.le
+      _ = 1 := mul_inv_cancel₀ ha0.ne'
+  set L : ℝ := -log (1 - β)
+  have hL : 0 < L := neg_pos.2 (log_neg (by linarith [hβ.2]) (by linarith [hβ.1]))
+  refine ae_forall_pos_eventually
+    (fun ε j ω' => Mcode γ (p j) ≤ 1 ∨ Tp (n j) (code j ω') β ≤ ε) ?_
+    (fun ε ε' j ω hle h => h.imp id fun h' => h'.trans hle)
+  intro ε hε
+  set η : ℝ := ε / L
+  have hη : 0 < η := div_pos hε hL
+  have hev_n : ∀ᶠ j in atTop, (n j : ℝ) ≤ (α + η) * p j := by
+    have := hs.ratio.eventually (gt_mem_nhds (show α < α + η by linarith))
+    filter_upwards [this] with j hj
+    have hp0 : (0 : ℝ) < p j := by exact_mod_cast (hs.pos j).2
+    rw [div_lt_iff₀ hp0] at hj; linarith
+  have hev_p : ∀ᶠ j in atTop, 2 ≤ p j := hs.tend.eventually_ge_atTop 2
+  let B : ∀ j, Set (Fin (Mcode γ (p j)) → Mat (p j) 1) := fun j =>
+    {c | ¬ (∀ i, sqn (c i) = p j) ∨ exp (ε * p j) * (Mcode γ (p j) : ℝ) ^ 2 ≤
+      ∑ i, ∑ i' ∈ univ.erase i, (fun q : ℝ => (1 - β * q ^ 2) ^ (-(n j : ℝ) / 2)) (frob (c i) (c i') / p j)}
+  have hB : ∀ᶠ j in atTop, codeMeas (p j) (Mcode γ (p j)) (B j) ≤
+      ENNReal.ofReal (π * exp (L / β) * p j * exp (-(ε / 2) * p j)) := by
+    filter_upwards [hev_n, hev_p] with j hn hp2
+    have hp0 : (0 : ℝ) < p j := by exact_mod_cast (hs.pos j).2
+    refine (code_pairsum_markov hp2 (Mcode_pos γ _) (fun q : ℝ => (1 - β * q ^ 2) ^ (-(n j : ℝ) / 2))
+      (by fun_prop) ?_ (b := exp (L * (η * p j / 2 + 1 / β))) (exp_pos _).le ?_ (exp_pos (ε * p j))).trans ?_
+    · intro q hq
+      exact Real.rpow_nonneg (by nlinarith [hβ.2, hβ.1]) _
+    · intro θ hθ
+      have hT := Tp_integrand_le (m := p j - 1) hβ (t := (n j : ℝ) / 2) (by positivity) hθ
+      rw [show p j - 1 - 1 = p j - 2 by omega] at hT
+      have hneg : -(n j : ℝ) / 2 = -((n j : ℝ) / 2) := by ring
+      simp only [hneg]
+      refine hT.trans ?_
+      rw [Real.rpow_def_of_pos (by linarith [hβ.2])]
+      refine exp_le_exp.2 ?_
+      have hcast : ((p j - 2 : ℕ) : ℝ) = p j - 2 := by push_cast [Nat.cast_sub hp2]; ring
+      rw [hcast]
+      have hkey : -(η * p j / 2 + 1 / β) ≤ min ((p j - 2) / (2 * β) - (n j : ℝ) / 2) 0 := by
+        refine le_min ?_ (by have : 0 < 1 / β := by have := hβ.1; positivity
+                             nlinarith [hη, hp0])
+        have h1 : α * p j / 2 ≤ p j / (2 * β) := by
+          rw [le_div_iff₀ (by linarith [hβ.1])]; nlinarith [hp0]
+        have h2 : (p j - 2) / (2 * β) = p j / (2 * β) - 1 / β := by
+          field_simp [hβ.1.ne']
+        rw [h2]; nlinarith
+      have : log (1 - β) = -L := by simp [L]
+      rw [this]; nlinarith
+    · refine ENNReal.ofReal_le_ofReal ?_
+      have e : exp (L * (η * p j / 2 + 1 / β)) / exp (ε * p j) = exp (L / β) * exp (-(ε / 2) * p j) := by
+        rw [← exp_sub, ← exp_add]; congr 1; simp only [η]; field_simp; ring
+      have hsq : √(p j : ℝ) ≤ p j := by
+        have : (1 : ℝ) ≤ p j := by exact_mod_cast (show 1 ≤ p j by omega)
+        calc √(p j : ℝ) ≤ √(p j : ℝ) * √(p j : ℝ) := le_mul_of_one_le_right (Real.sqrt_nonneg _)
+                (by rw [Real.one_le_sqrt]; exact this)
+          _ = p j := Real.mul_self_sqrt hp0.le
+      calc π * exp (L * (η * p j / 2 + 1 / β)) * √(p j : ℝ) / exp (ε * p j)
+          = π * √(p j : ℝ) * (exp (L * (η * p j / 2 + 1 / β)) / exp (ε * p j)) := by ring
+        _ = π * exp (L / β) * √(p j : ℝ) * exp (-(ε / 2) * p j) := by rw [e]; ring
+        _ ≤ π * exp (L / β) * p j * exp (-(ε / 2) * p j) := by gcongr
+  have hae := ae_eventually_code_notMem hp_inj P code hmeas hcode B (by positivity) (half_pos hε) hB
+  filter_upwards [hae] with ω' hω'
+  filter_upwards [hω'] with j hj
+  right
+  simp only [B, Set.mem_ofPred_eq, not_or, not_not, not_le] at hj
+  obtain ⟨hsh, hlt⟩ := hj
+  have hp0 : 0 < p j := (hs.pos j).2
+  refine log_avg_le hε.le ?_ (Mcode_pos γ _) hp0 hlt
+  refine Finset.sum_nonneg fun i _ => Finset.sum_nonneg fun i' _ => Real.rpow_nonneg ?_ _
+  have : ovl (code j ω') i i' ^ 2 ≤ 1 := ovl_sq_le_one hp0 (hsh i) (hsh i')
+  nlinarith [hβ.2, hβ.1]
 
 end FrozenCGMT.Limit

@@ -3,9 +3,9 @@ Paper III, `sec:transport`: a transport identity and inner positivity (`lem:inte
 `thm:path`, `def:c`, `cor:bounds`, `thm:char`, `prop:fourpoint`, `prop:inner`, `thm:sympath`, `cor:kbounds`,
 `prop:cone`).
 
-**Status: partial.** Proved: `lem_interp`, `prop_deriv`, `cor_monotone`, `cor_monotone_compact`, `thm_path`,
+**Status: complete.** Proved: `lem_interp`, `prop_deriv`, `cor_monotone`, `cor_monotone_compact`, `thm_path`,
 `def_c_wellposed`, `cor_bounds`, `thm_char`, `prop_fourpoint`, `prop_inner`.
-Remaining stubs: `thm_sympath`, `cor_kbounds`, `prop_cone`.
+`thm_sympath`, `cor_kbounds`, `prop_cone` are proved in `Limit/SymPath.lean`.
 
 Formulation.
 * *Gaussian laws with a given covariance.* `gaussCov C` is the law of `U D^{1/2} g` for the spectral decomposition
@@ -43,11 +43,11 @@ def d2 {ι : Type*} [Fintype ι] [DecidableEq ι] (G : (ι → ℝ) → ℝ) (z 
   fderiv ℝ (fderiv ℝ G) z (Pi.single x 1) (Pi.single y 1)
 
 /-- The canonical square root `U D^{1/2}` of a PSD matrix `C`. -/
-private def psdFactor {ι : Type*} [Fintype ι] [DecidableEq ι] {C : Matrix ι ι ℝ} (hC : C.PosSemidef) :
+def psdFactor {ι : Type*} [Fintype ι] [DecidableEq ι] {C : Matrix ι ι ℝ} (hC : C.PosSemidef) :
     Matrix ι ι ℝ :=
   (hC.isHermitian.eigenvectorUnitary : Matrix ι ι ℝ) * diagonal (fun i => √(hC.isHermitian.eigenvalues i))
 
-private lemma psdFactor_mul_transpose {ι : Type*} [Fintype ι] [DecidableEq ι] {C : Matrix ι ι ℝ}
+lemma psdFactor_mul_transpose {ι : Type*} [Fintype ι] [DecidableEq ι] {C : Matrix ι ι ℝ}
     (hC : C.PosSemidef) : psdFactor hC * (psdFactor hC)ᵀ = C := by
   have hH := hC.isHermitian
   set U : Matrix ι ι ℝ := (hH.eigenvectorUnitary : Matrix ι ι ℝ)
@@ -62,14 +62,14 @@ private lemma psdFactor_mul_transpose {ι : Type*} [Fintype ι] [DecidableEq ι]
     funext fun i => mul_self_sqrt (hC.eigenvalues_nonneg i)
   rw [hsq, ← Matrix.mul_assoc, ← hspec]
 
-private lemma gaussCov_eq_map_psdFactor {ι : Type*} [Fintype ι] [DecidableEq ι] {C : Matrix ι ι ℝ}
+lemma gaussCov_eq_map_psdFactor {ι : Type*} [Fintype ι] [DecidableEq ι] {C : Matrix ι ι ℝ}
     (hC : C.PosSemidef) :
     gaussCov C = (gaussV (E := ι) 1).map (fun g => psdFactor hC *ᵥ g) := by
   simp only [gaussCov, hC.isHermitian, ↓reduceDIte]
   refine congrArg (fun f => (gaussV (E := ι) 1).map f) (funext fun g => ?_)
   rw [psdFactor, Matrix.mulVec_mulVec]
 
-private lemma gaussCov_eq_map_of_mul_transpose {ι E : Type*} [Fintype ι] [DecidableEq ι]
+lemma gaussCov_eq_map_of_mul_transpose {ι E : Type*} [Fintype ι] [DecidableEq ι]
     [Fintype E] [DecidableEq E] {C : Matrix ι ι ℝ} (hC : C.PosSemidef)
     (A : Matrix ι E ℝ) (hA : A * Aᵀ = C) :
     (gaussV (E := E) 1).map (fun g => A *ᵥ g) = gaussCov C := by
@@ -122,7 +122,7 @@ private lemma gaussCov_eq_map_of_mul_transpose {ι E : Type*} [Fintype ι] [Deci
     rw [hv]; simp only [dotProduct, pow_two]
   rw [hsqA, hsqB]
 
-private lemma continuousOn_integral_gaussCov {ι : Type*} [Fintype ι] [DecidableEq ι]
+lemma continuousOn_integral_gaussCov {ι : Type*} [Fintype ι] [DecidableEq ι]
     {F : (ι → ℝ) → ℝ} (hFc : Continuous F) {M : ℝ} (hFb : ∀ z, |F z| ≤ M) :
     ContinuousOn (fun C : Matrix ι ι ℝ => ∫ z, F z ∂gaussCov C) {C | C.PosSemidef} := by
   rw [continuousOn_iff_continuous_domRestrict]
@@ -975,7 +975,7 @@ private lemma Fnest_shift_props (f : IL × IR → ℝ) {β m : ℝ} (hβ : 0 < �
           simp only [Finset.sum_const, Finset.card_univ, nsmul_eq_mul]; ring
   exact ⟨hG_cd, hG1, hG2, hd2_eq⟩
 
-private lemma gram_mul_transpose_psd {α γ : Type*} [Fintype α] [Fintype γ] [DecidableEq α]
+lemma gram_mul_transpose_psd {α γ : Type*} [Fintype α] [Fintype γ] [DecidableEq α]
     (M : Matrix α γ ℝ) : (M * Mᵀ).PosSemidef := by
   refine Matrix.posSemidef_iff_dotProduct_mulVec.2
     ⟨by ext x y; simp [Matrix.conjTranspose_apply, Matrix.mul_apply, mul_comm], fun v => ?_⟩
@@ -986,7 +986,7 @@ private lemma gram_mul_transpose_psd {α γ : Type*} [Fintype α] [Fintype γ] [
   rw [hv]
   exact Finset.sum_nonneg fun _ _ => mul_self_nonneg _
 
-private lemma CtAB_term1_eq {Lf : IL → Mat n k} {Rf : IR → Mat p k} (hn : 0 < n) (hp : 0 < p) (t : ℝ) :
+lemma CtAB_term1_eq {Lf : IL → Mat n k} {Rf : IR → Mat p k} (hn : 0 < n) (hp : 0 < p) (t : ℝ) :
     let M1 : Matrix (IL × IR) (Fin n × Fin p) ℝ := Matrix.of fun x e => (Lf x.1 * (Rf x.2)ᵀ) e.1 e.2
     (Matrix.of fun x y : IL × IR => (n : ℝ) * (t * frob (ovL Lf x y) (ovR Rf x y))) =
       (t / p) • (M1 * M1ᵀ) := by
@@ -1026,7 +1026,7 @@ private lemma CtAB_term1_eq {Lf : IL → Mat n k} {Rf : IR → Mat p k} (hn : 0 
           exact Finset.sum_congr rfl fun j _ => Finset.sum_congr rfl fun a _ => Finset.sum_congr rfl fun b _ => by ring
   rw [htr]; field_simp [hn'.ne', hp'.ne']
 
-private lemma CtAB_term2_eq {Rf : IR → Mat p k} (hp : 0 < p) {A Ah : Matrix (Fin k) (Fin k) ℝ} (hAh : Ah * Ahᵀ = A) :
+lemma CtAB_term2_eq {Rf : IR → Mat p k} (hp : 0 < p) {A Ah : Matrix (Fin k) (Fin k) ℝ} (hAh : Ah * Ahᵀ = A) :
     let M2 : Matrix (IL × IR) (Fin p × Fin k) ℝ := Matrix.of fun x e => (Rf x.2 * Ah) e.1 e.2
     (Matrix.of fun x y : IL × IR => (n : ℝ) * frob A (ovR Rf x y)) =
       ((n : ℝ) / p) • (M2 * M2ᵀ) := by
@@ -1064,7 +1064,7 @@ private lemma CtAB_term2_eq {Rf : IR → Mat p k} (hp : 0 < p) {A Ah : Matrix (F
           exact Finset.sum_congr rfl fun c _ => Finset.sum_congr rfl fun a _ => Finset.sum_congr rfl fun b _ => by ring
   rw [htr]; field_simp [hp'.ne']
 
-private lemma CtAB_term3_eq {Lf : IL → Mat n k} (hn : 0 < n) {B Bh : Matrix (Fin k) (Fin k) ℝ} (hBh : Bh * Bhᵀ = B) :
+lemma CtAB_term3_eq {Lf : IL → Mat n k} (hn : 0 < n) {B Bh : Matrix (Fin k) (Fin k) ℝ} (hBh : Bh * Bhᵀ = B) :
     let M3 : Matrix (IL × IR) (Fin n × Fin k) ℝ := Matrix.of fun x e => (Lf x.1 * Bh) e.1 e.2
     (Matrix.of fun x y : IL × IR => (n : ℝ) * frob (ovL Lf x y) B) = M3 * M3ᵀ := by
   intro M3
@@ -1099,7 +1099,7 @@ private lemma CtAB_term3_eq {Lf : IL → Mat n k} (hn : 0 < n) {B Bh : Matrix (F
           exact Finset.sum_congr rfl fun c _ => Finset.sum_congr rfl fun a _ => Finset.sum_congr rfl fun b _ => by ring
   rw [htr]; field_simp [hn'.ne']
 
-private lemma CtAB_posSemidef {Lf : IL → Mat n k} {Rf : IR → Mat p k} {QL QR : Matrix (Fin k) (Fin k) ℝ}
+lemma CtAB_posSemidef {Lf : IL → Mat n k} {Rf : IR → Mat p k} {QL QR : Matrix (Fin k) (Fin k) ℝ}
     (hS : OnShells Lf Rf QL QR) {t : ℝ} (ht : 0 ≤ t) {A B : Matrix (Fin k) (Fin k) ℝ}
     (hA : A.PosSemidef) (hB : B.PosSemidef) :
     (Matrix.of fun x y : IL × IR =>
@@ -1120,7 +1120,7 @@ private lemma CtAB_posSemidef {Lf : IL → Mat n k} {Rf : IR → Mat p k} {QL QR
   exact (((gram_mul_transpose_psd M1).smul (div_nonneg ht hp.le)).add
     ((gram_mul_transpose_psd M2).smul (div_nonneg hn.le hp.le))).add (gram_mul_transpose_psd M3)
 
-private lemma CtA_posSemidef {Lf : IL → Mat n k} {Rf : IR → Mat p k} {QL QR : Matrix (Fin k) (Fin k) ℝ}
+lemma CtA_posSemidef {Lf : IL → Mat n k} {Rf : IR → Mat p k} {QL QR : Matrix (Fin k) (Fin k) ℝ}
     (hS : OnShells Lf Rf QL QR) {t : ℝ} (ht : t ∈ Icc (0 : ℝ) 1) {A : Matrix (Fin k) (Fin k) ℝ}
     (hA : A.PosSemidef) : (CtA Lf Rf QR t A).PosSemidef := by
   have heq : CtA Lf Rf QR t A = Matrix.of fun x y : IL × IR =>
@@ -1130,7 +1130,7 @@ private lemma CtA_posSemidef {Lf : IL → Mat n k} {Rf : IR → Mat p k} {QL QR 
   rw [heq]
   exact CtAB_posSemidef hS ht.1 hA (hS.hQR.posSemidef.smul (sub_nonneg.2 ht.2))
 
-private lemma frob_psd_ovR_sub_QR_eq {Lf : IL → Mat n k} {Rf : IR → Mat p k} {QL QR : Matrix (Fin k) (Fin k) ℝ}
+lemma frob_psd_ovR_sub_QR_eq {Lf : IL → Mat n k} {Rf : IR → Mat p k} {QL QR : Matrix (Fin k) (Fin k) ℝ}
     (hS : OnShells Lf Rf QL QR) {E : Matrix (Fin k) (Fin k) ℝ} (hE : E.PosSemidef) (x y : IL × IR) :
     frob E (ovR Rf x y - QR) =
       -(1 / (2 * (p : ℝ))) * frob ((Rf x.2 - Rf y.2) * psdFactor hE) ((Rf x.2 - Rf y.2) * psdFactor hE) := by
@@ -1158,7 +1158,7 @@ private lemma frob_psd_ovR_sub_QR_eq {Lf : IL → Mat n k} {Rf : IR → Mat p k}
   field_simp [hp.ne']
   ring
 
-private lemma frob_psd_ovR_sub_QR_nonpos {Lf : IL → Mat n k} {Rf : IR → Mat p k} {QL QR : Matrix (Fin k) (Fin k) ℝ}
+lemma frob_psd_ovR_sub_QR_nonpos {Lf : IL → Mat n k} {Rf : IR → Mat p k} {QL QR : Matrix (Fin k) (Fin k) ℝ}
     (hS : OnShells Lf Rf QL QR) {E : Matrix (Fin k) (Fin k) ℝ} (hE : E.PosSemidef) (x y : IL × IR) :
     frob E (ovR Rf x y - QR) ≤ 0 := by
   rw [frob_psd_ovR_sub_QR_eq hS hE x y]
@@ -1356,7 +1356,7 @@ theorem prop_deriv {Lf : IL → Mat n k} {Rf : IR → Mat p k} {QL QR : Matrix (
         fun s => Ft Lf Rf QR f β m t (A + s • E) := funext fun s => by rw [← hCA_shift s]; rfl
     rwa [hfn] at hr0
 
-private lemma integrable_norm_gaussV {ι : Type*} [Fintype ι] [DecidableEq ι] :
+lemma integrable_norm_gaussV {ι : Type*} [Fintype ι] [DecidableEq ι] :
     Integrable (fun g : ι → ℝ => ‖g‖) (gaussV (E := ι) 1) := by
   have hcoord : ∀ x : ι, Integrable (fun g : ι → ℝ => |g x|) (gaussV (E := ι) 1) := fun x => by
     have hmp : MeasurePreserving (Function.eval x) (gaussV (E := ι) 1) (ProbabilityTheory.gaussianReal 0 1) :=
@@ -1373,7 +1373,7 @@ private lemma integrable_norm_gaussV {ι : Type*} [Fintype ι] [DecidableEq ι] 
   rw [Real.norm_eq_abs]
   exact Finset.single_le_sum (f := fun y : ι => |g y|) (fun _ _ => abs_nonneg _) (Finset.mem_univ x)
 
-private lemma integrable_Vmm_gaussCov (f : IL × IR → ℝ) {C : Matrix (IL × IR) (IL × IR) ℝ} (hC : C.PosSemidef) :
+lemma integrable_Vmm_gaussCov (f : IL × IR → ℝ) {C : Matrix (IL × IR) (IL × IR) ℝ} (hC : C.PosSemidef) :
     Integrable (fun ζ => Vmm (ζ + f)) (gaussCov C) := by
   have hVmm_cont : Continuous (fun ζ : IL × IR → ℝ => Vmm (ζ + f)) := by
     have hsup : ∀ R : IR, Continuous (fun ζ : IL × IR → ℝ =>
@@ -1650,7 +1650,7 @@ private lemma exists_finite_net {α : Type*} [PseudoMetricSpace α] (S : Set α)
   refine ⟨e.symm ⟨y, hy⟩, ?_⟩
   simpa [Equiv.apply_symm_apply] using Metric.mem_ball.1 hxy
 
-private lemma continuous_Vmm_of_continuous {α IL IR : Type*} [TopologicalSpace α]
+lemma continuous_Vmm_of_continuous {α IL IR : Type*} [TopologicalSpace α]
     [Fintype IL] [Fintype IR] [Nonempty IL] [Nonempty IR]
     {F : α → IL × IR → ℝ} (hF : ∀ x, Continuous (fun a => F a x)) :
     Continuous (fun a => Vmm (F a)) := by
@@ -4807,64 +4807,11 @@ def pertPairE {n p k a b : ℕ} [NeZero a] [NeZero b] (NL : Fin a → Mat n k) (
 def IsNet {m k a : ℕ} (c : ℝ) (S : Set (Mat m k)) (N : Fin a → Mat m k) (δ : ℝ) : Prop :=
   (∀ i, N i ∈ S) ∧ ∀ L ∈ S, ∃ i, √(frob (L - N i) (L - N i)) / √c ≤ δ
 
-/-- **`thm:sympath`** (symmetric path identity, `k ≥ 1`), modulo `fact:sync`. Under the hypotheses of Paper II's
-`thm:mgordon` (`ShellSeq`, `ModCont`) and a path `Λ` with `‖Λ(t)‖ ≤ λ₀`: there is `C` depending only on
-`k, α, Q_L, Q_R, λ₀` such that for `β ≥ 1`, `m = 1`, `δ ∈ (0,1)` there are `ρ_n → 0` and, for each `n`, `δ`-nets
-of `I_L`, `I_R` and a perturbation `τ_nY_u(R)`, `τ_n = n^{3/8}`, `Y_u(R)` centred Gaussian of variance `≤ 1` under
-`E_u`, with
-`|(E V₁ − E V₀^{A(0)})/n − (β/2) E_u ∫₀¹ E⟨⟨sym Γ_L¹² − Λ(t), sym Γ_R¹² − Q_R⟩_F⟩^u_t dt| ≤
-ρ_n + C(δ + ϖ(δ) + log(C/δ)/β)`. (`Âₜ` is any factor of `A(0)`; the operator-norm bound on `Λ` is entrywise.) -/
-theorem thm_sympath (hsync : SyncFact) {k : ℕ} {α : ℝ} {QL QR Ah Bh : Matrix (Fin k) (Fin k) ℝ}
-    {n p : ℕ → ℕ} {SL : ∀ j, Set (Mat (n j) k)} {SR : ∀ j, Set (Mat (p j) k)}
-    (hS : ShellSeq k α QL QR Ah Bh n p SL SR) {ϖ : ℝ → ℝ} (hϖ : Modulus ϖ)
-    {f : ∀ j, Mat (n j) k → Mat (p j) k → ℝ} (hf : ∀ j, ModCont ϖ (SL j) (SR j) (f j)) (lam0 : ℝ) :
-    ∃ C > 0, ∀ (Λ : ℝ → Matrix (Fin k) (Fin k) ℝ), PathLam Λ → (∀ t a b, |Λ t a b| ≤ lam0) →
-      ∀ (Ah0 : Matrix (Fin k) (Fin k) ℝ), Ah0 * Ah0ᵀ = Apath Λ 0 →
-      ∀ β ≥ 1, ∀ δ ∈ Ioo (0 : ℝ) 1, ∃ ρ : ℕ → ℝ, Tendsto ρ atTop (𝓝 0) ∧ ∀ j,
-        ∃ (a b : ℕ) (_ : NeZero a) (_ : NeZero b) (NL : Fin a → Mat (n j) k) (NR : Fin b → Mat (p j) k)
-          (U : Type) (_ : MeasurableSpace U) (Pu : Measure U) (Y : U → Mat (p j) k → ℝ),
-          IsNet (n j) (SL j) NL δ ∧ IsNet (p j) (SR j) NR δ ∧ IsProbabilityMeasure Pu ∧
-          (∀ R, ∃ v ≤ (1 : NNReal), Pu.map (fun u => Y u R) = ProbabilityTheory.gaussianReal 0 v) ∧
-          |(EVc Ah Bh (SL j) (SR j) (f j) 1 - EVc Ah0 Bh (SL j) (SR j) (f j) 0) / n j -
-            β / 2 * ∫ u, (∫ t in (0 : ℝ)..1, pertPairE NL NR QR (f j) β 1 ((n j : ℝ) ^ (3 / 8 : ℝ)) t
-              (Apath Λ t) (Y u) fun x y => frob (symPart (cg (n j : ℝ) (NL x.1) (NL y.1)) - Λ t)
-                (symPart (cg (p j : ℝ) (NR x.2) (NR y.2)) - QR)) ∂Pu| ≤
-            ρ j + C * (δ + ϖ δ + log (C / δ) / β) := by
-  sorry
+/- `thm:sympath`, `cor:kbounds` and `prop:cone` are stated and proved in `Limit/SymPath.lean`. -/
 
 /-- The inner Gibbs mean `σ_R = ⟨L⟩_{ω_R}` of a field `H` on finite nets. -/
 def sigmaR {n k a b : ℕ} [NeZero a] [NeZero b] (NL : Fin a → Mat n k) (β : ℝ) (H : Fin a × Fin b → ℝ)
     (R : Fin b) : Mat n k :=
   ∑ L, om β H R L • NL L
-
-/-- **`cor:kbounds`** (upper bounds for `k ≥ 1`), modulo `fact:sync`. If for all large `n`, all `β ≥ 1`, `t ∈ [0,1]`,
-all finite nets of `I_L`, `I_R`, every realisation `H` of the field and every pair `R ≠ R'` of outer net points,
-`sym(σ_Rᵀσ_{R'})/n ⪰ Λ(t)`, then `limsup (E V₁ − E V₀^{A(0)})/n ≤ 0`. (The hypothesis is asked for every net, which
-is at least as strong as the paper's.) -/
-theorem cor_kbounds (hsync : SyncFact) {k : ℕ} {α : ℝ} {QL QR Ah Bh : Matrix (Fin k) (Fin k) ℝ}
-    {n p : ℕ → ℕ} {SL : ∀ j, Set (Mat (n j) k)} {SR : ∀ j, Set (Mat (p j) k)}
-    (hS : ShellSeq k α QL QR Ah Bh n p SL SR) {ϖ : ℝ → ℝ} (hϖ : Modulus ϖ)
-    {f : ∀ j, Mat (n j) k → Mat (p j) k → ℝ} (hf : ∀ j, ModCont ϖ (SL j) (SR j) (f j))
-    {Λ : ℝ → Matrix (Fin k) (Fin k) ℝ} (hΛ : PathLam Λ) (Ah0 : Matrix (Fin k) (Fin k) ℝ)
-    (hAh0 : Ah0 * Ah0ᵀ = Apath Λ 0)
-    (hpos : ∀ᶠ j in atTop, ∀ β ≥ 1, ∀ t ∈ Icc (0 : ℝ) 1, ∀ (a b : ℕ) [NeZero a] [NeZero b]
-      (NL : Fin a → Mat (n j) k) (NR : Fin b → Mat (p j) k), (∀ i, NL i ∈ SL j) → (∀ i, NR i ∈ SR j) →
-      ∀ (H : Fin a × Fin b → ℝ) (R R' : Fin b), R ≠ R' →
-        ((n j : ℝ)⁻¹ • symPart ((sigmaR NL β H R)ᵀ * sigmaR NL β H R') - Λ t).PosSemidef) :
-    LimsupLe (fun j => (EVc Ah Bh (SL j) (SR j) (f j) 1 - EVc Ah0 Bh (SL j) (SR j) (f j) 0) / n j) 0 := by
-  sorry
-
-/-- **`prop:cone`** (sign-constrained inner sets). If `I_L ⊆ K` for a closed convex cone `K` with
-`sym(AᵀB) ⪰ 0` for all `A, B ∈ K`, then, in the setting of `thm:sympath`, `limsup (E V₁ − E V₀⁰)/n ≤ 0`. For `k = 1`
-without `fact:sync`; for `k > 1` modulo it. -/
-theorem prop_cone {k : ℕ} (hsync : k = 1 ∨ SyncFact) {α : ℝ} {QL QR Ah Bh : Matrix (Fin k) (Fin k) ℝ}
-    {n p : ℕ → ℕ} {SL : ∀ j, Set (Mat (n j) k)} {SR : ∀ j, Set (Mat (p j) k)}
-    (hS : ShellSeq k α QL QR Ah Bh n p SL SR) {ϖ : ℝ → ℝ} (hϖ : Modulus ϖ)
-    {f : ∀ j, Mat (n j) k → Mat (p j) k → ℝ} (hf : ∀ j, ModCont ϖ (SL j) (SR j) (f j))
-    (K : ∀ j, Set (Mat (n j) k)) (hKc : ∀ j, IsClosed (K j)) (hKcv : ∀ j, Convex ℝ (K j))
-    (hKcone : ∀ j, ∀ c : ℝ, 0 ≤ c → ∀ L ∈ K j, c • L ∈ K j)
-    (hKpos : ∀ j, ∀ A ∈ K j, ∀ B ∈ K j, (symPart (Aᵀ * B)).PosSemidef) (hsub : ∀ j, SL j ⊆ K j) :
-    LimsupLe (fun j => (EVc Ah Bh (SL j) (SR j) (f j) 1 - EVc 0 Bh (SL j) (SR j) (f j) 0) / n j) 0 := by
-  sorry
 
 end FrozenCGMT.Limit
