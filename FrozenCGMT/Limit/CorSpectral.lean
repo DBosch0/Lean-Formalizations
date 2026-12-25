@@ -341,6 +341,59 @@ lemma measurableSet_W_le (h : SecMomSetting QL QR SL Rf f) (hsvd : SVDModel n p 
   measurableSet_le ((V1X_continuous h).measurable.comp (measurable_svdX hsvd.measU hsvd.measΔ hsvd.measV))
     measurable_const
 
+/-- Unconditional upper estimate from an averaged conditional second moment ratio. -/
+lemma spectral_ratio_bound (h : SecMomSetting QL QR SL Rf f) (hp3 : 3 ≤ p)
+    (hsvd : SVDModel n p P U Δ V) (x : ℝ) :
+    let X := fun ω => U ω * Δ ω * (V ω)ᵀ
+    let W := fun ω => V1X SL (range Rf) f (X ω)
+    let r := ∫ ω, NS (svdGen U Δ V) P X SL Rf f (x*n) ω ^ 2 /
+      SS (svdGen U Δ V) P X SL Rf f (x*n) ω ∂P
+    0 < r → (∫ ω, W ω ∂P) / n ≤ x + √(2 * (trace QL * trace QR) * (-log r / n)) := by
+  intro X W r hr
+  have := hsvd.prob
+  let m := ∫ ω, W ω ∂P
+  let c := trace QL * trace QR
+  have hn : (0:ℝ) < n := Nat.cast_pos.mpr h.hn
+  have hpr : r ≤ P.real {ω | W ω ≤ x*n} := by
+    rw [← integral_condP (measurable_svdGen hsvd) (measurableSet_W_le h hsvd (x*n))]
+    refine integral_mono_ae (integrable_of_integral_ne_zero hr.ne') (integrable_condP _) ?_
+    have ht := thm_spectral_ii h hp3 P U Δ V hsvd (x*n)
+    filter_upwards [ht, NS_nonneg (SL := SL) (Rf := Rf) (f := f) (P := P)
+      (U := U) (Δ := Δ) (V := V) (x*n), condP_nonneg (G := svdGen U Δ V) (P := P)
+      {ω | W ω ≤ x*n}] with ω hω hN hz
+    rcases hN.eq_or_lt with he|hl
+    · simp only [X, ← he, Pi.zero_apply, zero_pow (by decide : 2 ≠ 0), zero_div]; exact hz
+    exact hω.2 hl
+  change m / n ≤ x + √(2 * c * (-log r / n))
+  by_cases hu : m ≤ x*n
+  · exact ((div_le_iff₀ hn).2 hu).trans (le_add_of_nonneg_right (sqrt_nonneg _))
+  have hc : 0 ≤ c := trace_nonneg_of_setting h
+  rcases hc.eq_or_lt with he|hp
+  · obtain ⟨hi,hb⟩ := var_svd h hsvd
+    change (∫ ω, (W ω - m)^2 ∂P) ≤ 4 * (c*n) * exp (1/2) at hb
+    rw [← he,zero_mul,mul_zero,zero_mul] at hb
+    have hz := (integral_eq_zero_iff_of_nonneg (fun _ => sq_nonneg _) hi).mp
+      (le_antisymm hb (integral_nonneg fun _ => sq_nonneg _))
+    have hzero : P {ω | W ω ≤ x*n} = 0 := by
+      suffices h : ∀ᵐ ω ∂P, ¬ W ω ≤ x*n by simpa using ae_iff.mp h
+      filter_upwards [hz] with ω hw
+      change (W ω - m)^2 = 0 at hw
+      have := sub_eq_zero.mp (sq_eq_zero_iff.mp hw)
+      simpa [this] using hu
+    simp [measureReal_def,hzero] at hpr
+    exact (hr.not_ge hpr).elim
+  have ht := (conc_svd h hsvd (show 0 ≤ m - x*n by linarith)).2
+  have hb : r ≤ exp (-(m-x*n)^2 / (2*c*n)) := hpr.trans ((measureReal_mono
+    (show {ω | W ω ≤ x*n} ⊆ {ω | W ω - m ≤ -(m-x*n)} from
+      fun ω (hω : W ω ≤ x*n) => by change W ω - m ≤ _; linarith)).trans ht)
+  have hl := log_le_log hr hb
+  rw [log_exp,le_div_iff₀ (by positivity : 0 < 2*c*n)] at hl
+  rw [← sub_le_iff_le_add']
+  apply le_sqrt_of_sq_le
+  rw [show m / n - x = (m-x*n)/n by field_simp, div_pow]
+  field_simp
+  nlinarith
+
 /-- **Lower tail through `N^𝔖`**: `P(V₁ ≤ y) ≤ ε + P(N^𝔖(y) > ε)`. -/
 lemma prob_le_NS (h : SecMomSetting QL QR SL Rf f) (hp3 : 3 ≤ p) (hsvd : SVDModel n p P U Δ V)
     (y : ℝ) {ε : ℝ} (hε : 0 < ε) :
@@ -596,7 +649,10 @@ theorem cor_spectral {k : ℕ} {α : ℝ} {QL QR : Matrix (Fin k) (Fin k) ℝ} {
     {x | ∃ c < 0, ∀ᶠ j in atTop, Nn (SL j) (Rf j) (f j) (x * n j) ≤ exp (c * n j)}.Nonempty →
     (xFMseq SL Rf f ≤ xq ∧ (∀ η > 0, ProbTo0 P fun j => {ω | V₁ j ω ≤ xq - η}) ∧
       LiminfGe (fun j => ∫ ω, V₁ j ω ∂P j) xq) ∧
-    ((∀ x > xq, ∀ δ > 0, ProbTo1 P fun j => {ω | 0 < N j x ω ∧ log (S j x ω / N j x ω ^ 2) / n j ≤ δ}) →
+    (((∀ x > xq, ∀ δ > 0, ProbTo1 P fun j => {ω | 0 < N j x ω ∧ log (S j x ω / N j x ω ^ 2) / n j ≤ δ}) ∨
+      (∀ ε > 0, ∀ δ > 0, ∃ x ∈ Ioo xq (xq+ε), ∀ᶠ j in atTop,
+        let r := ∫ ω, N j x ω ^ 2 / S j x ω ∂P j
+        0 < r ∧ -log r / n j ≤ δ)) →
       ConvProb P V₁ xq ∧ ConvL1 P V₁ xq) := by
   intro X N S xq V₁ hQbdd hFMne
   have hα := h.seq.hα
@@ -689,6 +745,30 @@ theorem cor_spectral {k : ℕ} {α : ℝ} {QL QR : Matrix (Fin k) (Fin k) ℝ} {
     linarith
   have hup : ∀ η > 0, ProbTo0 P fun j => {ω | xq + η < V₁ j ω} := by
     intro η hη
+    rcases hD with hD|hD
+    case inr =>
+      have hcont : ContinuousAt (fun d => √(2 * (trace QL * trace QR) * d)) 0 := by fun_prop
+      obtain ⟨d,hd,hsm⟩ := Metric.continuousAt_iff.mp hcont (η/4) (by positivity)
+      obtain ⟨x,hx,hx'⟩ := hD (η/4) (by positivity) (d/2) (half_pos hd)
+      have hsqrt : √(2 * (trace QL * trace QR) * (d/2)) < η/4 := by
+        have := hsm (show dist (d/2) 0 < d by rw [Real.dist_eq,sub_zero,abs_of_pos (half_pos hd)]; linarith)
+        simpa [Real.dist_eq,abs_of_nonneg (sqrt_nonneg _)] using this
+      refine squeeze_zero' (Eventually.of_forall fun _ => measureReal_nonneg) ?_ (dev_small h (half_pos hη))
+      filter_upwards [hx'] with j hj
+      obtain ⟨hr,hl⟩ := hj
+      have hm := spectral_ratio_bound (h.seq.setting j) (h.p3 j) (h.svd j) x hr
+      have hu := hm.trans (add_le_add_right
+        (sqrt_le_sqrt (mul_le_mul_of_nonneg_left hl (mul_nonneg (by norm_num) hc0))) _)
+      let W := fun ω => V1X (SL j) (range (Rf j)) (f j) (X j ω)
+      change (∫ ω, W ω ∂P j) / n j ≤ x + √(2 * (trace QL * trace QR) * (d/2)) at hu
+      rw [div_le_iff₀ (hnpos j)] at hu
+      refine measureReal_mono ?_
+      intro ω hω
+      change xq + η < W ω / n j at hω
+      rw [lt_div_iff₀ (hnpos j)] at hω
+      change η / 2 * n j ≤ |W ω - ∫ ω, W ω ∂P j|
+      exact le_trans (by nlinarith [mul_lt_mul_of_pos_right (show x +
+        √(2 * (trace QL * trace QR) * (d/2)) < xq + η/2 by linarith [hx.2]) (hnpos j)]) (le_abs_self _)
     set x := xq + η / 3
     set δ := (η / 3) ^ 2 / (2 * a)
     have hδ : 0 < δ := by positivity

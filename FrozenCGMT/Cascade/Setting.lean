@@ -677,15 +677,14 @@ lemma indep_prG_prH : ProbabilityTheory.IndepFun prG prH (gam n p k) := by
 
 end Split
 
-/-- **`eq:split`**: if `Φ` does not depend on `R`, `𝖳[a,b] = 𝖳_out[a] + 𝖳_in[b]`. -/
-theorem eq_split {QL QR : KM k} {SR : Set (Mat p k)} {lam : ℝ} {π₀ : Measure (Mat p k)} {Φ : Mat n k → ℝ}
-    (h : (Sys.mk lam π₀ fun _ => Φ).Good QL QR SR) (hr : 1 ≤ r) {a b : ℕ → KM k} (ha : MonoT r a)
+/-- `eq:split` for a landscape that is only Lipschitz (`h0` holds the hypotheses on the outer set). -/
+theorem eq_split_lip {QL QR : KM k} {SR : Set (Mat p k)} {lam : ℝ} {π₀ : Measure (Mat p k)} {Φ : Mat n k → ℝ}
+    (h0 : (Sys.mk lam π₀ fun _ (_ : Mat n k) => (0 : ℝ)).Good QL QR SR)
+    (hΦ : ∃ C, 0 ≤ C ∧ ∀ Y Y', |Φ Y - Φ Y'| ≤ C * ‖Y - Y'‖) (hr : 1 ≤ r) {a b : ℕ → KM k} (ha : MonoT r a)
     (hb : MonoT r b) :
     (Sys.mk lam π₀ fun _ => Φ).T r a b = Tout n lam π₀ r a + Tin p lam Φ r b := by
   have hP := expMom_mkL n p k
   -- the outer term is the free energy of the zero landscape
-  have h0 : (Sys.mk lam π₀ fun _ (_ : Mat n k) => (0 : ℝ)).Good QL QR SR :=
-    ⟨h.hn, h.hp, h.hlam, h.hQL, h.hQR, h.outer, h.prob, landscape_zero h.hQL SR⟩
   have h1 : (1 : ℝ) ∈ Set.Icc (0 : ℝ) 1 := ⟨zero_le_one, le_rfl⟩
   set U : Branch (Noise n p k → ℝ) r → ℝ := lfE π₀ fun ω R => -lam * (√((n : ℝ) / p) * trace ((gF a ω)ᵀ * R)) with hU
   set V : Branch (Noise n p k → ℝ) r → ℝ := fun ω => -lam * Φ (hF b ω) with hV
@@ -693,12 +692,11 @@ theorem eq_split {QL QR : KM k} {SR : Set (Mat p k)} {lam : ℝ} {π₀ : Measur
     rw [hU]; congr 1; funext ω R; simp only [Sys.H, zero_add]
   obtain ⟨K₁, hK₁, hUL⟩ := h0.lfE_lip (r := r) (s := (1, a, b)) h1
   rw [← eU] at hUL
-  obtain ⟨R₀, hR₀⟩ := h.outer.ne
-  obtain ⟨C, hC, hΦ⟩ := h.land.lip
-  have hl : 0 < lam := h.hlam
+  obtain ⟨C, hC, hΦ⟩ := hΦ
+  have hl : 0 < lam := h0.hlam
   have hVL : LipB (lam * (C * (k * msqN r b))) V := by
     intro ω ω'
-    have h2 := (abs_le.1 (hΦ R₀ hR₀ (hF b ω) (hF b ω'))).1
+    have h2 := (abs_le.1 (hΦ (hF b ω) (hF b ω'))).1
     have h3 := mul_le_mul_of_nonneg_left (hF_sub_le b ω ω') hC
     have h4 : 0 ≤ Φ (hF b ω) - Φ (hF b ω') + C * (k * msqN r b * ∑ l, ‖ω l - ω' l‖) := by linarith
     have := mul_nonneg hl.le h4
@@ -707,7 +705,7 @@ theorem eq_split {QL QR : KM k} {SR : Set (Mat p k)} {lam : ℝ} {π₀ : Measur
     funext ω
     have hint := h0.H_int (r := r) (1, a, b) ω
     have hpos : 0 < ∫ R, exp (-lam * (√((n : ℝ) / p) * trace ((gF a ω)ᵀ * R))) ∂π₀ := by
-      have : NeZero π₀ := ⟨h.outer.nz⟩
+      have : NeZero π₀ := ⟨h0.outer.nz⟩
       simp only [Sys.H, zero_add] at hint
       exact integral_exp_pos hint
     have e : ∀ R, exp ((Sys.mk lam π₀ fun _ => Φ).H (1, a, b) ω R) =
@@ -732,6 +730,16 @@ theorem eq_split {QL QR : KM k} {SR : Set (Mat p k)} {lam : ℝ} {π₀ : Measur
   have hiV := (hVL'.xrec (hK₁.trans hK) hP r le_rfl).integrable hP
   simp only [Sys.T, Sys.F, Tout, Tin, casc, hsum, hadd]
   rw [integral_add hiU hiV, mul_add]
+
+/-- **`eq:split`**: if `Φ` does not depend on `R`, `𝖳[a,b] = 𝖳_out[a] + 𝖳_in[b]`. -/
+theorem eq_split {QL QR : KM k} {SR : Set (Mat p k)} {lam : ℝ} {π₀ : Measure (Mat p k)} {Φ : Mat n k → ℝ}
+    (h : (Sys.mk lam π₀ fun _ => Φ).Good QL QR SR) (hr : 1 ≤ r) {a b : ℕ → KM k} (ha : MonoT r a)
+    (hb : MonoT r b) :
+    (Sys.mk lam π₀ fun _ => Φ).T r a b = Tout n lam π₀ r a + Tin p lam Φ r b := by
+  obtain ⟨R₀, hR₀⟩ := h.outer.ne
+  obtain ⟨C, hC, hΦ⟩ := h.land.lip
+  exact eq_split_lip ⟨h.hn, h.hp, h.hlam, h.hQL, h.hQR, h.outer, h.prob, landscape_zero h.hQL SR⟩
+    ⟨C, hC, fun Y Y' => hΦ R₀ hR₀ Y Y'⟩ hr ha hb
 
 /-! ### Overlaps at a state -/
 

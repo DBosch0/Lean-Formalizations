@@ -2,7 +2,7 @@
 Paper IV, `app:lbk`: the local theorem. Near a point `(Θ₀, Q₀)` the total loss is, with probability tending to one, at least
 `n (−√(L/α) tr(Ξ^{1/2}Q₀Ξ^{1/2})^{1/2} + inf_Λ[…] − ε)`.
 
-**Status: proved** (assuming `SyncFact`).
+**Status: proved**.
 -/
 import FrozenCGMT.Attention.KLocal
 
@@ -136,7 +136,7 @@ lemma nF_entry {a b : ℕ} {A : Matrix (Fin a) (Fin b) ℝ} {δ : ℝ} (hδ : 0 
   simp; ring
 
 /-- **The local theorem.** -/
-theorem local_lb (hsync : SyncFact) {α : ℝ} (hα : 0 < α) {Ξ Q0 : Matrix (Fin M.k) (Fin M.k) ℝ} (hΞ : Ξ.PosDef) (hQ0 : Q0.PosSemidef) (Θ0 : Matrix (Fin M.s) (Fin M.k) ℝ)
+theorem local_lb {α : ℝ} (hα : 0 < α) {Ξ Q0 : Matrix (Fin M.k) (Fin M.k) ℝ} (hΞ : Ξ.PosDef) (hQ0 : Q0.PosSemidef) (Θ0 : Matrix (Fin M.s) (Fin M.k) ℝ)
     {n q : ℕ → ℕ} (hn : Tendsto n atTop atTop) (hq : Tendsto q atTop atTop) (hρ : Tendsto (fun j => (q j : ℝ) / n j) atTop (𝓝 α⁻¹)) {ε : ℝ} (hε : 0 < ε) :
     ∃ δ > 0, Tendsto (fun j => ((zL M (n j)).prod (gaussV (E := (Fin (n j) × Fin M.L) × Fin (q j)) 1)).real
       (BadL M δ Θ0 Q0 (n j * (-√((M.L : ℝ) / α) * tS Ξ Q0 + I0 M Ξ Θ0 Q0 - ε)))) atTop (𝓝 0) := by
@@ -206,7 +206,7 @@ theorem local_lb (hsync : SyncFact) {α : ℝ} (hα : 0 < α) {Ξ Q0 : Matrix (F
   obtain ⟨Kb, hKb, hconc⟩ := val_conc M (Q0 := Q0) hΞ Θ0 (δ := δ) hεr hCu
   set Cc := Ca * nF Θ0 ^ 2
   have hCc : 0 ≤ Cc := by positivity
-  have hshell := shell_uniform hsync (α := M.L * α) (by positivity) (N := N) (p := p) (m := fun j => N j * M.k) hN hp0 hs1 hΞ
+  have hshell := shell_uniform (α := M.L * α) (by positivity) (N := N) (p := p) (m := fun j => N j * M.k) hN hp0 hs1 hΞ
     (KRs_compact M.k Q0 εr δ) (KRs_pd hεr) (SRu := fun j => SRs M.k (N j) (p j) Q0 εr δ Cu)
     (hp0.mono fun j hj => SRs_compact M.k (N j) (p j) hj Q0 εr δ Cu) (hp0.mono fun j hj => SRs_nonempty M.k (N j) (p j) hQ0 hεr hδ.le (Nat.le_add_left _ _) hj)
     (fun j Ru h => h.1) (Cm := M.k + Cu)

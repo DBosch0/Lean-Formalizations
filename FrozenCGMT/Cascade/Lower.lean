@@ -2,7 +2,8 @@
 Paper V, `sec:lower` and `app:contact`: the lower bound at every temperature (`lem:finsync`, `lem:ggibp`,
 `lem:contactgg`, `thm:lowerall_k`).
 
-**Status: statements only.** Every theorem in this file is a stub (`sorry`). See `docs/paper5.md`.
+`Pn_zero` is proved here; `lem:finsync` in `FinSync.lean`, `lem:ggibp` in `GGIbpMain.lean`, `lem:contactgg` in `ContactC.lean`,
+`thm:lowerall_k` in `LowerAll.lean`. See `docs/paper5.md`.
 
 Formulation.
 * *Random Gibbs measures.* A random probability `G : Ω → Measure C`, with replica averages `repE` (`Ruelle.lean`).
@@ -55,23 +56,7 @@ def gDef (P : Measure Ω) (G : Ω → Measure C) (s : ℕ) (φ : Ω → (Fin s �
     (s : ℝ)⁻¹ * ∑ i : Fin s, if (i : ℕ) = 0 then 0 else
       repE P G (s + 1) fun ω x => φ ω (fun i => x i.castSucc) * κ ω (x 0) (x i.castSucc)|
 
-/-- **`lem:ggibp`** (from fluctuations to GG identities). `Y` is a centred Gaussian field with covariance `κ` (unit
-diagonal), independent of the rest of the energy given the disorder `ω`; the energy contains the term `τxY`. Then
-`Δ(φ,s,κ) ≤ (τxs)⁻¹ E⟨|Y − E⟨Y⟩|⟩` for `|φ| ≤ 1`. -/
-theorem lem_ggibp {Ω' : Type*} [MeasurableSpace Ω'] (P : Measure Ω) [IsProbabilityMeasure P] (P' : Measure Ω')
-    [IsProbabilityMeasure P'] {m : Ω → Measure C} (hm : Measurable m) {H : Ω → C → ℝ}
-    (hH : Measurable (Function.uncurry H))
-    (hfin : ∀ᵐ ω ∂P, IsFiniteMeasure (m ω) ∧ m ω ≠ 0 ∧ Integrable (fun c => exp (H ω c)) (m ω))
-    {κ : Ω → C → C → ℝ} (hκm : Measurable fun x : Ω × C × C => κ x.1 x.2.1 x.2.2) (hκ : ∀ ω, GramK (κ ω))
-    {Y : Ω × Ω' → C → ℝ} (hY : Measurable (Function.uncurry Y))
-    (hYg : ∀ ω (N : ℕ) (c : Fin N → C),
-      P'.map (fun ω' i => Y (ω, ω') (c i)) = gaussCov (Matrix.of fun i j => κ ω (c i) (c j)))
-    {τ x : ℝ} (hτ : 0 < τ) (hx : 0 < x) {s : ℕ} (hs : 2 ≤ s) {φ : Ω → (Fin s → C) → ℝ}
-    (hφ : Measurable (Function.uncurry φ)) (hφ1 : ∀ ω c, |φ ω c| ≤ 1) :
-    let G : Ω × Ω' → Measure C := fun ω => (m ω.1).tilted fun c => H ω.1 c + τ * x * Y ω c
-    gDef (P.prod P') G s (fun ω => φ ω.1) (fun ω => κ ω.1) ≤
-      (τ * x * s)⁻¹ * repE (P.prod P') G 1 fun ω c => |Y ω (c 0) - repE (P.prod P') G 1 fun ω c => Y ω (c 0)| := by
-  sorry
+/-! `lem:ggibp` is proved in `GGIbpMain.lean` (`lem_ggibp`). -/
 
 end GG
 
@@ -104,19 +89,7 @@ def condVarK (P : Measure Ω) (G : Ω → Measure (Leaf r × S)) (K : Ω → S �
   (repE P G 2 fun ω x => if meet (x 0).1 (x 1).1 = l then K ω (x 0).2 (x 1).2 ^ 2 else 0) / q -
     ((repE P G 2 fun ω x => if meet (x 0).1 (x 1).1 = l then K ω (x 0).2 (x 1).2 else 0) / q) ^ 2
 
-/-- **`lem:finsync`** (approximate synchronization at finite depth), modulo synchronization. For every `r` and `η > 0`
-there are finitely many defects and `ε₀ > 0`, depending on `(r,η)` only, such that for every random Gibbs measure on
-pairs `(γ, R)` with `E⟨1{J=l}⟩ = δ` whose defects sum to at most `ε₀`,
-`δ Σ_l Var(𝖪¹² | J = l) ≤ δ/4 + η`. -/
-theorem lem_finsync (hsync : SyncPos) {r : ℕ} (hr : 1 ≤ r) {η : ℝ} (hη : 0 < η) :
-    ∃ T : Finset DIdx, (∀ i ∈ T, 2 ≤ i.s) ∧ ∃ ε₀ > 0, ∀ {Ω S : Type} [MeasurableSpace Ω] [MeasurableSpace S]
-      (P : Measure Ω) [IsProbabilityMeasure P] (G : Ω → Measure (Leaf r × S)), Measurable G →
-      (∀ ω, IsProbabilityMeasure (G ω)) → ∀ K : Ω → S → S → ℝ,
-      (Measurable fun x : Ω × S × S => K x.1 x.2.1 x.2.2) → (∀ ω, GramK (K ω)) →
-      (∀ l ≤ r, repE P G 2 (fun _ x => if meet (x 0).1 (x 1).1 = l then 1 else 0) = dl r) →
-      ∑ i ∈ T, gDef P G i.s (i.phi K) (kerKJ K i.a0 i.b0) ≤ ε₀ →
-      dl r * ∑ l ∈ range (r + 1), condVarK P G K l ≤ dl r / 4 + η := by
-  sorry
+-- `lem_finsync` (`lem:finsync`) is proved in `FinSync.lean`.
 
 end Finsync
 
@@ -177,28 +150,17 @@ def kerM (QR : KM k) (κ : PertK k ι) (m : ι) (x y : Leaf r × Mat p k) : ℝ 
 /-- At `x = 0` the perturbed pressure is `−λF(t;a,b)`. -/
 theorem Pn_zero {S : Sys n p k} {QL QR : KM k} {SR : Set (Mat p k)} (h : S.Good QL QR SR) (hr : 1 ≤ r)
     (κ : PertK k ι) {s : State k} (hs : IsState r s) : S.Pn r QR κ s 0 = -S.lam * S.F r s := by
-  sorry
+  obtain ⟨K, hK, hL⟩ := h.lfE_lip (r := r) hs.1
+  have e : lfE S.π₀ (S.Hx QR κ s 0) = fun ω : Branch (PMark n p k κ) r => lfE S.π₀ (S.H s) fun l => (ω l).1 := by
+    funext ω; simp [lfE, Sys.Hx]
+  have hmap : ∀ l, (pLaw n p k κ l).map Prod.fst = mkL n p k l := fun l => by
+    simp [pLaw, Measure.map_fst_prod]
+  have hc := casc_map (expMom_mkL n p k) measurable_fst hmap hK hL
+  simp only [Sys.Pn, Sys.F, e, hc]
+  have := h.hlam
+  field_simp
 
-/-- **`lem:contactgg`** (contact points). For `n ≥ n₀`, uniformly over `𝔖_ε`:
-(a) `x ↦ P_n(𝗌;x)` is convex, `0 ≤ P_n(𝗌;x) − P_n(𝗌;0) ≤ n^{−1/4}|x|²`, `|∂_{x_m}P_n| ≤ 2n^{−1/4}|x_m|`;
-(b) `Ψ_𝗌` attains its maximum, and every maximiser lies in `[½,2]^{M'}`;
-(c) at every maximiser the defects of the kernels are at most `Cn^{−1/16}`. No synchronization is used. -/
-theorem lem_contactgg (r : ℕ) (hr : 1 ≤ r) (QL QR : KM k) (κ : PertK k ι) (hκ : ∀ m, 0 < dvQ QR (κ.v m))
-    {lam ab ε : ℝ} (hlam : 0 < lam) (hε : ε ∈ Set.Ioc (0 : ℝ) 1) :
-    ∃ (C : ℝ) (n0 : ℕ), 0 < C ∧ ∀ {n p : ℕ} {S : Sys n p k} {SR : Set (Mat p k)}, S.Good QL QR SR → S.lam = lam →
-      (n : ℝ) / p ≤ ab → (p : ℝ) / n ≤ ab → n0 ≤ n → ∀ s : State k, SEps r QL QR ε s →
-      (ConvexOn ℝ Set.univ (S.Pn r QR κ s) ∧
-        (∀ x, 0 ≤ S.Pn r QR κ s x - S.Pn r QR κ s 0 ∧
-          S.Pn r QR κ s x - S.Pn r QR κ s 0 ≤ (n : ℝ) ^ (-(1 / 4) : ℝ) * ∑ m, x m ^ 2) ∧
-        Differentiable ℝ (S.Pn r QR κ s) ∧
-        ∀ x m, |fderiv ℝ (S.Pn r QR κ s) x (Pi.single m 1)| ≤ 2 * (n : ℝ) ^ (-(1 / 4) : ℝ) * |x m|) ∧
-      ((∃ x, IsMaxOn (S.Psn r QR κ s) Set.univ x) ∧
-        ∀ x, IsMaxOn (S.Psn r QR κ s) Set.univ x → ∀ m, x m ∈ Set.Icc (1 / 2 : ℝ) 2) ∧
-      ∀ x, IsMaxOn (S.Psn r QR κ s) Set.univ x → ∀ m, ∀ s' ≥ 2, ∀ φ : (Fin s' → Leaf r × Mat p k) → ℝ,
-        Measurable φ → (∀ c, |φ c| ≤ 1) →
-          gDef (treeLaw (pLaw n p k κ)) (gibbsT S.π₀ (S.Hx QR κ s x)) s' (fun _ => φ) (fun _ => kerM QR κ m) ≤
-            C * (n : ℝ) ^ (-(1 / 16) : ℝ) := by
-  sorry
+-- `lem_contactgg` (`lem:contactgg`) is proved in `ContactC.lean`.
 
 end Contact
 
@@ -213,15 +175,6 @@ structure RoughLand (QL : KM k) (SR : Set (Mat p k)) (Φ : Mat p k → Mat n k �
   grad : ∀ R ∈ SR, ∀ᵐ x ∂gaussV (E := Fin n × Fin k) 1,
     ((n : ℝ) • QL - (gradM (Φ R) (Xof x))ᵀ * gradM (Φ R) (Xof x)).PosSemidef
 
-/-- **`thm:lowerall_k`** (lower bound at every temperature), modulo synchronization: for compact outer sets on the shell
-of `Q_R` with a Borel probability `π`, every `λ > 0` and `r ≥ 1`,
-`liminf (𝔽_n(λ) − 𝒮_{n,r}(λ)) ≥ −C_k λ tr Q_L tr Q_R (r+1)^{−1/6}`. No convexity is assumed. -/
-theorem thm_lowerall_k (hsync : SyncPos) (k : ℕ) : ∃ C > 0, ∀ {α lam : ℝ} {QL QR : KM k} {n p : ℕ → ℕ}
-    {SR : ∀ j, Set (Mat (p j) k)} {π₀ : ∀ j, Measure (Mat (p j) k)} {Φ : ∀ j, Mat (p j) k → Mat (n j) k → ℝ},
-    0 < α → Sizes α n p → 0 < lam → QL.PosSemidef → QR.PosSemidef → (∀ j, Outer QR (SR j) (π₀ j)) →
-    (∀ j, IsProbabilityMeasure (π₀ j)) → (∀ j, RoughLand QL (SR j) (Φ j)) → ∀ r ≥ 1,
-      LiminfGe (fun j => (Sys.mk lam (π₀ j) (Φ j)).FF - (Sys.mk lam (π₀ j) (Φ j)).Snr r QL QR)
-        (-(C * lam * trace QL * trace QR * ((r : ℝ) + 1) ^ (-(1 / 6) : ℝ))) := by
-  sorry
+-- `thm_lowerall_k` (`thm:lowerall_k`) is proved in `LowerAll.lean`.
 
 end FrozenCGMT.Cascade

@@ -560,7 +560,7 @@ theorem prop_explicit (P : Params) {α : ℝ} {n d : ℕ → ℕ} {u Qs : ∀ j,
     simp only [pen, hdot j]
     field_simp [hd', hn']
   -- Combine `lem_gram` and Hoeffding via Borel–Cantelli
-  obtain ⟨C, hC_pos, hgram⟩ := lem_gram P hS
+  obtain ⟨C, hC_pos, hgram⟩ := lem_gram (u := u) (Qs := Qs) P hS.sizes
   have hlog_tend : Tendsto (fun j => C * √(Real.log (n j) / d j)) atTop (𝓝 0) := by
     have hratio_bd : ∀ᶠ j in atTop, (n j : ℝ) / d j ≤ |α| + 1 :=
       (hS.sizes.ratio.eventually (Iio_mem_nhds (lt_add_of_le_of_pos (le_abs_self α) one_pos))).mono

@@ -2,8 +2,7 @@
 Paper IV, `thm:limit`: the limit of the empirical risk under `hyp:conv` and `hyp:branch`.
 
 **Status: proved.** `thm_limit_a` uses only `hyp:conv`. The infimum of the potential over a closed set of overlaps is
-attained (`eC_attained`), which gives the strict gap needed for (b). By `cor_noconv` the hypothesis `hyp:conv` fails at
-every computed `α`, so the theorem is a conditional statement.
+attained (`eC_attained`), which gives the strict gap needed for (b). The value statement is conditional.
 -/
 import FrozenCGMT.Attention.SEFixed
 
@@ -98,30 +97,10 @@ lemma ePot_bracket {α : ℝ} (th m Q : ℝ) :
   rw [h3, h2.csInf_eq (Set.Nonempty.image _ ⟨1, Set.mem_Ioi.2 one_pos⟩)]
   rfl
 
-/-- **`thm:limit`** (a). Under `hyp:conv`, `min_Q 𝓛_n(Q) → e_*` in probability. -/
-theorem thm_limit_a (P : Params) {α : ℝ} {n d : ℕ → ℕ} {u Qs : ∀ j, Fin (d j) → ℝ} (hS : AttnSeq α n d u Qs)
-    {th m Qw : ℝ} (hconv : HypConv P α th m Qw) :
+theorem limit_of_upper (P : Params) {α : ℝ} {n d : ℕ → ℕ} {u Qs : ∀ j, Fin (d j) → ℝ} (hS : AttnSeq α n d u Qs)
+    (hub : ∀ ε > 0, ProbTo1 (fun j => dataLaw P.σ (n j) (d j)) fun j =>
+      {x | minRisk P (u j) (Qs j) x Set.univ ≤ eStar P α + ε}) :
     ConvProb (fun j => dataLaw P.σ (n j) (d j)) (fun j x => minRisk P (u j) (Qs j) x Set.univ) (eStar P α) := by
-  obtain ⟨he, hQ, β, Λ, hβ, hΛ, hgr, hle, hst, hhat, hsel, s0, hs0, τs, as, hτs, has, hτl, hal, K, hK⟩ := hconv
-  have hα := hS.hα
-  -- the stationary point
-  have h0 := PhiD_eq_zero.1 ((PhiFn_hasFDerivAt hsel hα th m hQ hΛ β).unique hst)
-  have hβ' : β = Λ * √(2 * Qw / α) := by
-    have h1 : β / Λ = √(2 * Qw / α) := by linarith [h0.1]
-    rw [← h1]; field_simp
-  have hA : Qw = α * EA P hhat th m Qw Λ := by
-    have h1 := h0.2.1
-    have hr2 : √(2 * Qw / α) ^ 2 = 2 * Qw / α := Real.sq_sqrt (by positivity)
-    rw [hβ', mul_pow, hr2] at h1
-    have h2 : EA P hhat th m Qw Λ = Qw / α := by
-      have h3 : Λ ^ 2 * (2 * Qw / α) / (2 * Λ ^ 2) = Qw / α := by field_simp
-      linarith
-    rw [h2]; field_simp
-  have hval : eStar P α = (∫ ω, gLoss P (hhat Λ (wOf P th m ω) (hstar P ω.1)) (hstar P ω.1) ∂zPLaw Qw) + ridgeT P α th m Qw := by
-    rw [← PhiFn_value hsel hα th m hQ hΛ hA, ← hβ', ← he, ePot_bracket, hgr.csSup_eq]; rfl
-  have hΛ' : 1 / (2 * (1 / (2 * Λ))) = Λ := by field_simp
-  have hub := (prop_amp P hS th m (1 / (2 * Λ)) (by positivity) hsel hs0 hτs has hτl hal hQ hK).1
-  simp only [hΛ', ← hval] at hub
   intro η hη
   have h1 := lb_risk P hS (C := Set.univ) isClosed_univ (half_pos hη)
   have h2 := hub (η / 2) (half_pos hη)
@@ -142,41 +121,73 @@ theorem thm_limit_a (P : Params) {α : ℝ} {n d : ℕ → ℕ} {u Qs : ∀ j, F
   have a4 : |minRisk P (u j) (Qs j) x Set.univ - eStar P α| ≤ η := abs_le.2 ⟨by linarith, by linarith⟩
   linarith
 
-/-- **`thm:limit`** (the limit and the transition). Assume `hyp:conv` and `hyp:branch` at `(θ'⋆, m⋆, Q_{w⋆})`. Then
-(a) `min_Q 𝓛_n(Q) → e_*` in probability; (b) for every `δ > 0` there is `η > 0` such that, with probability tending
-to one, every `Q` with `𝓛_n(Q) ≤ e_* + η` has `(|θ'(Q)|, |m(Q)|)` within `δ` of `(|θ'⋆|, |m⋆|)`; (c) the minimiser
-is positional (`θ'⋆ = 0`) when `e_pos < e_sem` and semantic (`m⋆ = 0`) when `e_sem < e_pos`. -/
-theorem thm_limit (P : Params) {α : ℝ} {n d : ℕ → ℕ} {u Qs : ∀ j, Fin (d j) → ℝ} (hS : AttnSeq α n d u Qs)
-    {th m Qw : ℝ} (hconv : HypConv P α th m Qw) (hhyp : HypBranch P α th m Qw) :
-    ConvProb (fun j => dataLaw P.σ (n j) (d j)) (fun j x => minRisk P (u j) (Qs j) x Set.univ) (eStar P α) ∧
-    (∀ δ > 0, ∃ η > 0, ProbTo1 (fun j => dataLaw P.σ (n j) (d j)) fun j => {x | ∀ Q,
-      risk P (u j) (Qs j) x Q ≤ eStar P α + η →
-        abs (|thOv (Qs j) Q| - |th|) ≤ δ ∧ abs (|mOv (u j) Q| - |m|) ≤ δ}) ∧
-    (ePos P α < eSem P α → th = 0) ∧ (eSem P α < ePos P α → m = 0) := by
+theorem limit_of_finite_amp (P : Params) {α : ℝ} {n d : ℕ → ℕ} {u Qs : ∀ j, Fin (d j) → ℝ} (hS : AttnSeq α n d u Qs)
+    (he : sInf (UampSet P α) = eStar P α) :
+    ConvProb (fun j => dataLaw P.σ (n j) (d j)) (fun j x => minRisk P (u j) (Qs j) x Set.univ) (eStar P α) := by
+  apply limit_of_upper P hS
+  rw [← he]
+  exact uamp_event P hS
+
+theorem Phi_square (α th m β Λ Q : ℝ) (hΛ : 0 < Λ) :
+    PhiFn P α th m (β, Λ, Q) = PhiFn P α th m (Λ * √(2 * Q / α), Λ, Q) +
+      (β - Λ * √(2 * Q / α)) ^ 2 / (2 * Λ) := by
+  simp only [PhiFn, eBracket]
+  field_simp
+  ring
+
+theorem thm_limit_a (P : Params) {α : ℝ} {n d : ℕ → ℕ} {u Qs : ∀ j, Fin (d j) → ℝ} (hS : AttnSeq α n d u Qs)
+    {th m Qw : ℝ} (hconv : HypConv P α th m Qw) :
+    ConvProb (fun j => dataLaw P.σ (n j) (d j)) (fun j x => minRisk P (u j) (Qs j) x Set.univ) (eStar P α) := by
+  obtain ⟨hQ, β, Λ, _, hΛ, hc, hhat, hsel, s0, hs0, τs, as, hτs, has, hτl, hal, K, hK⟩ := hconv
+  have hΛ' : 1 / (2 * (1 / (2 * Λ))) = Λ := by field_simp
+  have hu := prop_amp P hS th m (1 / (2 * Λ)) (by positivity) hsel hs0 hτs has hτl hal hQ hK
+  simp only [hΛ'] at hu
+  rw [Phi_square P α th m β Λ Qw hΛ, PhiFn_value hsel hS.hα th m hQ hΛ hu.2] at hc
+  have hle := le_trans (le_add_of_nonneg_right (by positivity)) hc
+  apply limit_of_upper P hS
+  intro ε hε
+  exact probTo1_mono' (fun j x hx => le_trans hx (add_le_add_left hle ε)) (hu.1 ε hε)
+
+theorem exclude_closed (P : Params) {α : ℝ} {n d : ℕ → ℕ} {u Qs : ∀ j, Fin (d j) → ℝ} (hS : AttnSeq α n d u Qs)
+    {C : Set (ℝ × ℝ)} (hC : IsClosed C) (hne : C.Nonempty)
+    (hex : ∀ a b q : ℝ, 0 ≤ q → ePot P α a b q = eStar P α → (a,b) ∉ C) :
+    ∃ η > 0, ProbTo1 (fun j => dataLaw P.σ (n j) (d j)) fun j => {x | ∀ Q ∈ ovSet (u j) (Qs j) C,
+      eStar P α + η < risk P (u j) (Qs j) x Q} := by
   have hα := hS.hα
-  obtain ⟨hmin, hQ0, he, huniq⟩ := hhyp
   have hstar_le : ∀ C : Set (ℝ × ℝ), C.Nonempty → eStar P α ≤ eC P α C := fun C ⟨⟨a, b⟩, hab⟩ => by
     refine le_csInf ⟨_, a, b, 0, hab, le_rfl, rfl⟩ ?_
     rintro _ ⟨a', b', Q, _, hQ, rfl⟩
     have := eC_le P hα (C := Set.univ) (a', b', √Q) (Set.mem_univ _) (Real.sqrt_nonneg _)
     simpa [Real.sq_sqrt hQ, eStar] using this
-  refine ⟨thm_limit_a P hS hconv, fun δ hδ => ?_, fun h => ?_, fun h => ?_⟩
+  have hgap : eStar P α < eC P α C := by
+    refine lt_of_le_of_ne (hstar_le C hne) fun heq => ?_
+    obtain ⟨a, b, q, hab, hq, hv⟩ := eC_attained P hα hC hne
+    exact hex a b q hq (hv.trans heq.symm) hab
+  refine ⟨(eC P α C - eStar P α) / 3, by linarith, ?_⟩
+  refine probTo1_mono' (fun j x hx Q hQ => ?_) (lb_risk P hS hC (ε := (eC P α C - eStar P α) / 3) (by linarith))
+  linarith [hx Q hQ]
+
+theorem localise_projected (P : Params) {α : ℝ} {n d : ℕ → ℕ} {u Qs : ∀ j, Fin (d j) → ℝ} (hS : AttnSeq α n d u Qs)
+    {th m : ℝ} (huniq : ProjectedUnique P α th m) :
+    ∀ δ > 0, ∃ η > 0, ProbTo1 (fun j => dataLaw P.σ (n j) (d j)) fun j => {x | ∀ Q,
+      risk P (u j) (Qs j) x Q ≤ eStar P α + η →
+        abs (|thOv (Qs j) Q| - |th|) ≤ δ ∧ abs (|mOv (u j) Q| - |m|) ≤ δ} := by
+  intro δ hδ
   · let C : Set (ℝ × ℝ) := {x | δ ≤ |(|x.1| - |th|)|} ∪ {x | δ ≤ |(|x.2| - |m|)|}
     have hC : IsClosed C := (isClosed_le continuous_const (by fun_prop)).union (isClosed_le continuous_const (by fun_prop))
     have hne : C.Nonempty := ⟨(|th| + δ, 0), Or.inl (by
       change δ ≤ |(|(|th| + δ)| - |th|)|
       rw [abs_of_nonneg (by positivity : 0 ≤ |th| + δ), add_sub_cancel_left]; exact le_abs_self _)⟩
-    have hgap : eStar P α < eC P α C := by
-      refine lt_of_le_of_ne (hstar_le C hne) fun heq => ?_
-      obtain ⟨a, b, Q, hab, hQ, hv⟩ := eC_attained P hα hC hne
-      obtain ⟨h1, h2, -⟩ := huniq a b Q hQ (hv.trans heq.symm)
+    have hex : ∀ a b q : ℝ, 0 ≤ q → ePot P α a b q = eStar P α → (a,b) ∉ C := by
+      intro a b q hq hv hab
+      obtain ⟨h1,h2⟩ := huniq a b q hq hv
       rcases hab with h3 | h3
       · have h4 : δ ≤ |(|a| - |th|)| := h3
         rw [h1, sub_self, abs_zero] at h4; linarith
       · have h4 : δ ≤ |(|b| - |m|)| := h3
         rw [h2, sub_self, abs_zero] at h4; linarith
-    refine ⟨(eC P α C - eStar P α) / 3, by linarith, ?_⟩
-    refine probTo1_mono' (fun j x hx Q hQ => ?_) (lb_risk P hS hC (ε := (eC P α C - eStar P α) / 3) (by linarith))
+    obtain ⟨η,hη,h⟩ := exclude_closed P hS hC hne hex
+    refine ⟨η,hη,probTo1_mono' (fun j x hx Q hQ => ?_) h⟩
     by_contra hcon
     have hmem : Q ∈ ovSet (u j) (Qs j) C := by
       by_contra h5
@@ -185,13 +196,28 @@ theorem thm_limit (P : Params) {α : ℝ} {n d : ℕ → ℕ} {u Qs : ∀ j, Fin
       exact hcon ⟨h6.1.le, h6.2.le⟩
     have h7 := hx Q hmem
     linarith
+
+/-- **`thm:limit`** (the limit and the transition). Allow the value witness and the projected minimizer to differ. Then
+(a) `min_Q 𝓛_n(Q) → e_*` in probability; (b) for every `δ > 0` there is `η > 0` such that, with probability tending
+to one, every `Q` with `𝓛_n(Q) ≤ e_* + η` has `(|θ'(Q)|, |m(Q)|)` within `δ` of `(|θ'⋆|, |m⋆|)`; (c) the minimiser
+is positional (`θ'⋆ = 0`) when `e_pos < e_sem` and semantic (`m⋆ = 0`) when `e_sem < e_pos`. -/
+theorem thm_limit (P : Params) {α : ℝ} {n d : ℕ → ℕ} {u Qs : ∀ j, Fin (d j) → ℝ} (hS : AttnSeq α n d u Qs)
+    {th m th₀ m₀ Qw : ℝ} (hconv : HypConv P α th₀ m₀ Qw) (hhyp : HypBranch P α th m) :
+    ConvProb (fun j => dataLaw P.σ (n j) (d j)) (fun j x => minRisk P (u j) (Qs j) x Set.univ) (eStar P α) ∧
+    (∀ δ > 0, ∃ η > 0, ProbTo1 (fun j => dataLaw P.σ (n j) (d j)) fun j => {x | ∀ Q,
+      risk P (u j) (Qs j) x Q ≤ eStar P α + η →
+        abs (|thOv (Qs j) Q| - |th|) ≤ δ ∧ abs (|mOv (u j) Q| - |m|) ≤ δ}) ∧
+    (ePos P α < eSem P α → th = 0) ∧ (eSem P α < ePos P α → m = 0) := by
+  have hα := hS.hα
+  obtain ⟨hmin, huniq⟩ := hhyp
+  refine ⟨thm_limit_a P hS hconv, localise_projected P hS huniq, fun h => ?_, fun h => ?_⟩
   · obtain ⟨a, b, Q, hab, hQ, hv⟩ := eC_attained P hα (C := {x : ℝ × ℝ | x.1 = 0}) (isClosed_eq continuous_fst continuous_const) ⟨(0, 0), rfl⟩
     have h1 := (huniq a b Q hQ (hv.trans (hmin.trans (min_eq_left h.le)).symm)).1
     have h2 : a = 0 := hab
     rw [h2, abs_zero] at h1
     exact abs_eq_zero.1 h1.symm
   · obtain ⟨a, b, Q, hab, hQ, hv⟩ := eC_attained P hα (C := {x : ℝ × ℝ | x.2 = 0}) (isClosed_eq continuous_snd continuous_const) ⟨(0, 0), rfl⟩
-    have h1 := (huniq a b Q hQ (hv.trans (hmin.trans (min_eq_right h.le)).symm)).2.1
+    have h1 := (huniq a b Q hQ (hv.trans (hmin.trans (min_eq_right h.le)).symm)).2
     have h2 : b = 0 := hab
     rw [h2, abs_zero] at h1
     exact abs_eq_zero.1 h1.symm

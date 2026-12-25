@@ -16,8 +16,7 @@ The proof differs from the paper's in its middle step; the statement is the pape
 * *Asymptotics* (`lem_ranktwo`). The tilt parameters come from `exists_good_tilt`; two distinct eigenvalues near
   the chosen points of the support exist with probability tending to one (`exists_two_eig_near`).
 
-The "in particular" clause needs `s > w'₋` (for `s ≤ w'₋` the set defining `R_q` is empty; the paper defines `R_q`
-only for `s ∈ (w'₋, w'₊)`).
+See `Limit/RankExtended` for the extended-real statement including empty feasible sets.
 
 **Status: proved** (no `sorry`).
 -/
@@ -2186,8 +2185,7 @@ open Matrix
 `P(Vᵀu₁ ∈ A_s, Vᵀu₂ ∈ A_s | Λ) ≥ e^{−p(I_q(m₊) + I_q(m₋) + ε)}`. In particular
 `liminf (1/p) log P(Vᵀu₁ ∈ A_s, Vᵀu₂ ∈ A_s | Λ) ≥ −R_q(s,q)` in probability, for `s ∈ (w'₋, w'₊)`.
 
-*Departure from the paper.* The "in particular" clause needs `s > w'₋` (for `s ≤ w'₋` the set defining `R_q` is
-empty and Lean's `sInf ∅ = 0`; in the paper `R_q = +∞` there and the clause is vacuous). The proof does not use
+See `Limit/RankExtended` for the empty-set case. The proof does not use
 Cauchy interlacing: the pair is realised as `w_± = c x̂₁ ± d b̂` from two independent Gaussian vectors (Gram–Schmidt),
 both are tilted jointly on two distinct eigen-directions near the condensation points, and the cross terms are
 `o(p)` by Chebyshev. -/

@@ -1354,9 +1354,9 @@ theorem prop_finiterank {α Cf : ℝ} {m : ℕ} {n p : ℕ → ℕ} (hα : 1 < �
     (hnm : ∀ j, m + 3 ≤ n j) (φ : ℝ → (Fin m → ℝ) → ℝ)
     (hφ : ∀ r > 0, ContinuousOn (φ r) {c | c ⬝ᵥ c ≤ 1})
     (U : ∀ j, Matrix (Fin (n j)) (Fin m) ℝ) (hU : ∀ j, (U j)ᵀ * U j = 1)
-    (η : ∀ j, Measure (Matrix (Fin (n j)) (Fin (n j)) ℝ)) (hη : ∀ j, IsHaarO (n j) (η j)) (Φ0 : ℝ)
+    (η : ∀ j, Measure (Matrix (Fin (n j)) (Fin (n j)) ℝ)) (hη : ∀ j, IsHaarO (n j) (η j)) (Φ0 : ℕ → ℝ)
     (ν : ∀ j, Measure (Mat (n j) 1 → ℝ))
-    (hν : ∀ j, ν j = (η j).map fun O y => if y = 0 then Φ0 else
+    (hν : ∀ j, ν j = (η j).map fun O y => if y = 0 then Φ0 j else
       (n j : ℝ) * φ (sqn y / n j) (fun a => ((U j)ᵀ * O * y) a 0 / √(sqn y)))
     (hinv : ∀ j, InvLaw (n j) 1 one1 Cf (ν j)) :
     let Λj := fun (x : ℝ) => ⨅ r ∈ Set.Ioo (wm α) (wp α), ((Iq α r : ℝ) : EReal) + jfr α φ x r
@@ -1382,7 +1382,7 @@ theorem prop_finiterank {α Cf : ℝ} {m : ℕ} {n p : ℕ → ℕ} (hα : 1 < �
   have hCf := Cf_nonneg hs hinv
   have hψ : ∀ j (x r : ℝ), 0 < r → psiN (ν j) x r = (η j).real {O | φ r (cO (U j) O) ≤ x} :=
     fun j x r hr => psi_eq (by have := hnm j; omega) (hν j)
-      (aemeas_F (by have := hnm j; omega) (by have := hnm j; omega) hφ (hU j) (hη j) Φ0) hr
+      (aemeas_F (by have := hnm j; omega) (by have := hnm j; omega) hφ (hU j) (hη j) (Φ0 j)) hr
   -- (a)
   have hA : ∀ r > 0, ∀ x x', x < x' → Jp p ν x' r ≤ jfr α φ x r ∧ jfr α φ x r ≤ Jm p ν x r :=
     fun r hr x x' hxx => ⟨fr_lower hα0 hs hnm hU hη φ hr (hφ r hr) hxx fun j => hψ j x' r hr,

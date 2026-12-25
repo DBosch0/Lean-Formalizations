@@ -271,10 +271,45 @@ lemma logZ_lip {M : ℕ} [Nonempty (Fin M)] (hp : 0 < p) {k τ a a' : ℝ} (hk :
 lemma sqn_orth {O : Matrix (Fin p) (Fin p) ℝ} (hO : Oᵀ * O = 1) (R : Mat p 1) : sqn (O * R) = sqn R := by
   rw [sqn, frob_eq_trace, transpose_mul, Matrix.mul_assoc, ← Matrix.mul_assoc Oᵀ, hO, Matrix.one_mul, ← frob_eq_trace, sqn]
 
+/-- With no innovation, the tilt is the minimum over the code in the root field. -/
+lemma logZtG_zero {M : ℕ} [Nonempty (Fin M)] (k A : ℝ) (g : Fin p → ℝ) (c : Fin M → Mat p 1) :
+    log (ZtG k A 0 g c) = -(k * √A) * ⨅ i, frob (Matrix.of fun r (_ : Fin 1) => g r) (c i) := by
+  let f := fun i => frob (Matrix.of fun r (_ : Fin 1) => g r) (c i)
+  have he : (⨆ i, -ip (fun r => √A * g r) (c i)) = -(√A * ⨅ i, f i) := by
+    have hg : ∀ i, ip (fun r => √A * g r) (c i) = √A * f i := by
+      intro i
+      simp only [ip, f, frob, Fin.sum_univ_one, Matrix.of_apply, Finset.mul_sum, mul_assoc]
+    simp_rw [hg]
+    refine le_antisymm (ciSup_le fun i => neg_le_neg (mul_le_mul_of_nonneg_left
+      (ciInf_le (Set.finite_range f).bddBelow i) (Real.sqrt_nonneg _))) ?_
+    obtain ⟨i,hi⟩ := exists_eq_ciInf_of_finite (f := f)
+    rw [← hi]
+    exact le_ciSup (Set.finite_range (fun i => -(√A * f i))).bddAbove i
+  simp only [ZtG, Real.sqrt_zero, zero_mul, add_zero, integral_const, probReal_univ, one_smul,
+    Real.log_exp, he, f]
+  ring
+
 /-- Bound for `log ZtG`. -/
-lemma logZtG_bdd {M : ℕ} [Nonempty (Fin M)] (hp : 0 < p) {k A0 τ2 : ℝ} (hk : 0 ≤ k) (hτ : 0 < τ2) (g0 : Fin p → ℝ)
+lemma logZtG_bdd {M : ℕ} [Nonempty (Fin M)] (hp : 0 < p) {k A0 τ2 : ℝ} (hk : 0 ≤ k) (hτ : 0 ≤ τ2) (g0 : Fin p → ℝ)
     {c : Fin M → Mat p 1} (hc : ∀ i, sqn (c i) = p) :
     |log (ZtG k A0 τ2 g0 c)| ≤ p * Bd k (√A0 * nrm g0 / √p) √τ2 := by
+  rcases hτ.eq_or_lt with hτ|hτ
+  · subst τ2
+    rw [logZtG_zero, abs_mul, abs_neg, abs_of_nonneg (mul_nonneg hk (sqrt_nonneg _))]
+    let G : Mat p 1 := Matrix.of fun r _ => g0 r
+    obtain ⟨i,hi⟩ := exists_eq_ciInf_of_finite (f := fun i => frob G (c i))
+    rw [← hi]
+    have hn : √(sqn G) = nrm g0 := by simp [sqn,frob,G,nrm,pow_two]
+    have h1 := abs_frob_le_sqrt G (c i)
+    rw [hn,hc] at h1
+    refine (mul_le_mul_of_nonneg_left h1 (by positivity)).trans ?_
+    have hp0 : 0 < (p:ℝ) := by positivity
+    have he : k * √A0 * (nrm g0 * √p) = p * (k * (√A0 * nrm g0 / √p)) := by
+      field_simp
+      ring_nf
+      rw [sq_sqrt hp0.le]
+    rw [he]
+    exact mul_le_mul_of_nonneg_left (by unfold Bd; exact ((le_add_of_nonneg_right (by positivity)).trans (le_add_of_nonneg_right (abs_nonneg _))).trans (le_add_of_nonneg_right one_pos.le)) hp0.le
   obtain ⟨O, hO, h⟩ := ZtG_rot (M := M) hp k A0 τ2 g0
   have hO2 : O * Oᵀ = 1 := mul_eq_one_comm.1 hO
   have h1 := h fun i => Oᵀ * c i
@@ -612,12 +647,12 @@ lemma measurable_logZtG {M : ℕ} (k A0 τ2 : ℝ) :
     Measurable fun x : (Fin M → Mat p 1) × (Fin p → ℝ) => log (ZtG k A0 τ2 x.2 x.1) :=
   ((measurable_ZtG k A0 τ2).comp measurable_swap).log
 
-lemma integrable_logZtG {M : ℕ} [Nonempty (Fin M)] (hp : 0 < p) {k A0 τ2 : ℝ} (hk : 0 ≤ k) (hτ : 0 < τ2)
+lemma integrable_logZtG {M : ℕ} [Nonempty (Fin M)] (hp : 0 < p) {k A0 τ2 : ℝ} (hk : 0 ≤ k) (hτ : 0 ≤ τ2)
     {c : Fin M → Mat p 1} (hc : ∀ i, sqn (c i) = p) : Integrable (fun g => log (ZtG k A0 τ2 g c)) (gaussPi p) :=
   (integrable_bdG hp k A0 τ2).mono' ((measurable_logZtG k A0 τ2).comp (measurable_const.prodMk measurable_id)).aestronglyMeasurable
     (ae_of_all _ fun g => logZtG_bdd hp hk hτ g hc)
 
-lemma integrable_logZtG_prod {M : ℕ} [Nonempty (Fin M)] (hp : 0 < p) {k A0 τ2 : ℝ} (hk : 0 ≤ k) (hτ : 0 < τ2) :
+lemma integrable_logZtG_prod {M : ℕ} [Nonempty (Fin M)] (hp : 0 < p) {k A0 τ2 : ℝ} (hk : 0 ≤ k) (hτ : 0 ≤ τ2) :
     Integrable (fun x : (Fin M → Mat p 1) × (Fin p → ℝ) => log (ZtG k A0 τ2 x.2 x.1)) ((codeMeas p M).prod (gaussPi p)) := by
   have := isProbabilityMeasure_shellUnif p
   refine ((integrable_bdG hp k A0 τ2).comp_snd (codeMeas p M)).mono' (measurable_logZtG k A0 τ2).aestronglyMeasurable ?_
@@ -626,7 +661,7 @@ lemma integrable_logZtG_prod {M : ℕ} [Nonempty (Fin M)] (hp : 0 < p) {k A0 τ2
 
 /-- `𝒫^sh_1` for a fixed code on the sphere and an inner set with value `ψ`. -/
 lemma Psh_gen {M : ℕ} [Nonempty (Fin M)] (hp : 0 < p) {S : Set (Mat n 1)} {ψ : Mat n 1 → ℝ} (hS : InnerVal S ψ)
-    (hψ : Measurable ψ) {A0 τ2 B0 κ : ℝ} (hκ : 0 < κ) (hτ : 0 < τ2) (hpos : ∀ h0, 0 < ZinG ψ κ B0 h0)
+    (hψ : Measurable ψ) {A0 τ2 B0 κ : ℝ} (hκ : 0 < κ) (hτ : 0 ≤ τ2) (hpos : ∀ h0, 0 < ZinG ψ κ B0 h0)
     (hm2 : Measurable (ZinG ψ κ B0)) (hi2 : Integrable (fun h : Fin n → ℝ => log (ZinG ψ κ B0 h)) (gaussPi n))
     {c : Fin M → Mat p 1} (hc : ∀ i, sqn (c i) = p) :
     Psh (n := n) (p := p) 1 S c (fun _ _ => 0) (two A0 (A0 + τ2)) (two B0 1) (two 0 κ) =
@@ -652,7 +687,7 @@ lemma Psh_gen {M : ℕ} [Nonempty (Fin M)] (hp : 0 < p) {S : Set (Mat n 1)} {ψ 
   simp
 
 /-- `𝒫^sh_1/n` in terms of the two averages. -/
-lemma PshPure_eq (hn : 0 < n) (hp : 0 < p) {γ A0 τ2 B0 κ : ℝ} (hκ : 0 < κ) (hτ : 0 < τ2)
+lemma PshPure_eq (hn : 0 < n) (hp : 0 < p) {γ A0 τ2 B0 κ : ℝ} (hκ : 0 < κ) (hτ : 0 ≤ τ2)
     (hi2 : Integrable (fun h : Fin n → ℝ => log (Zin κ B0 h)) (gaussPi n)) :
     PshPure γ n p A0 τ2 B0 κ = -κ⁻¹ * (((n : ℝ) / p)⁻¹ * I1 γ (κ * √((n : ℝ) / p)) A0 τ2 p + I2 κ B0 n) +
       κ / 2 * (A0 + τ2 - A0 * B0) := by
@@ -725,6 +760,6 @@ theorem lem_hiercode {α γ : ℝ} {n p : ℕ → ℕ} (hα : 1 < α) (hγ : 0 <
   rw [e] at hlim
   refine hlim.congr' ?_
   filter_upwards [hnt.eventually (I2_lim hB0 hκ one_pos)] with j h1
-  exact (PshPure_eq (hs.pos j).1 (hs.pos j).2 hκ hτ h1.1).symm
+  exact (PshPure_eq (hs.pos j).1 (hs.pos j).2 hκ hτ.le h1.1).symm
 
 end FrozenCGMT.Limit

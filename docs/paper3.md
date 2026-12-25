@@ -3,11 +3,7 @@
 <a id="paper-III"></a>
 # Paper III — The Limit of Non-Convex Gaussian Min–Max Problems: First Moments, the Spectrum, and Condensation
 
-**Status: complete.** Every rigorous claim of `paper3.tex` is stated and proved in Lean, in `FrozenCGMT/Limit/`, with no
-`sorry` and no custom axiom. Two kinds of cited results enter as explicit hypotheses:
-
-- Panchenko's synchronization theorem (`SyncFact`), in `thm_sympath`, `cor_kbounds` and `prop_cone` when `k > 1`;
-- two facts on the edge of the spectrum (`EdgeGap`, `EdgeStieltjes`), in `prop_rootcond_b` only.
+**Status.** The main proofs are in `Limit/`. The revised comparison uses `Cascade/SymPathNS` and `Cascade/NoSyncCor`. Lean proves the [edge estimates](#edge-estimates) directly for the Gaussian law and uses them in `prop_rootcond_b_gaussian` and the [joint replica results](#joint-replicas). At the auxiliary endpoint the proof averages over the Gaussian roots and the random code without spectral assumptions for both Gibbs sampling and hard minimisation.
 
 All files are imported by `FrozenCGMT.lean`, and `scratch/Axioms.lean` lists every claim. The table below gives the file of each.
 
@@ -15,6 +11,14 @@ Statements were transcribed from `paper3.tex` (the paper version, not `notes/pap
 follow the paper's labels (`thm:hierid` ↦ `thm_hierid`). Where one label holds several statements, the Lean name has
 a suffix (`prop_fixedcode_a`, `prop_fixedcode_b`), or there is a finite-`n` and an asymptotic version
 (`prop_fm_finite`, `prop_fm`).
+
+### Scope of the formal proofs
+
+- [HierTree](../FrozenCGMT/Limit/HierTree.lean) identifies the recursive averages with the random Ruelle tree for every strictly increasing finite grid at positive depth. [HierLandscape](../FrozenCGMT/Limit/HierLandscape.lean) averages the fixed and adaptive identities over any independent landscape with measurable, integrable entries.
+- [SpectralChoice](../FrozenCGMT/Limit/SpectralChoice.lean) gives a measurable rectangular SVD. [SpectralModel](../FrozenCGMT/Limit/SpectralModel.lean) constructs the independent Haar model of the Gaussian law. [SpectralIII](../FrozenCGMT/Limit/SpectralIII.lean) gives the conditional product law at all positive row dimensions under the independent Haar factorisation. [RankExtended](../FrozenCGMT/Limit/RankExtended.lean) includes the empty feasible set in the extended-real rate.
+- [Planted](../FrozenCGMT/Limit/Planted.lean) works in coordinates aligned with the planted directions. [PlantedRandom](../FrozenCGMT/Limit/PlantedRandom.lean) proves the almost-sure optimised upper bound for i.i.d. uniform codes, one per dimension. The edge upper bound follows from the pure-code limit.
+- [HierZero](../FrozenCGMT/Limit/HierZero.lean) computes the zero-variance pure-code limit and proves that allowing this endpoint leaves the infimum unchanged.
+- The [direct edge argument](#edge-estimates) supplies (E1) and (E2) for the Gaussian law. The stronger spacing and rigidity inputs to the alternative route remain unproved here. The [replica results](#joint-replicas) concern the two endpoints only.
 
 **What is excluded.** The conjectures (`conj:positivity`, `conj:hier`), the open problems (`prob:upper`, `prob:cube`,
 `prob:parisi`), the remarks, and every numerical claim. These include the tables, the strict inequalities
@@ -41,32 +45,28 @@ The headers of the files give the details. In brief:
   abstract model `UΔVᵀ` of `X` (`SVDModel`; `U`, `V`, `Δ` mutually independent, stated as `(U,V) ⊥ Δ` and
   `U ⊥ (V,Δ)`). Conditional probabilities given `𝔖 = σ(Δ, det U, det V)` are
   conditional expectations with respect to a `comap` σ-algebra.
+  `measurable_svd` selects a pair of orthogonal frames from a closed relation with compact fibres, including repeated singular values. `gaussian_svd` samples the resulting diagonal independently of two Haar frames and proves that recomposition has law `Xlaw`.
 - *Angular rates* take values in `EReal`, with `−(1/p) log 0 = +∞`.
-- *Nested Gibbs measures* (`Transport.lean`, `Hier.lean`) are Paper II's `Fnest`, `wt`, `avgPair` and `avgSame`.
+- *Nested Gibbs measures* (`Transport.lean`, `Hier.lean`) are Paper II's `Fnest`, `wt`, `avgPair` and `avgSame`. Both sides of the one-level lifted inequality and the Gaussian transport family are conditional on f. In particular the characteristic is built from conditional expectations. `prop_inner_feasible` gives the right derivative on a feasible ray, including singular B.
   Gaussian fields with a prescribed covariance are written `gaussCov C`, the law of `U D^{1/2} g`.
-- *Ruelle cascades* (`Hier.lean`) are written through their recursive representation. This is the recursion `Trec`
-  for the free energy, together with explicit two-replica averages (`cascPair`) over Gaussian paths in the tree.
-  That these agree with averages over a Ruelle probability cascade is classical (Panchenko's book, Thm 2.9) and is
-  not formalised.
-- *Cited results enter as hypotheses.* Panchenko's synchronization theorem is Paper II's `SyncFact`. `thm_sympath`
-  and `cor_kbounds` take it as a hypothesis. So does `prop_cone`, in the form `k = 1 ∨ SyncFact`.
+- *Ruelle cascades.* [CascadeLaw](../FrozenCGMT/Cascade/CascadeLaw.lean) proves the Poisson-tree log and pair identities with split masses ζⱼ₊₁ − ζⱼ. The uniform grid remains available for Paper V.
+  In [HierTree](../FrozenCGMT/Limit/HierTree.lean), `treeLog_eq` and `treePair_eq` identify the recursive free energy and pair law with the random tree. The paths agree up to the split and have independently tilted tails. `hierTreePair_eq` specialises this to the nested Gibbs weights.
+  [HierLandscape](../FrozenCGMT/Limit/HierLandscape.lean) interchanges the landscape and interpolation integrals while preserving the explicit finite-temperature error. It also integrates the original two-replica endpoint and proves the upper bound from an averaged sign.
+- The older array statements remain available in `Limit/SymPath` with their original hypotheses.
 - *Operator norms and `λ_min`* are replaced by Loewner bounds, as in Paper II.
-- *Departures from the paper* (each is noted in the docstring):
-  - `cor:kbounds` asks inner positivity for every net, which is at least as strong as the paper's hypothesis.
-  - `cor:hiersign` and `cor:hierad` fix the nets as explicit sequences of points.
+- *Formulation and proof choices*
+  - `cor_kbounds_nosync_selected` allows a choice of minimal nets for each size, temperature and mesh.
+  - `cor:hiersign` and `cor:hierad` fix the nets as explicit sequences of points. `cor_hierad` allows equal levels and a mesh converging to any admissible d, including constant meshes. The cost is 2d. [AdaptivePath](../FrozenCGMT/Limit/AdaptivePath.lean) constructs a measurable choice satisfying self-consistency at all times on every shell code. [AdaptiveLimits](../FrozenCGMT/Limit/AdaptiveLimits.lean) handles the temperature convention, the two limits and the infimum over tilts.
   - `prop:hierad` and `cor:hierad` take the rates continuous (`AdRates.cont`, `Continuous (B0 j code)`); the paper
     took them measurable before 2026-12-20 and now asks for continuity too (see "Proof of `prop:hierad`").
-  - In `Hier.lean` the infima over `τ²` are taken over `τ² > 0`.
+  - [HierZero](../FrozenCGMT/Limit/HierZero.lean) computes the zero-variance pure-code limit and proves that allowing this endpoint leaves the infimum unchanged.
   - `prop:rootcond` states the identities `m = B₀*`, `m_L = A₀*` and the condensation of near-minimal directions on
-    `e₁`. Its statements about the pair overlaps of the optimal cascade are not stated. It is split in two
+    `e₁`. The pair statements now have separate labels `prop:jointrep` and `prop:auxrep`. It is split in two
     (2026-12-20): `prop_rootcond_a` (the identities `B₀* = m`, `A₀* = w'₋m/s_q` below the window, proved, in
-    `HierSupInf.lean`) and `prop_rootcond_b` (the condensation clause, proved in `RootCond.lean` given the edge inputs).
-    The condensation clause needs more than the paper's proof gives (found 2026-12-21): `(u·e₁)² → m` for a bottom
-    eigenvector `e₁` requires `p(λ₂ − λ₁) → ∞` in probability. If the bottom gap were `O(1/p)`, the tilted measure would
-    put a positive fraction of the condensate on `e₂`. The true gap is of order `p^{−2/3}` (soft-edge fluctuations), but
-    that is an edge-of-spectrum input which is neither in the paper's proof nor in Mathlib. Resolved (2026-12-21) as for
-    `SyncFact` in Paper II: the inputs are the hypotheses `EdgeGap` and `EdgeStieltjes`, and the paper's proof now states
-    them as (E1)–(E2) with citations (see "Proof of `prop:rootcond`(b)").
+    `HierSupInf.lean`) and `prop_rootcond_b_gaussian` (the condensation clause in `EdgeEndpoints.lean`).
+    A gap of order 1/p could let the tilted measure put a positive fraction of the condensate on a
+    second eigenvector. The [direct count](#edge-estimates) gives a lower bound of order p^(−5/6)
+    with probability tending to one.
   - `lem_qradial` lives in `Limit/QRadial.lean`, not `Spectral.lean`: it needs the spectral law of `W'`
     (`Limit/SpecLaw.lean`), which imports `Spectral.lean`. The statement is the paper's. The proof of (b) differs
     in its details from the paper's: see "Proof of `lem:qradial`" below.
@@ -83,7 +83,7 @@ The headers of the files give the details. In brief:
     inequality `1 − a/2 ≤ (1 − a)^{1/2}` previously used in Step 3 goes the wrong way and was replaced by convexity of
     `u ↦ u^M` on `[0, ∞)` (`M ≥ 1`), and uniform integrability of `(V₁/n − v_n)_+` is established via the single-candidate
     upper bound `V₁ ≤ Φ₁(XR₁)`.
-  - `thm:hiersupinf` is split in two (2026-12-20): `thm_hiersupinf` is the variational statement (the sup–inf, the
+  - `thm:hiersupinf` is split in two (2026-12-20): `thm_hiersupinf_closed` is the variational statement (the sup–inf, the
     optimal parameters, and also `τ²_min > 0`), and `thm_hiersupinf_lim` is the clause `lim E V₁/n = √s_q`, which the
     paper derives from `prop:allcodes`(b). Since `prop_allcodes_b` needs distinct sizes, `thm_hiersupinf_lim`
     (`Limit/HierLim.lean`, 2026-12-21) argues along subsequences on which `p` is strictly increasing
@@ -93,9 +93,9 @@ The headers of the files give the details. In brief:
     Jensen's inequality over the code given `X` (`integral_log_le`), applied to `S₊ + e^{−λm}`. The slab sum stops at the
     first grid point `≥ 1` (`slab_pt`, `frozen_avg_bound`). `P(V₁ < m(x_q − η)) → 0` is `prop:allcodes`(a) averaged over
     the code (`pure_lower_tail`); the paper's proof now names this averaging step.
-  - `prop:plantedub` takes `ê`, `f̂` to be the first basis vectors. For deterministic codes this is no loss of
-    generality.
-  - `prop_fixedcode_b`, `thm_spread_random` and `prop_allcodes_b` (random codes, almost surely) assume that the sizes
+  - The planted model uses bases starting with the planted unit vectors. In these coordinates the residual noise is the lower-right Gaussian block.
+    [ResidualLaw](../FrozenCGMT/Limit/ResidualLaw.lean) proves the conditional distribution of the selected directions in those coordinates.
+  - `prop_fixedcode_b`, `thm_spread_random`, `prop_allcodes_b` and `Planted.random_upper` (random codes, almost surely) assume that the sizes
     `p_j` are distinct (`Function.Injective p`) and that each `code j` is a.e.-measurable. The paper indexes the codes
     by `p`, one code for each `p`, so distinct sizes are implicit there; `paper3.tex` now says so (2026-12-19). Without
     it the statements are false: `Sizes` lets a value of `p` repeat any finite number of times, and with independent
@@ -113,7 +113,7 @@ Bai–Yin theorem, Hoeffding, Chebyshev, Prokhorov, …) are not listed.
 | Claim | Lean | Uses (paper's proof) | Status |
 |---|---|---|---|
 | **`Limit/Setting.lean`** (sec:setting) | | | |
-| `lem:process` (The inner fields form a Gaussian process indexed by R) | `lem_process` | — | **proved** |
+| `lem:process` (The inner fields form a Gaussian process indexed by R) | `lem_process`, `process_rows_gaussian` | — | **proved** |
 | **`Limit/MP.lean`** (sec:remclass, sec:spectral) | | | |
 | `lem:mp` (A Marchenko–Pastur identity) | `lem_mp` | — | **proved** |
 | `lem:mpinv` (Inverse Stieltjes parametrisation) | `lem_mpinv` | — | **proved** |
@@ -134,21 +134,21 @@ Bai–Yin theorem, Hoeffding, Chebyshev, Prokhorov, …) are not listed.
 | **`Limit/Spectral.lean`** (sec:spectral) | | | |
 | `lem:qradial` (Quenched radial large deviations, all regimes) | `lem_qradial` | `lem:radial`, `prop:code`, `lem:mp` | **proved** (`Limit/QRadial.lean`) |
 | `prop:remclassq` (Random codes with invariant landscapes, all regimes) | `prop_remclassq` | `prop:remclass`, `lem:qradial`, `lem:radial` | **proved** (`Limit/RemClassQ.lean`) |
-| `prop:finiterank` (Finite-rank landscapes) | `prop_finiterank` | `prop:remclassq`, `prop:remclass` | **proved** (`Limit/FiniteRank.lean`) |
-| `thm:spectral` (Spectral first and second moment) | `thm_spectral_i` (**proved**, `Limit/SpectralI.lean`, bound with `n + p`, `c₀ = 1/96`), `thm_spectral_ii` (**proved**), `thm_spectral_iii` (**proved**, `Limit/SpectralIII.lean`, `n ≥ 2`) | `thm:secmom`; (i): coset concentration (`Limit/HaarConc.lean`); (iii): Haar measure (`Limit/Haar.lean`) | **proved** |
+| `prop:finiterank` (Finite-rank landscapes) | `prop_finiterank` (origin value indexed by size) | `prop:remclassq`, `prop:remclass` | **proved** (`Limit/FiniteRank.lean`) |
+| `thm:spectral` (Spectral first and second moment) | `thm_spectral_i` (**proved**, `Limit/SpectralI.lean`, bound with `n + p`, `c₀ = 1/96`), `thm_spectral_ii` (**proved**), `thm_spectral_iii`, `spectral_product`, `spectral_polar` (`Limit/SpectralIII.lean`), `measurable_svd`, `gaussian_svd` | `thm:secmom`; (i): coset concentration (`Limit/HaarConc.lean`); (iii): Haar measure (`Limit/Haar.lean`) | **proved** |
 | `cor:spectral` (Spectral identification) | `cor_spectral` | `thm:spectral`(i)–(ii), Gaussian concentration (`thm:secmom`(i)), operator-norm tail | **proved** (`Limit/CorSpectral.lean`) |
 | `prop:allcodes` (All spherical codes, every rate) | `prop_allcodes_a`, `prop_allcodes_cube`, `prop_allcodes_b` | `lem:qradial`, `thm:secmom` (the paper: `thm:spectral`, `cor:spectral`) | **proved** (`Limit/AllCodes.lean`) |
 | `lem:pairangle` (Pairs at a fixed angle, given the spectrum) | `lem_pairangle` | — | **proved** (`Limit/PairAngle.lean`) |
-| `lem:ranktwo` (Pairs given the spectrum: a lower bound) | `lem_ranktwo` | `lem:qradial`, `lem:pairangle` | **proved** (`Limit/RankTwo.lean`; joint tilt instead of interlacing; `R_q` clause for `s ∈ (w'₋,w'₊)`) |
+| `lem:ranktwo` (Pairs given the spectrum) | `lem_ranktwo`, `ranktwo_extended` | `lem:qradial`, `lem:pairangle` | **proved** (`Limit/RankTwo.lean`, `Limit/RankExtended.lean`) |
 | `thm:spread` (Spread codes, every rate) | `thm_spread` (**proved**, `Limit/Spread.lean`), `thm_spread_random` (**proved**) | `prop:allcodes`(a), `lem:qradial`, `cor:restricted`, `thm:secmom`, the proof of `lem:pairangle` (in the Gaussian model, `pairX`) | **proved** |
 | **`Limit/Edge.lean`** (end of sec:spectral) | | | |
 | `thm:edgeub` (Upper bound by edge conditioning) | `thm_edgeub` | `thm:hiersupinf` limit clause (`thm_hiersupinf_lim`, from `prop:allcodes`(b)) | **proved** (`Limit/Planted.lean`; statement only, not the edge route) |
-| `prop:plantedub` (Planted model, fixed codes) | `prop_plantedub` | `prop:fixedcode`(a) | **proved** (`Limit/Planted.lean`) |
+| `prop:plantedub` (Planted model, fixed codes) | `prop_plantedub`, `Planted.random_upper` | `prop:fixedcode` | **proved** (`Limit/Planted.lean`, `Limit/PlantedRandom.lean`) |
 | **`Limit/Cube.lean`** (sec:cube) | | | |
 | `thm:cubelm` (The hypercube: a local-minimum first moment) | `thm_cubelm` | — | **proved** (`Limit/CubeLM.lean`) |
 | `lem:lifted1` (One-level lifted Gordon inequality) | `lem_lifted1` | `thm:hierid`, `lem:interp` | **proved** |
 | `prop:cubelift` (A lifted lower bound for the hypercube) | `prop_cubelift` | `cor:hiersign`, `lem:lifted1`, `thm:secmom`, `cor:secmom` | **proved** |
-| `prop:cube1rsb` (The lifted bound is a 1RSB critical point) | `prop_cube1rsb` | — | **proved** |
+| `prop:cube1rsb` (The lifted bound is a 1RSB critical point) | `xlift_attained`, `cube1rsb_optimum`, `prop_cube1rsb` | — | **proved** |
 | `prop:cubesm` (A restricted second moment for the hypercube) | `prop_cubesm` | `thm:cubelm`, `cor:restricted` | **proved** (`Limit/CubeSM.lean`) |
 | **`Limit/Perceptron.lean`** (rem:perceptron ff.) | | | |
 | `prop:frozenkm` (Frozen functional and replica-symmetric entropy) | `prop_frozenkm` | — | **proved** |
@@ -162,27 +162,29 @@ Bai–Yin theorem, Hoeffding, Chebyshev, Prokhorov, …) are not listed.
 | `thm:path` (Path identity) | `thm_path` | `prop:deriv` | **proved** |
 | `def:c` (Weighted cross-overlap) | `wta`, `cta`, `def_c_wellposed` | — | **proved** |
 | `cor:bounds` (Upper and lower bounds from the speed) | `cor_bounds` | — | **proved** |
-| `thm:char` (Characteristic representation; k=1) | `thm_char` | `prop:deriv`, `def:c`, `cor:monotone` | **proved** |
+| `thm:char` (Characteristic representation; k=1) | `characteristic_iff`, `boundary_tail`, `char_boundary` and `thm_char` | `prop:deriv`, `def:c`, `cor:monotone` | **proved** |
 | `prop:fourpoint` (A four-point example) | `prop_fourpoint` | `def:c` | **proved** |
-| `prop:inner` (The L-side enrichment carries an inner term) | `prop_inner` | — | **proved** |
-| `thm:sympath` (Symmetric path identity; k\ge1) | `thm_sympath` | `thm:path` | **proved** modulo `SyncFact` (`Limit/SymPath.lean`; `thm_sympath'` for `k = 1` without it) |
-| `cor:kbounds` (Upper bounds for k\ge1) | `cor_kbounds` | `thm:sympath` | **proved** modulo `SyncFact` (`Limit/SymPath.lean`) |
-| `prop:cone` (Sign-constrained inner sets) | `prop_cone` | `thm:sympath`, `cor:kbounds` | **proved** (`k = 1`; `k > 1` modulo `SyncFact`; `Limit/SymPath.lean`) |
+| `prop:inner` (The L-side enrichment carries an inner term) | `prop_inner`, `prop_inner_feasible` | — | **proved** |
+| `thm:sympath` | `thm_sympath_nosync` | shared cascade | **proved** |
+| `cor:kbounds` | `cor_kbounds_nosync_selected` | shared cascade | **proved** |
+| `prop:cone` | `cor_kbounds_nosync_hull` | shared cascade | **proved** |
 | **`Limit/Hier.lean`** (sec:hier) | | | |
-| `thm:hierid` (Hierarchical identity) | `thm_hierid` | `lem:interp` | **proved** (`Limit/HierId.lean`) |
-| `cor:hierub` (Conditional glassy upper bound) | `cor_hierub` | `thm:hierid` | **proved** (`Limit/HierId.lean`) |
-| `lem:hiercode` (The shared-X functional of the pure code) | `lem_hiercode` | — | **proved** (`Limit/HierCode.lean`, `Limit/HierCodeFin.lean`) |
-| `thm:hiersupinf` (The sup–inf is the limit) | `thm_hiersupinf` (`Limit/HierSupInf.lean`), `thm_hiersupinf_lim` (`Limit/HierLim.lean`) | `lem:rootrep`, `prop:allcodes` | **proved** |
+| `thm:hierid` (Hierarchical identity) | `thm_hierid`, `thm_hierid_random` | `lem:interp` | **proved** (`Limit/HierId.lean`, `Limit/HierLandscape.lean`) |
+| `cor:hierub` (Conditional glassy upper bound) | `cor_hierub`, `cor_hierub_random` | `thm:hierid` | **proved** (`Limit/HierId.lean`) |
+| `lem:hiercode` (The shared-X functional of the pure code) | `lem_hiercode_closed` | — | **proved** (`Limit/HierZero.lean`, `Limit/HierCodeFin.lean`) |
+| `thm:hiersupinf` (The sup–inf is the limit) | `thm_hiersupinf_closed` (`Limit/HierZero.lean`), `thm_hiersupinf_lim` (`Limit/HierLim.lean`) | `lem:rootrep`, `prop:allcodes` | **proved** |
 | `prop:hiercoupled` (The shared-X functional of the coupled code) | `prop_hiercoupled` | `lem:hiercode`, `thm:hiersupinf` | **proved** (`Limit/HierCoup.lean`) |
 | `cor:hiersign` (The remainder of the pure code) | `cor_hiersign` | `thm:hierid`, `lem:hiercode`, `prop:allcodes`, `thm:hiersupinf` | **proved** (`Limit/HierSign.lean`) |
-| `prop:hierend` (The integrand at t=1) | `prop_hierend` | `thm:hierid` | **proved** |
+| `prop:hierend` (The integrand at t=1) | `prop_hierend`, `prop_hierend_random` | `thm:hierid` | **proved** |
 | `cor:hierend` (Wrong sign at t=1 for the pure code) | `cor_hierend` | `thm:hiersupinf` | **proved** |
-| `prop:hierad` (Adaptive identity) | `prop_hierad` | `thm:hierid` | **proved** (`Limit/HierAd.lean`; continuous rates) |
+| `prop:hierad` (Adaptive identity) | `prop_hierad`, `prop_hierad_random` | `thm:hierid` | **proved** (`Limit/HierLandscape.lean`; continuous rates) |
 | `lem:frozen` (Frozen soft minimum) | `lem_frozen_a` (`Limit/HierSupInf.lean`), `lem_frozen_b` (`Limit/HierLim.lean`) | `thm:hiersupinf`, `lem:rootrep`, `lem:qradial`, `prop:allcodes` | **proved** |
-| `cor:hierad` (Conditional adaptive upper bound) | `cor_hierad` | `prop:hierad`, `lem:frozen`, `lem:hiercode` | **proved** (`Limit/HierAdUp.lean`) |
-| `prop:rootcond` (The root is the condensate) | `prop_rootcond_a` (**proved**), `prop_rootcond_b` (**proved** given `EdgeGap`, `EdgeStieltjes`; `Limit/RootCond.lean`) | `lem:qradial`, `lem:mpinv`, `cor:hierend`, `thm:hiersupinf` | **proved** (condensation clause conditional on cited edge inputs; pair-overlap statements not stated) |
+| `cor:hierad` (Self-consistent path and adaptive upper bound) | `cor_hierad_exists`, `Adaptive.exists_path`, `cor_hierad`, `adaptive_entropy`, `adaptive_vanishing`, `adaptive_infimum`, `adaptive_sequence`, `adaptive_optimum` | `prop:hierad`, `lem:frozen`, `lem:hiercode` | **proved** (`Limit/AdaptivePath.lean`, `Limit/HierAdUp.lean`) |
+| `prop:rootcond` (The root is the condensate) | `prop_rootcond_a` (**proved**), `prop_rootcond_b_gaussian` (`Limit/EdgeEndpoints.lean`) | `lem:qradial`, `lem:mpinv`, `cor:hierend`, `thm:hiersupinf` | **proved** (one-word statement) |
+| `prop:jointrep` (Joint replicas at the original endpoint) | `Replica.original_pair_gaussian`, `original_weak_gaussian`, `mixed_joint`, `iterated_endpoint_gaussian` | `prop:rootcond`, `lem:frozen`, `cor:hierend` | Collision, conditional weak convergence and iterated remainder for the Gaussian ensemble, see [scope](#joint-replicas) |
+| `prop:auxrep` (Distinct blocks at the auxiliary endpoint) | `Replica.raw_conditioned`, `block_formula`, `joint_formula`, `auxiliary_pair`, `hard_auxiliary_pair` | `lem:hiercode`, `thm:hiersupinf` | Joint limit over both roots and code, see [scope](#joint-replicas) |
 
-Count: 58 labelled claims, and the definition `def:c`; all are proved.
+The map covers 60 labelled claims and the definition `def:c`. The two replica propositions have the scope below.
 
 ## Notes on the proofs
 
@@ -357,7 +359,7 @@ except for one step, and the paper's proof was simplified to match (2026-12-19).
 
 ### Proof of `thm:hierid` (2026-12-16)
 
-`thm_hierid` and `cor_hierub` are proved in `Limit/HierId.lean`, with no change to the statement.
+`thm_hierid` and `cor_hierub` in `Limit/HierId.lean` use the recursive two-replica law described [above](#scope-of-the-formal-proofs).
 The proof follows the paper. It reparametrises `t = sin²θ`, so the field is `sin θ u_X + f + Lin(sin θ γ₀ + cos θ γ₁) ξ`, and it differentiates `E T₀` in `θ`.
 - `Limit/HierRec.lean`: Lipschitz and differentiability theory of the recursion `Trec`, the tilted averages `Wavg`, the splice bridge (`Wavg_bridge`), Gaussian integration by parts along a path coordinate (`casc_ibp`) and in `X` (`Xlaw_ibp`).
 - `Limit/HierAlg.lean`: collecting the integration-by-parts terms into depth-cut kernels (`pointwise_family`), the bridge to `cascTerm` (`integral_Pi_V2`), and summation by parts into `ζ_{j+1} − ζ_j` together with `collect_shell` (`integral_total`).
@@ -429,11 +431,10 @@ sufficient, so the paper was not changed.
 - *Effective tilt.* `a_eff ∈ (0,1)` (`aeff_mem`). The iff compares the limits of `E V₁/n` (from `L¹`) and
   `E V₀^a/n`. `a_eff → ½` as `γ → 0` (`aeff_tendsto_half`).
 
-### Proof of `thm:sympath`, `cor:kbounds`, `prop:cone` (2026-12-20)
+### Earlier proof by outer perturbation (2026-12-20)
 
-All three are proved in `Limit/SymPath.lean`, the first two modulo `SyncFact`. The general form takes
-`k = 1 ∨ SyncFact` (`thm_sympath'`, `cor_kbounds'`), so `prop_cone` needs no synchronization for `k = 1`. The paper's
-proof (Steps 1–5) is followed. The paper needed no change. Details that the paper leaves implicit:
+All three are proved in `Limit/SymPath.lean`. For `k = 1` the skew term vanishes identically.
+For larger `k` the proof uses `Static.syncFact` internally. The following notes describe the earlier manuscript only.
 - *The perturbation.* Paper II's outer perturbation `Y_u = Σ_θ 2^{-(θ+1)} u_θ B_θ g` has variance up to `4/3`, while
   the statement asks for variance `≤ 1`. We use `½ Y_u + c_u z`, with one shared standard Gaussian `z` and
   `c_u² = 1 − ¼ Var Y_u`, so every variance is exactly `1` (`Yst`, `law_Yst`). It does not change the outer
@@ -448,7 +449,7 @@ proof (Steps 1–5) is followed. The paper needed no change. Details that the pa
   `0` by Paper II's `mgordon_step4` at each fixed `t` (the GG identity at a fixed time is `gg_slot_t`). Dominated
   convergence in `t` and then in `u` gives `skew_vanish`. For `k = 1` the skew part is identically `0`.
 - *Assembly.* `size_bound` collects the net error `δ (E_net(Â) + E_net(Â₀))`, the modulus term, the perturbation, the
-  skew term and the entropy `epsBM`. `thm_sympath'` takes `C = max(C_L, C_R, 2C_m, 2, k(2 + 1/α))` and sets
+  skew term and the entropy `epsBM`. `thm_sympath` takes `C = max(C_L, C_R, 2C_m, 2, k(2 + 1/α))` and sets
   `ρ_j = max(0, |E_j| − C(δ + ϖ(δ) + log(C/δ)/β))`. The rate `τ_n = n^{3/8}` is `a8(n)³` (`a8_cube`).
 - *`cor:kbounds`.* Given the outer replicas, the inner average of the symmetric bracket is
   `⟨sym(σ_Rᵀσ_{R'})/n − Λ, sym Γ_R − Q_R⟩_F` (`sum_om_frob`). On the diagonal `R = R'` this is `0` by the shell.
@@ -463,8 +464,8 @@ proof (Steps 1–5) is followed. The paper needed no change. Details that the pa
 - *Continuous rates.* `AdRates` now asks for continuous rates (field `cont`, formerly `meas`), and `cor_hierad` asks for
   `Continuous (B0 j code)`. With measurable rates the profiles are only absolutely continuous. The coefficients
   `√(a_l − a_{l−1})` etc. are then not obviously absolutely continuous, so the paper's "as for `thm:hierid`" does not
-  give the derivative. The only use (`cor:hierad`) has continuous rates, since the paper obtains them from
-  Cauchy–Lipschitz. The paper and the notes were updated (`app:adaptive`).
+  give the derivative. For `cor:hierad`, [AdaptiveOverlap](../FrozenCGMT/Limit/AdaptiveOverlap.lean) proves joint continuity and the unit-interval bound by conditioning on the root.
+  [AdaptivePrimitive](../FrozenCGMT/Limit/AdaptivePrimitive.lean) applies [compact fixed points and measurable selection](../FrozenCGMT/Limit/AdaptiveFixed.lean) to the primitive. The covariance sign needed to remove the remainder is still conditional.
 - *The argument.* The `sin²θ` reparametrisation of `thm:hierid` is specific to linear profiles. Instead, `E T₀` is
   differentiated directly in `t`. The coefficients are `√t` for `u_X` and `√v` for each increment `v`.
   - A non-negative `C¹` function `v` has `(√v)' = v'/(2√v)` where `v > 0`, and `(√v)' = 0` where `v ≡ 0` nearby (`Reg`,
@@ -526,8 +527,7 @@ original one; the proofs in `paper3.tex` and `notes/paper3_notes.tex` were rewri
   `IsHaarO.right` (likewise for `SO`) derive invariance under transposition and right multiplication by a Fubini
   argument (`map_transpose_of_leftInv`): `∫∫ 1_B(Vᵀ… )` is computed both ways on `η ⊗ η`.
 
-`thm_spectral_iii` is proved in `Limit/SpectralIII.lean`, in the form stated in `Spectral.lean`, with one added
-hypothesis, `2 ≤ n`.
+`thm_spectral_iii` holds for all n ≥ 1 and p ≥ 3 in `Limit/SpectralIII.lean`.
 
 - *Orbit averaging* (`orbit_avg`). For `η` Haar on `O(m)`, `m ≥ 2`, a weight `c(det O)` and `Ψ ≥ 0`,
   `∫ c(det O) Ψ(Oy) dη = (∫ c(det O) dη) · E_θ Ψ(|y|θ)`. The inner integral is invariant under `y ↦ Qy`, `Q ∈ SO(m)`
@@ -541,10 +541,7 @@ hypothesis, `2 ≤ n`.
 - *Conclusion.* `G(Δ)` satisfies the defining identity of `P_𝔖(A)` on every `𝔖`-set
   (`ae_eq_condExp_of_forall_setIntegral_eq`). `G(UΔVᵀ) = G(Δ)` for orthogonal `U`, `V` (`Gang_orth`), which gives
   the stated right-hand side.
-- *Difference from the paper.* The paper's statement covers every `n`; its proof uses `n ≥ 2` (transitivity of
-  `SO(n)`). The case `n = 1` holds by sign symmetry (`u ↦ −u`). This argument is now in the proof in both
-  `paper3.tex` and the notes, but it is not formalised. Every application takes `n = αp → ∞`. As in the
-  Formulation note, only the "Hence" form of (iii) is stated: the independence of `θ` and `|XR|` is not stated separately.
+- *Sign and polar law.* At n = 1 a rotation on the right sends R to −R and preserves the determinant. Averaging the two signs gives the uniform law on the zero-sphere. `spectral_product` tests the conditional law against arbitrary Borel sets. `spectral_polar` proves independence of the radius and the uniform direction in that product representation.
 
 ### `thm:spectral` (i): concentration given the spectrum (2026-12-21)
 
@@ -596,6 +593,7 @@ hypothesis, `2 ≤ n`.
   `√(1−m+δ)`-Lipschitz in `Y`, and `prop:fixedcode`(a) (convergence in probability and of the mean, `Y ≥ 0`) gives
   `Y → √s_{γ'}` in `L¹`. The paper's proof stopped at the bound in probability; the expectation step is now in the
   paper too.
+- **Random planted codes.** `mask_law` conditions on the entire selection mask. [ResidualTp](../FrozenCGMT/Limit/ResidualTp.lean) integrates a summable failure bound uniform in the count. [ResidualCount](../FrozenCGMT/Limit/ResidualCount.lean) proves the almost-sure count exponent γ − C(√a) on [a,a+2δ]. `Planted.random_upper` uses the two-phase identity with residual level max(s_q,y_*) and lets δ decrease along a countable sequence. No independence across dimensions is needed.
 
 ### Proof of `prop:finiterank` (2026-12-21)
 
@@ -624,10 +622,7 @@ used in the paper's proof of (a).
 
 ### Proof of `lem:ranktwo` (2026-12-21)
 
-`Limit/RankTwo.lean`, theorem `lem_ranktwo`; no `sorry`. The statement is the paper's, except that the
-"in particular" clause assumes `s ∈ (w'₋, w'₊)`; the paper only says `s < w'₊`. For `s ≤ w'₋` the set that defines
-`R_q` is empty. In the paper `R_q = +∞` there, but Lean's `sInf ∅ = 0`, so the clause would be false. The proof does
-not use the paper's interlacing step.
+`Limit/RankTwo.lean` proves `lem_ranktwo` by a joint tilt on the open interval. `Limit/RankExtended.lean` gives `ranktwo_extended` for all s below the upper edge. Its scaled log is −∞ at zero probability and its rate is +∞ on an empty feasible set.
 
 - **Reduction to a Gaussian pair** (`haar_pair_ge`, `p ≥ 3`). The pair probability `g(w₁,w₂)` depends only on the
   angle (`SO(p)` invariance, as in `lem:pairangle`). Take `z₁, z₂` i.i.d. standard Gaussian and `x_i = z_i/|z_i|`.
@@ -654,14 +649,13 @@ not use the paper's interlacing step.
 
 ### Proof of `prop:rootcond`(b) (2026-12-21)
 
-`Limit/RootCond.lean`, theorem `prop_rootcond_b`; no `sorry`, standard axioms only. The statement is the former stub
-plus two hypotheses, which are cited inputs and are not formalised (as `SyncFact` is in Paper II):
+`Limit/RootCond.lean`, theorem `prop_rootcond_b`; no `sorry`, standard axioms only. The theorem takes the two hypotheses below. Their derivation is in [edge estimates](#edge-estimates).
 
 - `EdgeGap α n p`: for every `C > 0`, with probability `→ 1` some index `k₁` has `d_{k₁} + C log p / p ≤ d_k` for all
   `k ≠ k₁` (the bottom eigenvalue is simple, with a gap much larger than `log p / p`);
 - `EdgeStieltjes α n p`: `p⁻¹ Σ_{k ≠ k₁} 1/(d_k − d_{k₁}) → 𝖦(w'₋)` in probability at the bottom index `k₁`.
 
-Both follow from soft-edge rigidity and the Tracy–Widom scale `p^{−2/3}` (Feldheim–Sodin 2010, Pillai–Yin 2014).
+The direct proof in Appendix A.8 uses an integration by parts identity at a spectral parameter that moves with the minimum.
 `λ₁ → w'₋` is proved (`edge_low`, `exists_eig_near`). The paper's proof now names these inputs as (E1)–(E2).
 
 - **Eigenbasis** (`range_eigs_smul`, `frob_Oev_sq`, `event_eq`). The `sInf` of the eigenvalues in the statement is
@@ -679,12 +673,72 @@ Both follow from soft-edge rigidity and the Tracy–Widom scale `p^{−2/3}` (Fe
   `P(W ∩ D) ≤ ε P(W)` holds for `p` large.
 
 <a id="paper-III-future"></a>
-## Changes to consider in the paper
+## Revised symmetric path
 
-Noted while formalising Paper V (2026-12-23). The paper has not been edited.
+The transport identity uses time 1−t in Paper V, depth p, variance p^(−1/2), and equal inverse temperatures. Conditional on the common inner field and outer replicas, the inner means are unchanged. The new statement concerns replicas sharing a prefix. It makes no claim that these are the original independently perturbed replicas. Inner positivity remains an assumption. For the cone case the convex hull of each inner set lies in the cone.
 
-These changes rest on `lem:skew_vanish` and `cor:kbounds_nosync` of Paper V. Both have a written proof in `paper5.tex`, but in Lean they
-are still stubs. Wait for the Lean proofs before changing the status of a claim.
+### Edge estimates
 
-- **`thm:sympath`, `cor:kbounds`, `prop:cone` for `k > 1`.** `thm:sympath_nosync` and `cor:kbounds_nosync` give these results without
-  `fact:sync`. In Lean they would lose the hypothesis `SyncFact`. Inner positivity is still assumed.
+These modules use `FrozenCGMT.Limit`. The conclusions concern the original `Xlaw`, with the squared singular values divided by the limiting aspect α.
+
+**Direct Gaussian proof (Appendix A.8).** [EdgeUniform](../FrozenCGMT/Limit/EdgeUniform.lean) proves `Edge.gaussian_sparse` and `Edge.gaussian_inputs` from α > 1 and `Sizes α n p` alone. With probability tending to one the number of other eigenvalues within t of any bottom eigenvalue is at most K p t^(6/5), simultaneously for all t ≥ 0. [EdgeInputs](../FrozenCGMT/Limit/EdgeInputs.lean) converts this to (E1) and (E2).
+
+1. `EdgeBottom`, `EdgeMoving`, `EdgeDifferential` and `EdgeDivergence` differentiate the resolvent field at the minimum minus t. `EdgeGrowth`, `EdgeStein`, `EdgeSource` and `EdgeCoordinate` justify Gaussian integration by parts. [EdgeLoop](../FrozenCGMT/Limit/EdgeLoop.lean) proves `loop_equation`, including the derivative of the moving minimum.
+2. `EdgeSplit`, [EdgeBarrier](../FrozenCGMT/Limit/EdgeBarrier.lean) and `EdgeTest` compare the traces after removing one minimum at shifts p^(−2) and r². `EdgeGordon` and `EdgeRare` control a low minimum using the finite aspect n/p.
+3. For r = k^(−10) and p ≥ k^48, `EdgeCharge`, `EdgeNeighbours` and [EdgeGrid](../FrozenCGMT/Limit/EdgeGrid.lean) give a summable O(k^(−2)) probability bound. The final cell includes all widths down to zero. [EdgeFixed](../FrozenCGMT/Limit/EdgeFixed.lean) uses the Marchenko–Pastur law for each fixed cell. Dominated convergence and rescaling by α finish the proof in `EdgeUniform`.
+
+**Additional results.** In [EdgeSimple](../FrozenCGMT/Limit/EdgeSimple.lean), [EdgeDensity](../FrozenCGMT/Limit/EdgeDensity.lean), `simple_dW_ae` proves almost-sure simplicity of the entire spectrum for n ≥ p > 0. The determinant of the matrix of power traces is the squared Vandermonde determinant. A rectangular diagonal example makes it nonzero. On each affine line through that example its zeros form a finite set. Fubini, translation and scaling give the volume-null result, which passes to the Gaussian law. This rules out ties without giving a rate for small positive spacings.
+
+In [EdgeResolvent](../FrozenCGMT/Limit/EdgeResolvent.lean), `edgeStieltjes_lower` proves that the probability of falling below the target by any fixed ε > 0 tends to zero for α > 1 and arbitrary `Sizes`. Write w for the limiting lower edge and T(z) for the empirical trace of the resolvent divided by p. On the event |λ₁ − w| ≤ δ/2, the singular sum is bounded below by 2T(w − 3δ) − T(w − δ). The combined kernel is nonpositive at the minimum, even for ties. Both fixed traces converge by `emp_conv`, and `mpG_left` handles δ decreasing to zero.
+
+**Alternative route via spacing and rigidity.**
+
+1. [EdgeSpacing](../FrozenCGMT/Limit/EdgeSpacing.lean) proves `PositiveSpacingLimit.gap` via the closed-set inequality for weak convergence. The limit of p^(2/3)(λ₂ − λ₁) must give zero mass to (−∞, 0]. This suffices for the p^(−3/4) lower bound with high probability and hence (E1).
+2. [EdgeClassical](../FrozenCGMT/Limit/EdgeClassical.lean), [EdgeRigidity](../FrozenCGMT/Limit/EdgeRigidity.lean) prove the uniform upper bound K s^(3/2) for the Marchenko–Pastur mass within s of the moving lower edge, with a change of constant K. At q = n/p, `EdgeRigidity` allows a common error of order oₚ(p^(−3/5)) in the eigenvalues rescaled by α/q. It requires an upper bound on the minimum and lower quantile bounds at ranks r starting at zero. `EdgeRigidity.bulk` yields separation of order (r/p)^(2/3) above rank p^(1/10).
+3. [EdgeRanks](../FrozenCGMT/Limit/EdgeRanks.lean), [EdgeCrowding](../FrozenCGMT/Limit/EdgeCrowding.lean), [EdgeInputs](../FrozenCGMT/Limit/EdgeInputs.lean) combine the two scales. The split at p^(1/10) allows a weaker rigidity hypothesis than the paper’s split at p^(1/12). The number of other eigenvalues at distance at most t from the minimum is bounded by K p t^(6/5) simultaneously for all t ≥ 0. A dyadic sum gives a bound of 64 K u on the normalised inverse-gap sum within u^5. Away from this interval a fixed resolvent controls the upper tail. `SparseEdge.inputs` therefore gives both (E1) and (E2) directly from the counting estimate.
+
+The alternative route still assumes `PositiveSpacingLimit` and `EdgeRigidity`. Neither is needed by [EdgeEndpoints](../FrozenCGMT/Limit/EdgeEndpoints.lean).
+
+### Joint replicas
+
+The modules below use the namespace `FrozenCGMT.Limit.Replica`. At sequence index `j`, the band argument uses `dimB j = p j − 1` bulk coordinates. The column counts can repeat or skip values. The inverse temperature is called `β` in the collision theorem and `λ` in the manuscript. The inner level is already at zero temperature.
+
+| Step | Proof in Lean | Inputs and scope |
+|---|---|---|
+| Energy selection | [ReplicaSelection](../FrozenCGMT/Limit/ReplicaSelection.lean), `energy_tail` | Finite exponential bound against the partition sum at the smaller inverse temperature. The entropy argument below also controls the mean absolute deviation. |
+| Uniform angular estimate | [Replica](../FrozenCGMT/Limit/Replica.lean), `peak_tail`, `window`, `select_window`, `gibbs_condensation` | A buffer below the energy band lets the layer-cake argument handle every level of the decreasing weight. The conclusion controls root mass and the maximum squared bulk coordinate together. |
+| Spectral data | [ReplicaLimit](../FrozenCGMT/Limit/ReplicaLimit.lean), `spectralBand`, `selected_record`, `compact_test` | Deterministic edge convergence, gap times dimension dominating every multiple of log dimension, convergence of the mean inverse spacing and diverging buffer width in extensive units give the band estimates. `Selection` encodes the one-word distribution and energy localisation. |
+| Collision | [Replica](../FrozenCGMT/Limit/Replica.lean), `stein_weight`, and [JointReplica](../FrozenCGMT/Limit/JointReplica.lean), `collision_bound`, `collision`, `collision_vanish` | The site measure includes the multiplicity of the marked word. It has a standard normal bottom coordinate independent of the other data. The weight is the actual logistic expression conditional on those data. Normalisation and integrability are explicit in `Regular`. |
+| Joint law | [JointReplica](../FrozenCGMT/Limit/JointReplica.lean), `spin_sq`, `pair_mse`, `joint_mse`, `distinct_limit`, `endpoint_limit`, and [ReplicaLimit](../FrozenCGMT/Limit/ReplicaLimit.lean), `prop_jointrep`, `signed_tests` | The two squared errors use the same coordinate signs. The off-diagonal mass tends to κ/λ, so division is justified. The conditional mean-square limit yields the symmetric two-atom law for Lipschitz tests after disintegration on the fair root sign. The λ-weighted kernel tends to 2κAB for a fixed last level. |
+| Auxiliary blocks | [ReplicaSelection](../FrozenCGMT/Limit/ReplicaSelection.lean) and [ReplicaLimit](../FrozenCGMT/Limit/ReplicaLimit.lean), `auxiliary_limit` | Given a leaf probability majorant, a vanishing largest typical weight and vanishing weighted exceptional masses, the diagonal probability and the expected nonnegative pair error vanish. |
+| Original code and spectrum | [ReplicaEnsemble](../FrozenCGMT/Limit/ReplicaEnsemble.lean), `marked_code`, `orig_collision`, `orig_spectral`, `mix_normalised` | Marking one of the m+1 i.i.d. words leaves m competitors. The first and second moments of the conditional logistic weight give the selected law and collision probability. Rotation and Gaussian normalisation give the Rayleigh quotient. |
+| Identification of the site | [ReplicaRadius](../FrozenCGMT/Limit/ReplicaRadius.lean), [ReplicaRecord](../FrozenCGMT/Limit/ReplicaRecord.lean), [ReplicaSite](../FrozenCGMT/Limit/ReplicaSite.lean) | `radial_mean` applies to homogeneous directional tests. `of_weight` constructs the record distribution. `matrix_regular`, `Frame.bottom`, `Frame.score_law` and `ensemble_diagonal` verify the finite identities at a positive minimum eigenvalue. |
+| Collision limit for the original ensemble | [ReplicaConditional](../FrozenCGMT/Limit/ReplicaConditional.lean), `conditional_diagonal`, and [ReplicaAverage](../FrozenCGMT/Limit/ReplicaAverage.lean), `average_good`, `orig_limit` | For every matrix sequence in the given good sets, a spectral band and energy localisation yield the conditional limit. Boundedness and vanishing probability of the complements give the limit of `orig0` with the diagonal indicator. `collision_vanish` applies as λ decreases to κ. |
+| Poisson cascade | [ReplicaMarks](../FrozenCGMT/Limit/ReplicaMarks.lean), `poisson_marking`, `distinct_marks`, `separation_pos` | For diffuse marks and 0 < ζ < 1, the unnormalised law on distinct leaves equals a positive factor depending only on ζ times the product of the tilted laws. This suffices to remove the conditioning bias without evaluating the factor. |
+| Gaussian outer field | [ReplicaOuter](../FrozenCGMT/Limit/ReplicaOuter.lean), `Outer.cascade_pair`, `selected_index`, `probabilities`, and [ReplicaOuterLimit](../FrozenCGMT/Limit/ReplicaOuterLimit.lean), `Outer.outer_limit` | For an inner factor with specified normalised tilt and an affine Gaussian outer field, the two tilted factors separate. The index law integrates the Gibbs probabilities against the outer tilt. Gaussian moments bound the probability of a repeated index or an atypical right overlap under explicit rate assumptions. |
+| Original overlaps | [ReplicaOrbit](../FrozenCGMT/Limit/ReplicaOrbit.lean), [ReplicaAxes](../FrozenCGMT/Limit/ReplicaAxes.lean), [ReplicaPair](../FrozenCGMT/Limit/ReplicaPair.lean), [ReplicaMarginal](../FrozenCGMT/Limit/ReplicaMarginal.lean), [ReplicaLoss](../FrozenCGMT/Limit/ReplicaLoss.lean), [ReplicaOff](../FrozenCGMT/Limit/ReplicaOff.lean), [ReplicaSigned](../FrozenCGMT/Limit/ReplicaSigned.lean), `orbit_test`, `meanK_orbit`, `code_record`, `pair_loss`, `orig_joint_limit` | Reflect the first distinct word in the eigenbasis. The same signs act on both overlaps, and the marginal error bound survives integration against the actual code. Normalising by the off-diagonal probability gives the symmetric two-atom law for bounded Lipschitz tests. |
+| Selected energy | [ReplicaEnergy](../FrozenCGMT/Limit/ReplicaEnergy.lean), [ReplicaBand](../FrozenCGMT/Limit/ReplicaBand.lean), `gibbs_excess`, `selected_energy`, `shrinking_window`, `spill_ray` | Relative entropy at a smaller inverse temperature, the frozen free energy and the minimum lower tail give mean absolute convergence. Two applications of Markov’s inequality control the conditional mass outside a shrinking window under Xlaw. |
+| Original endpoint | [ReplicaSpectral](../FrozenCGMT/Limit/ReplicaSpectral.lean), [ReplicaEdge](../FrozenCGMT/Limit/ReplicaEdge.lean), `original_spectral_limits`, `below_us`, `optimal_original`, `original_edge_limits` | Intersect the spectral sets with the energy sets, choose a buffer of width 1/√j and apply spectralBand. The collision limit and conditional joint law use the paper’s optimal A, B and κ. |
+| Inner Gaussian tilt | [ReplicaInner](../FrozenCGMT/Limit/ReplicaInner.lean), [ReplicaTilt](../FrozenCGMT/Limit/ReplicaTilt.lean), [ReplicaAngular](../FrozenCGMT/Limit/ReplicaAngular.lean), [ReplicaLeft](../FrozenCGMT/Limit/ReplicaLeft.lean), [ReplicaPhysical](../FrozenCGMT/Limit/ReplicaPhysical.lean), `inner_gap`, `inner_tail`, `inner_concentration`, `transverse_pair`, `left_concentration`, `physical_left` | The midpoint rate gap yields exponential concentration. The transverse second moment is at most 1/(n−1) for n > 1. The left observable equals the normalised inner product of the shifted fields. |
+| Outer large deviations | [ReplicaCaps](../FrozenCGMT/Limit/ReplicaCaps.lean), [ReplicaFree](../FrozenCGMT/Limit/ReplicaFree.lean), [ReplicaMass](../FrozenCGMT/Limit/ReplicaMass.lean), `cap_moment`, `normalizer_lower`, `boosted_totals` | A two-direction spherical exponential moment controls both exceptional sums. The hard maximum supplies the normaliser lower bound. |
+| Selected indices | [ReplicaTransverse](../FrozenCGMT/Limit/ReplicaTransverse.lean), [ReplicaRight](../FrozenCGMT/Limit/ReplicaRight.lean), [ReplicaGood](../FrozenCGMT/Limit/ReplicaGood.lean), [ReplicaOptimal](../FrozenCGMT/Limit/ReplicaOptimal.lean), `transverse_bound`, `right_good`, `right_concentration`, `auxiliary_optimal` | For deterministic root norm ratios tending to one, the conditional probability of a repeated index or an atypical right overlap tends to zero in code probability. The same theorem gives left concentration at the optimal parameters. |
+| Gaussian cascade | [ReplicaLeaves](../FrozenCGMT/Limit/ReplicaLeaves.lean), [ReplicaConditioned](../FrozenCGMT/Limit/ReplicaConditioned.lean), `gaussian_leaves`, `gaussian_conditioned`, `sampled_right` | Conditioning on distinct leaves gives a product of the tilted laws. Integrating the two sampled indices yields the right error probability. |
+| Spectral sets | [ReplicaTypical](../FrozenCGMT/Limit/ReplicaTypical.lean), [ReplicaSets](../FrozenCGMT/Limit/ReplicaSets.lean), [ReplicaPaths](../FrozenCGMT/Limit/ReplicaPaths.lean), `diagonal_sets`, `edge_data`, `typical_sets`, `typical_path` | Take measurable hulls of the bad events and choose increasing tolerances for the gap and decreasing tolerances for the edge and inverse spacing. Correct the eigenvalue scale from α to n/p and the bulk normalisation from p to p−1. A finite prefix can be replaced by square matrices and singleton identity sets without changing the limits. |
+| Original Gibbs limits | [ReplicaOriginal](../FrozenCGMT/Limit/ReplicaOriginal.lean), [ReplicaEndpoint](../FrozenCGMT/Limit/ReplicaEndpoint.lean), `original_pair`, `mixed_target`, `mixed_joint`, `remainder_eq`, `iterated_endpoint` | The clipped product test agrees almost surely with the physical mixed overlap. Specialising cor_hierend to one level gives the finite remainder. Taking the dimension limit first and then β ↓ κ gives collision probability zero and scaled remainder 2κAB. |
+| Random radii | [ReplicaRoots](../FrozenCGMT/Limit/ReplicaRoots.lean), [ReplicaLeftRoot](../FrozenCGMT/Limit/ReplicaLeftRoot.lean), [ReplicaRightRoot](../FrozenCGMT/Limit/ReplicaRightRoot.lean), `gaussian_average`, `innerFail_meas`, `left_root_limit`, `right_root_limit` | Gaussian norm concentration transfers the deterministic sequence estimates to integrated errors. The right error includes a repeated word and is first averaged over the spherical code. |
+| Return to the original coordinates | [ReplicaRotate](../FrozenCGMT/Limit/ReplicaRotate.lean), [ReplicaOuterRotate](../FrozenCGMT/Limit/ReplicaOuterRotate.lean), `rotate_law`, `raw_align`, `index_rotate`, `outer_align` | Rotate the shifted inner field and its tilted measure. Rotate the code and the leaf noise together for the outer index probabilities. The argument includes a zero root and needs no measurable choice of rotation. |
+| Joint auxiliary law | [ReplicaRawLeaves](../FrozenCGMT/Limit/ReplicaRawLeaves.lean), [ReplicaBlock](../FrozenCGMT/Limit/ReplicaBlock.lean), [ReplicaAuxiliary](../FrozenCGMT/Limit/ReplicaAuxiliary.lean), `raw_conditioned`, `raw_sample`, `block_formula`, `joint_formula`, `auxiliary_pair` | The distinct-block mass is constant in the roots and code. The conditioned law is the square of the product tilt. The probability of a repeated index or either overlap error tends to zero after integrating both Gaussian roots and the code. |
+| Conditional probability measure | [ReplicaLaw](../FrozenCGMT/Limit/ReplicaLaw.lean), [ReplicaWeak](../FrozenCGMT/Limit/ReplicaWeak.lean), `off_mass`, `off_integral`, `tests_weak`, `original_weak` | Push the off-diagonal Gibbs weights through the original overlap map and normalise by their total mass. That mass tends to κ/λ > 0, so the zero-mass fallback is eventually irrelevant. Mathlib’s Lipschitz criterion yields weak convergence to equal masses at (A,B) and (−A,−B). |
+| Hard winner | [ReplicaWinner](../FrozenCGMT/Limit/ReplicaWinner.lean), [ReplicaHardIndex](../FrozenCGMT/Limit/ReplicaHardIndex.lean), [ReplicaHardRoot](../FrozenCGMT/Limit/ReplicaHardRoot.lean), `winner_max`, `hard_probs`, `winner_concentration`, `hard_root_limit` | Select the least maximiser after reversing the field signs. The tilted winner probabilities obey the same first-moment bound with the hard maximum as normaliser. The outer bound integrates the code and root. |
+| Hard distinct blocks | [ReplicaHardLeaves](../FrozenCGMT/Limit/ReplicaHardLeaves.lean), [ReplicaHardBlock](../FrozenCGMT/Limit/ReplicaHardBlock.lean), [ReplicaHardLimit](../FrozenCGMT/Limit/ReplicaHardLimit.lean), `hard_conditioned`, `winner_pair`, `hard_block_formula`, `hard_joint_formula`, `hard_auxiliary_pair` | The Poisson tilt of the largest Boltzmann factor gives the hard mark law. Normalising by the distinct-block mass and integrating both roots and the code gives the joint limit. |
+
+**Scope of the results**
+
+- **10.15.** For arbitrary admissible dimension sequences below the window, `original_pair_gaussian` proves the fixed-temperature collision and conditional test limits. `original_weak_gaussian` gives the conditional two-atom law in the weak topology. `iterated_endpoint_gaussian` proves vanishing collision and the scaled remainder limit as β decreases to κ after the dimension limit. All three use the [direct Gaussian count](#edge-estimates).
+- **10.16.** `auxiliary_pair` and `hard_auxiliary_pair` apply to general size sequences with fixed β > κ and τ² ≥ τ²_min. For every ε > 0, each of `jointError` and `hardJointError` controls the union of a repeated word, a left error ≥ ε and a right error > ε. Only distinct blocks are conditioned upon. The outer Gaussian signs are reversed as in the manuscript. Hard minimisation changes the leaf selection rule while keeping β finite. The conditional hard mark law is independent of β.
+
+Neither endpoint theorem asserts a limit at intermediate interpolation times.
+
+### Weaker tests
+
+`cor_secmom` and `cor_secmompos` use a right liminf. `spectral_ratio_bound` gives the averaged spectral test in `cor_spectral` without a uniform landscape envelope. [Level](../FrozenCGMT/Limit/Level.lean) proves necessity and sufficiency of the boundary inequalities and identifies the weighted tail integrals. The adaptive entropy condition is now log(3/δ)/β → 0. [AdaptiveOpt](../FrozenCGMT/Limit/AdaptiveOpt.lean) gives a sequence criterion and the comparison at the spectral optimum without a covariance sign proof.

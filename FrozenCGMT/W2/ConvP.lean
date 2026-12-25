@@ -66,11 +66,11 @@ theorem convP_aecont [IsProbabilityMeasure μ] (hν : ∀ n ω, IsProbabilityMea
   linarith [hn.1, hn.2]
 
 /-- **Quadratic growth**: weak convergence in probability plus convergence of `∫ w`. -/
-theorem convP_quad [IsProbabilityMeasure μ] (hν : ∀ n ω, IsProbabilityMeasure (ν n ω))
+theorem convP_quad_ae [IsProbabilityMeasure μ] (hν : ∀ n ω, IsProbabilityMeasure (ν n ω))
     (hbc : ∀ (g : S → ℝ) (M : ℝ), Continuous g → (∀ x, |g x| ≤ M) → ConvP P ν μ g)
     {w : S → ℝ} (hwc : Continuous w) (hw0 : ∀ x, 0 ≤ w x) (hwμ : Integrable w μ)
     (hwν : ∀ n ω, Integrable w (ν n ω)) (hw : ConvP P ν μ w)
-    {f : S → ℝ} (hfc : Continuous f) {C : ℝ} (hC : 0 ≤ C) (hfw : ∀ x, |f x| ≤ C * w x) :
+    {f : S → ℝ} (hfc : Measurable f) (hca : ∀ᵐ x ∂μ, ContinuousAt f x) {C : ℝ} (hC : 0 ≤ C) (hfw : ∀ x, |f x| ≤ C * w x) :
     ConvP P ν μ f := by
   intro t ht
   set mR : ℕ → S → ℝ := fun R x => min (w x) R
@@ -104,7 +104,7 @@ theorem convP_quad [IsProbabilityMeasure μ] (hν : ∀ n ω, IsProbabilityMeasu
   have hmR0 : ∀ R x, 0 ≤ mR R x := fun R x => le_min (hw0 x) (Nat.cast_nonneg R)
   have hmRw : ∀ R x, mR R x ≤ w x := fun R x => min_le_left _ _
   have hmRc : ∀ R, Continuous (mR R) := fun R => hwc.min continuous_const
-  have hfRc : ∀ R, Continuous (fR R) := fun R => continuous_const.max (hfc.min continuous_const)
+  have hfRc : ∀ R, Measurable (fR R) := fun R => measurable_const.max (hfc.min measurable_const)
   have hmRb : ∀ R x, |mR R x| ≤ R := fun R x => by
     rw [abs_of_nonneg (hmR0 R x)]; exact min_le_right _ _
   have hfRb : ∀ R x, |fR R x| ≤ C * R := fun R x => by
@@ -143,7 +143,8 @@ theorem convP_quad [IsProbabilityMeasure μ] (hν : ∀ n ω, IsProbabilityMeasu
     rw [← integral_sub iF iFR, ← integral_sub hwρ iM, ← integral_const_mul]
     refine (abs_integral_le_integral_abs).trans (integral_mono (iF.sub iFR).abs ((hwρ.sub iM).const_mul C)
       (hdiff R))
-  have hbF := hbc (fR R) (C * R) (hfRc R) (hfRb R)
+  have hbF := convP_aecont hν (fun _ g M hg => hbc g M hg.continuous) (hfRc R) (hfRb R)
+    (hca.mono fun _ hx => continuousAt_const.max (hx.min continuousAt_const))
   have hbM := hbc (mR R) R (hmRc R) (hmRb R)
   refine tendsto_zero_of_sub3 (fun n => ?_) (hbF (t / 4) (by linarith))
     (hbM (t / (4 * (C + 1))) (by positivity)) (hw (t / (4 * (C + 1))) (by positivity))
@@ -182,6 +183,14 @@ theorem convP_quad [IsProbabilityMeasure μ] (hν : ∀ n ω, IsProbabilityMeasu
     have := mul_lt_mul_of_pos_left hb' hC1; rwa [mul_div_assoc', mul_comm 4, ← div_div,
       mul_div_cancel_left₀ _ hC1.ne'] at this
   nlinarith
+
+theorem convP_quad [IsProbabilityMeasure μ] (hν : ∀ n ω, IsProbabilityMeasure (ν n ω))
+    (hbc : ∀ (g : S → ℝ) (M : ℝ), Continuous g → (∀ x, |g x| ≤ M) → ConvP P ν μ g)
+    {w : S → ℝ} (hwc : Continuous w) (hw0 : ∀ x, 0 ≤ w x) (hwμ : Integrable w μ)
+    (hwν : ∀ n ω, Integrable w (ν n ω)) (hw : ConvP P ν μ w)
+    {f : S → ℝ} (hfc : Continuous f) {C : ℝ} (hC : 0 ≤ C) (hfw : ∀ x, |f x| ≤ C * w x) :
+    ConvP P ν μ f :=
+  convP_quad_ae hν hbc hwc hw0 hwμ hwν hw hfc.measurable (ae_of_all _ fun _ => hfc.continuousAt) hC hfw
 
 /-- `ConvP` passes to uniform limits. -/
 theorem convP_of_unif [IsProbabilityMeasure μ] (hν : ∀ n ω, IsProbabilityMeasure (ν n ω))

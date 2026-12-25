@@ -3,7 +3,7 @@
 <a id="paper-II"></a>
 # Paper II — A Matrix Gordon Inequality for Non-Convex Min–Max Problems via Nested Gibbs Measures
 
-**Status.** In progress (ninth pass, 9 December 2026). The files are in `FrozenCGMT/Static/`. The finite-`n` core is
+**Status.** The two comparison proofs use `Static/` and `Cascade/`. The finite-`n` core is
 proved, with no `sorry` and no added axioms:
 - the covariance computation (`lem:cov`) and the linear algebra on Gram shells (`lem:mcs`, `rem:rsb` (a), the orbit
   model);
@@ -12,23 +12,22 @@ proved, with no `sorry` and no added axioms:
 - the exact skew decomposition (`lem:skewdec`, `cor:intra`);
 - `thm:rsb` (b) and (c) in their Gaussian form, and `cor:intra` integrated over the disorder and `t`;
 - the exact off-shell identity of `lem:offshell`, the covariance of `G̃`, and the indefinite example;
-- **`thm:panchenko`** (`prop:sym`, all steps), with `fact:sync` as the hypothesis `SyncFact`; the extension of the GG
+- **`thm:panchenko`** (`prop:sym`, all steps), using `Static.syncFact`; the extension of the GG
   identities to all test functions (`gg_extend`);
 - **`lem:gg`** (the GG identities from a small Gaussian perturbation), all steps;
 - the concrete model on finite index sets has the law of the `GaussRep` form (`gaussRep_concrete`);
-- **`thm:mgordon`**, all steps, with `fact:sync` as the hypothesis `SyncFact`: nets of the shells, comparison of values
+- **`thm:mgordon`**, quantitative proof via `Cascade.cor_gordon_nosync`. Alternative proof using `Static.syncFact`: nets of the shells, comparison of values
   on sets and nets, the expected modulus of `H_t`, the Schur-product facts, the Gaussian maximal inequality, Gaussian
   concentration in the `L¹` form, the symmetrization (Steps 1–4, `Static/MGordon`), and the quantitative final display
   `mgordon_quant` with `thm_mgordon` (Step 5, `Static/MGordonQuant`);
 - `rem:rsb-mult` (c): `thm:rsb` (a) for `k = 1` on compact subsets of the shells;
-- **`thm:offshell`**, all steps (`Static/OffShell`, `Static/MaureyPisier`): Lipschitz square root (`sqrt_sub_le`), projection onto a shell (`proj_shell`), the expected minimum of Euclidean-Lipschitz functions of a Gaussian vector (`expect_min_ge`), and the off-shell asymptotic matrix Gordon inequality `thm_offshell` (with `fact:sync` as `hsync`), deduced from `thm_offshell_aniso`, whose constant is uniform in a weight `A ≥ 1` on the outer distance (used in Paper IV);
+- **`thm:offshell`**, all steps (`Static/OffShell`, `Static/MaureyPisier`): Lipschitz square root (`sqrt_sub_le`), projection onto a shell (`proj_shell`), the expected minimum of Euclidean-Lipschitz functions of a Gaussian vector (`expect_min_ge`), and the off-shell asymptotic matrix Gordon inequality `thm_offshell` (in `Static/Separated`, without synchronization), deduced from `thm_offshell_aniso`, whose constant is uniform in a weight `A ≥ 1` on the outer distance (used in Paper IV);
 - **`prop:crossing`**, **`rem:crossing-size`** and **`cor:spacing`** (`Static/Crossing`): the zero-temperature level-crossing identity `prop_crossing`, the jittered identity `prop_crossing_jitter` (together with `interp_C2`, `spacing_small_le`, `continuous_EVmm`, the size bounds `crossing_size_card`, `crossing_size_affine`, and `jitter_value_le`), and `cor_spacing`;
 - **`prop:counter`**, all steps: the reduction of the orbit model to six i.i.d. `N(0, 2)` coefficients
   (`orbit_reduction`), `rem:frozen`, the expansion `prop_counter` (with `max_cos_pert` for Step 2), the gap
   `prop_counter_gap`, and the case `k > 2` (`prop_counter_k`).
 
-Every claim of Paper II is now **proved** with no `sorry` and no added axioms (with `fact:sync` entering as the
-hypothesis `SyncFact`). Zero stubs remain. All files are imported by `FrozenCGMT.lean`, build cleanly, and every
+Every claim of Paper II is now **proved** with no `sorry` and no added axioms. Zero stubs remain. All files are imported by `FrozenCGMT.lean`, build cleanly, and every
 theorem is verified in `scratch/Axioms.lean`. [Outline of Paper II](#paper-II-outline) lists every claim with its
 status, and [Not formalised](#paper-II-todo) lists the material that is not stated in Lean.
 
@@ -40,7 +39,7 @@ status, and [Not formalised](#paper-II-todo) lists the material that is not stat
   `lem:skewdec` by any `λ_L` with `vᵀΣ_Lv ≤ λ_L‖v‖²`. Taking `λ` equal to the norm gives the paper's statements.
 - *Square roots.* `Ψ_Q` is defined with any factors `Â`, `B̂` with `ÂÂᵀ = Q_L`, `B̂B̂ᵀ = Q_R`; the symmetric square roots
   are one choice.
-- *Finite measures.* A measure `ν` with finite support (`lem:skewdec`) is a family of points with weights
+- *Second moments.* [SkewLaw](../FrozenCGMT/Static/SkewLaw.lean) proves `skewdec_law` and `skewdec_law_bound` for square-integrable matrix entries. A measure `ν` with finite support (`lem:skewdec`) is a family of points with weights
   `w : S → ℝ`, `w ≥ 0`, `Σ w = 1`.
 - *The nested free energy.* `Fnest β m H` is the nested free energy of one realisation `H : I_L × I_R → ℝ`;
   `F_{β,m}(t)` of the paper is its expectation at `H = H_t`.
@@ -49,16 +48,16 @@ status, and [Not formalised](#paper-II-todo) lists the material that is not stat
   `GaussRep` asks that `AAᵀ` and `BBᵀ` be the covariances of `lem:cov` (`cov_Z`, `cov_Psi`). The law of a centred
   Gaussian vector is determined by its covariance, so this is the paper's setting. `gaussRep_concrete` (`Static/Model`)
   constructs such `A`, `B` from the concrete model and shows that `g ↦ (Ag, Bg)` has the law of
-  `ω ↦ (tr(LᵀXR), Ψ_Q)` on the space of `(X, g, h)`. The landscape `f` is fixed: the paper conditions on it.
-- *The concrete model* (`Static/Model`, used by the asymptotic stubs). The noise is one standard Gaussian vector on
+  `ω ↦ (tr(LᵀXR), Ψ_Q)` on the space of `(X, g, h)`. The first step fixes `f`. [RandomLandscape](../FrozenCGMT/Static/RandomLandscape.lean) integrates this result against its independent law with integrable sup norm.
+- *The concrete model* (`Static/Model`, used by the asymptotic statements). The noise is one standard Gaussian vector on
   `(n × p) ⊕ ((p × k) ⊕ (n × k))`, read as `(√p X, g, h)`. `Zc`, `PsiC`, `Hc` are `Z`, `Ψ_Q` and `H_t`, and
   `mmSet S_L S_R H = inf_{R ∈ S_R} sup_{L ∈ S_L} H(L,R)` is the min–max value on arbitrary (compact) sets.
   `gaussRep_concrete` links it to the `GaussRep` form on finite index sets.
 - *Asymptotic statements.* A sequence of problems is indexed by `j : ℕ`, with sizes `n j`, `p j`. The conclusion
   `liminf_n a_n ≥ c` is written `∀ ε > 0, ∀ᶠ j in atTop, c − ε ≤ a_j`.
-- *Cited results enter as hypotheses.* `fact:sync` (Panchenko's synchronization theorem) is the `Prop` `SyncFact`
-  (`Static/Panchenko`). Every theorem that depends on it (`prop:sym`, `thm:panchenko`, `thm:mgordon`, `thm:offshell`)
-  takes `hsync : SyncFact` as an argument. Of the standard tools the paper uses, the Gaussian maximal inequality
+- *Synchronization.* `fact:sync` (Panchenko's synchronization theorem) is the `Prop` `SyncFact`
+  (`Static/ScalarGG`). The array proof (`prop_sym`, `thm_panchenko`, `thm_mgordon`)
+  applies `Static.syncFact` internally. Of the standard tools the paper uses, the Gaussian maximal inequality
   (`gauss_max_le`), the covering numbers of a ball (`net_exists`, by a volume argument) and Gaussian concentration in
   the `L¹` form `E|F − EF| ≤ K` (`fluct_le_lipschitz`, from the Gaussian Poincaré inequality of Paper I after
   mollification) are proved, and so is the bound on the expected minimum of Lipschitz functions (`expect_min_ge`, with
@@ -76,10 +75,8 @@ status, and [Not formalised](#paper-II-todo) lists the material that is not stat
   Theorem 4 by rescaling `R^j = Λ^j/c_j`, `λ_j = c_j/Σ_i c_i`, which needs **positive** diagonals `c_j`. So
   `ScalarGG` now requires a positive constant diagonal, and `scalarGG_lam`, `sym_step2`, `prop_sym`, `thm_panchenko`
   take `Q ≻ 0` (and `q ≥ 1`, `λʲ ≠ 0` for `scalarGG_lam`), as in the paper's applications. `SyncFact` asks for the
-  structural properties at every `ω` and concludes only for `ℓ ≠ ℓ'`. Both changes make the assumed fact weaker, not
-  stronger. The details are in the header of `Static/Panchenko`.
-- *The perturbation of `lem:gg`* has finitely many terms, `Θ = Fin T` with `j(θ) = θ + 1`, and `u` uniform on
-  `[1,2]^T`. The paper's `Θ` is countable. The bound of `lem:gg` does not depend on `T`, so the proof of
+  structural properties at every sample and concludes for distinct replicas. [SyncLimit](../FrozenCGMT/Static/SyncLimit.lean) proves `sync_limit` for weak limits of finite Gram sections with fixed positive diagonals. It uses closedness, chooses a version on a common full-measure set and extends synchronization to the diagonal.
+- *Countable perturbations.* [CountableGG](../FrozenCGMT/Static/CountableGG.lean) separates coordinate θ with index θ+1. The chosen field is an independent Gaussian matrix image. The other fields need only an integrable first-moment bound, supplied by `field_moment` under the variance bound. Their weighted series converges absolutely almost surely. The proof averages over the selected amplitude first. The remaining law may be any probability supported on the amplitude cube, including the infinite product by `uniform_amplitudes`. The fluctuation assumption is applied directly to the split infinite series. The finite theorem `lem_gg` remains useful because its bound is uniform in the truncation size. The proof of
   `thm:mgordon` (`mgordon_quant`) takes `T = j` at the `j`-th size. The countable family of covariances is an
   enumeration `thetaEnum` of the monomials `(q, r, λ, n)` with rational `λ`; slot `i` carries the normalised kernel
   `C_θ(Γ_R)/C_θ(Q_R)` of the `i`-th monomial (`Kslot`; it is `0` when `C_θ(Q_R) = 0`, in which case `C_θ` vanishes on
@@ -109,25 +106,35 @@ literature that enters as a hypothesis.
 | `rem:rsb-mult` (c) | (a) on compact subsets of the shells | proved (`thm_rsb_k1_compact`, for continuous `f`) |
 | `rem:rsb-mult` (d) | `k = 1` Gordon bracket `≥ 0` | sign proved; the rest is classical Gordon (Paper I, `Gaussian/Gordon*`) and `lem:offshell` |
 | `rem:rsb` (a) | the skew kernel is not a covariance | proved |
-| `lem:skewdec` | exact skew decomposition and bound | proved |
+| `lem:skewdec` | exact skew decomposition and bound | proved (`skewdec_law`, `skewdec_law_bound`) |
 | `cor:intra` | within one basin the skew term is `O(1)` | proved, pointwise and integrated (`cor_intra_int`) |
-| `prop:crossing` | zero-temperature level-crossing identity | proved (`prop_crossing`, plus `interp_C2`, `spacing_small_le`, `continuous_EVmm`) |
+| `prop:crossing` | zero-temperature level-crossing identity | proved (`shell_crossing`, `thin_ratio`, `prop_crossing`, plus `interp_C2`, `spacing_small_le`, `continuous_EVmm`) |
 | `rem:crossing-size` | size bounds; jittered identity | proved (`crossing_size_card`, `crossing_size_affine`, `jitter_value_le`, `prop_crossing_jitter`) |
-| `cor:spacing` | spacing criterion | proved (`cor_spacing`) |
-| `thm:panchenko` | symmetry of GG overlap arrays | proved (`thm_panchenko`), with `fact:sync` as hypothesis |
-| `thm:mgordon` | asymptotic matrix Gordon inequality on shells | proved, all steps (Step 3: `fluct_le_lipschitz`, `lem_gg`, `gg_slot`; Step 4: `mgordon_step4`; Step 5: `mgordon_quant`, `thm_mgordon`); depends on `fact:sync` |
+| `cor:spacing` | spacing criterion | proved (`shell_crossing`, `random_spacing`, `spacing_criterion`) |
+| `thm:panchenko` | symmetry of GG overlap arrays | proved (`panchenko_psd`, `thm_panchenko`), using `Static.syncFact` |
+| `thm:mgordon` | quantitative matrix Gordon inequality on shells | `Cascade.cor_gordon_nosync`. Alternative proof `Static.thm_mgordon` uses `Static.syncFact` |
 | `prop:counter` | finite-`n` counterexample for `k ≥ 2` | proved: Step 1 (`orbit_reduction`), Step 2 (`max_cos_pert`), Steps 3–5 (`prop_counter`), the gap (`prop_counter_gap`) and the case `k > 2` (`prop_counter_k`) |
-| `thm:offshell` | off-shell asymptotic Gordon inequality | proved (`thm_offshell`, with `sqrt_sub_le`, `proj_shell`, `expect_min_ge`); depends on `fact:sync` |
+| `thm:offshell` | off-shell asymptotic comparison | `thm_offshell` from `thm_offshell_aniso`, no synchronization |
 | `lem:offshell` (remark) | exact off-shell identity; loss of sign for `k > 1` | proved (`cov_Gtilde`, `offshell_identity`, `symPart_mul_posDef_indef`) |
 | `lem:gg` | GG identities from a constant-variance perturbation | proved, all steps (`gg_ibp`, `convex_deriv_diff_le`, `lem_gg`) |
 | `lem:near` | near-equal configurations | proved |
-| `fact:sync` | Panchenko's synchronization theorem | cited: hypothesis `SyncFact` (checked against `panchenko2015`, Thm 4, and `panchenko2018potts`, Lemma 10) |
+| `fact:sync` | Panchenko's synchronization theorem | proved as `Static.sync_nonnegative` and `Static.syncFact` (checked against `panchenko2015`, Thm 4, and `panchenko2018potts`, Lemma 10) |
 | `lem:tourn` | transitive subtournaments | proved |
-| `prop:sym` | symmetry (proof of `thm:panchenko`) | proved, all steps (`prop_sym`), with `fact:sync` as hypothesis |
+| `prop:sym` | symmetry (proof of `thm:panchenko`) | proved, all steps (`prop_sym`), using `Static.syncFact` |
 | `app:sync`, verification | extension of the GG identities to all test functions | proved (`gg_extend`) |
 
 <a id="paper-II-done"></a>
 ### What is formalised
+
+| Extended statement | Module | Lean results |
+|---|---|---|
+| `prop:rsb`, `thm:rsb`, `cor:rsb-gap` with independent integrable landscapes | [RandomLandscape](../FrozenCGMT/Static/RandomLandscape.lean), [RandomBounds](../FrozenCGMT/Static/RandomBounds.lean) | `random_interp`, `random_rsb_deriv`, `random_rsb`, `random_shell_bounds`, `random_scalar`, `random_comparison` |
+| `lem:offshell`, `cor:intra` | [RandomBounds](../FrozenCGMT/Static/RandomBounds.lean) | `random_offshell`, `random_intra` and the integrated `basin_average` in [BasinAverage](../FrozenCGMT/Static/BasinAverage.lean) |
+| `prop:crossing`, `cor:spacing` | [SpacingDensity](../FrozenCGMT/Static/SpacingDensity.lean), [RandomCrossing](../FrozenCGMT/Static/RandomCrossing.lean), [SpacingCriterion](../FrozenCGMT/Static/SpacingCriterion.lean) | `conditional_tie`, `random_tie_limit`, `random_conditional_tie`, `random_crossing_interval`, `random_crossing`, `random_spacing`, `random_crossing_jitter`, `continuous_spacing`, `spacing_probability_ratio`, `random_spacing_density_limit`, `spacing_criterion`, `spacing_vanishing` |
+| `lem:gg`, `fact:sync` | [CountableGG](../FrozenCGMT/Static/CountableGG.lean), [SyncLimit](../FrozenCGMT/Static/SyncLimit.lean) | `countable_gg`, `countable_gg_rate`, `gram_limit`, `sync_diagonal`, `sync_limit` |
+
+The suprema in the gap estimates are taken after the outer expectation. [ShellCrossing](../FrozenCGMT/Static/ShellCrossing.lean) proves both formulas without full rank on distinct coupled shell points. [ThinRatio](../FrozenCGMT/Static/ThinRatio.lean) takes the ratio of averaged small-spacing limits at positive density and proves the weighted limit zero at zero density. The following full-rank estimates are also retained. `spacing_density_integrable` controls both endpoints by finite sums of inverse square roots. The unconditional `random_spacing` no longer requires integrability as input. The jittered version uses independent standard Gaussian noises at the two endpoints, so the added covariance at each fixed time is η²I. It takes the improper time limit before sending η to zero.
+
 
 #### Setting and the covariances
 
@@ -192,13 +199,20 @@ literature that enters as a hypothesis.
 | `prop:crossing`, Step 1: `E V(H_{t₁}) − E V(H_{t₀}) = ½∫_{t₀}^{t₁} E⟨D, ∇²V(H_t)⟩ dt` for `C²` functions `V` with bounded second derivative, `0 < t₀ ≤ t₁ < 1` | `Static/Crossing`: `ibp_cross_pg` (cross Gaussian IBP for `C¹` functions of polynomial growth), **`interp_C2`** | full (differentiation under the integral, then integration by parts) |
 | `prop:crossing`: under non-degeneracy, `J(t) = lim_{h↓0} h⁻¹ E[Π(x₁*, x₂*) 1{G_t < h}]` exists on `(0,1)` and `E V₁ − E V₀ = (n/2) ∫₀¹ J(t) dt` (improper at both ends) | `Static/Crossing`: **`prop_crossing`** | full (via `prop_rsb_shell` at `m = 1` on `[t₀, t₁] ⊂ (0,1)` as `β → ∞`, dominated convergence against the explicit tie-hyperplane surface integral `crossingJ`, and `continuous_EVmm`) |
 | `rem:crossing-size`: the jittered identity for all non-empty finite index sets (no non-degeneracy hypothesis) | `Static/Crossing`: **`prop_crossing_jitter`** | full (3-block Gaussian lifting `[A | ηC | 0]` / `[B | 0 | ηC]` with `Σ_t^η ⪰ η² I ≻ 0` on `[0,1]`, then `η ↓ 0` via `jitter_value_le`) |
-| `cor:spacing` | `Static/Crossing`: `abs_tieRatio_le`, **`cor_spacing`** | full (`\|J(t)\| ≤ Π̄ρ(t)`, then the limit of the truncated integrals. No measurability of `{G_t < h}` is needed) |
+| `cor:spacing` | `Static/Crossing`: `abs_tieRatio_le`, **`cor_spacing`** | full (`\|J(t)\| ≤ Π̄ρ(t)`, then the limit of the truncated integrals. `continuous_spacing` also gives measurability of `{G_t < h}`) |
 | `thm:offshell`, Step 2: `‖√A − √B‖_F ≤ ‖A − B‖_F/(2√λ₀)` on `{A, B ⪰ λ₀}` | `Static/OffShell`: `sqrt_lower` (`a² ⪰ l ⇒ a ⪰ √l`, by eigenvalues), `frob_mul_cols`, **`sqrt_sub_le`** | full |
 | `thm:offshell`, Step 2: projection onto an exact shell moves `L` by at most `C δ √n` | `Static/OffShell`: `entry_le_of_quad`, **`proj_shell`** | full, with `C = k/(2√λ₀)`; the upper Loewner bound `Λ` of the paper is not needed |
 | `thm:offshell`, Step 4 (the outer union): for `F_j` `K`-Lipschitz in the Euclidean norm of a standard Gaussian vector, `j` in a finite set `J`, `E min_j F_j ≥ min_j E F_j − cK√(log(2\|J\|))` | `Static/MaureyPisier`: `ofReal_exp_integral_le` (Jensen for `exp`, in `ℝ≥0∞`), `lintegral_exp_dual`, `lintegral_exp_dirD_le`, `exp_sub_le_avg` (Jensen in the angle), **`lintegral_exp_sub_le`** (`E exp(λ(F(y) − F(x))) ≤ exp(λ²π²K²/8)` for `C¹` `F`, `‖F'‖ ≤ K`, via `rotP`, `lintegral_rotP` of `Annealed/Poincare`), `lintegral_exp_centred_le`, `integrable_isLip`, **`lintegral_exp_lip_le`** (Lipschitz `F`, by mollification), **`lintegral_exp_lip_pi`** (on `gaussPi`), **`expect_min_ge_three`**; `Static/OffShell`: **`expect_min_ge`** | full, with `c = 3` (the argument gives `17π/24 ≈ 2.23`). Restated on 9 December 2026 with the Euclidean Lipschitz constant: the sup-norm form is too weak for `thm:offshell`, where the Lipschitz constant is `C√n` in the Frobenius norm |
-| `thm:offshell`: off-shell asymptotic matrix Gordon inequality `liminf_j (EV1 j - EVaux j) / n j ≥ 0` on compact `K_L, K_R ⊂ {Q ≻ 0}` | `Static/OffShell`: **`thm_offshell`** | full, given `SyncFact` (finite `δ`-nets on `K_L, K_R`, `proj_shell`, `mgordon_quant` on each exact-shell pair, and `expect_min_ge` for the outer union over `R`-slices) |
+| `thm:offshell`, Steps 3–5 | `Static/OffShell` and `Static/Separated` | `mgordon_net_bound`, `offshell_fixed_Q`, `offshell_aniso_of_estimate`, `thm_offshell_aniso`, `thm_offshell` |
 
 #### Synchronization
+
+The proof of `fact:sync` uses only the hypotheses of `ScalarGG`. Import `FrozenCGMT.Static.Synchronization` for `Static.syncFact : Static.SyncFact`.
+
+1. [Duplication](../FrozenCGMT/Static/Duplication.lean) proves `Dup.duplicate` by counting exchangeable candidates. Fix a positive-probability pattern on n replicas with one row below t. Let uₘ be its probability with that row still below t through the first m replicas, and let p be the probability of one overlap below t. The GG identities give m uₘ₊₁ = (m − 1 + p) uₘ. Thus (m − 1) uₘ grows without bound by harmonic divergence. If a pair of candidates could never realize the pattern together with mutual overlap below t, exchangeability would give (m − n) uₘ ≤ 1.
+2. [Ultrametricity](../FrozenCGMT/Static/Ultra.lean) proves `Dup.ultra_support`. Duplicate the two endpoints of a largest edge into groups of size m while keeping a third vertex fixed. The Gram quadratic form with weights −K at that vertex and +1 and −1 on the groups rules out distinct overlaps with the fixed vertex. The proof chooses K first, then m, then a tolerance of 1/m.
+3. [Ordering](../FrozenCGMT/Static/SyncOrder.lean) proves `Sync.ordered`. Ultrametricity for two coordinates and their sum rules out opposite strict inequalities. The two-replica GG identity gives positive joint mass to any two positive-mass neighborhoods, so the entire support is ordered.
+4. [Reconstruction](../FrozenCGMT/Static/Synchronization.lean) defines Lⱼ(t) as the supremum of xⱼ − max(0, ∑ᵢ xᵢ − t) over the vector overlap support. This gives monotone 1-Lipschitz functions on ℝ. Exchangeability transfers the identity to each distinct pair.
 
 | Paper II | Lean (file : theorem) | Coverage |
 |---|---|---|
@@ -209,10 +223,10 @@ literature that enters as a hypothesis.
 | `prop:sym`, Step 5: `‖U_i^c‖² ≤ κ + η`, `‖U_1^c − U_2^c‖² ≤ 4κ/r + 4η`, and `x̄ − ȳ ≥ ā/2` forces `ā/2 ≤ 2√(κ+η)(4κ/r + 4η)^{1/2}` | `Static/Sym`: `avgv`, `avg_bounds`, **`asym_avg_le`** | full, for Gram vectors in any real inner product space |
 | `prop:sym`, Step 1: Gram vectors `ρ^ℓ_a` with `𝓡^{ab}_{ℓℓ'} = ⟨ρ^ℓ_a, ρ^{ℓ'}_b⟩` | `Static/Panchenko`: `sym_step1` | full (`B = √G` from the C*-algebra structure of matrices) |
 | `prop:sym`, Step 2: the arrays `Λ^{q,λ}` (`q ≥ 1`, `λ ∈ [−1,1]^k ∖ {0}`) satisfy the hypotheses of `fact:sync`; the diagonal `(Q^{∘q}λ,λ) > 0` by the Schur product theorem | `Static/Panchenko`: `posSemidef_hpow`, `posDef_hpow`, `lamCompress_psd`, **`scalarGG_lam`** | full |
-| `prop:sym`, Step 2: three applications of `fact:sync`: `𝓡^{cc} = 𝖫_c(T)`, `𝓡^{ab} + 𝓡^{ba} = S_{ab}(T)`, `(𝓡^{ab})² + (𝓡^{ba})² = P_{ab}(T)`, so `\|𝓡^{ab} − 𝓡^{ba}\| = 𝒜_{ab}(T)` with `𝒜_{ab} = √((2P_{ab} − S_{ab}²)₊)` continuous | `Static/Panchenko`: **`sym_step2`** | full, given `SyncFact` |
+| `prop:sym`, Step 2: three applications of `fact:sync`: `𝓡^{cc} = 𝖫_c(T)`, `𝓡^{ab} + 𝓡^{ba} = S_{ab}(T)`, `(𝓡^{ab})² + (𝓡^{ba})² = P_{ab}(T)`, so `\|𝓡^{ab} − 𝓡^{ba}\| = 𝒜_{ab}(T)` with `𝒜_{ab} = √((2P_{ab} − S_{ab}²)₊)` continuous | `Static/Panchenko`: **`sym_step2`** | full, using `Static.syncFact` |
 | `prop:sym`, Step 3: the trace array satisfies the hypotheses of `lem:near` (`T = Σ_c Λ^{1,e_c}`) | `Static/Panchenko`: **`trace_ggArray`** | full |
 | `prop:sym`, Steps 3–5: the asymmetry function vanishes a.s. on `T₁₂` (positive-probability level `δ`, a short interval of traces by a rational cover, `lem:near`, then `sym_core`) | `Static/Panchenko`: `ae_swap`, `ae_pair`, **`asym_null`** | full |
-| `prop:sym`, `thm:panchenko`: `𝓡_{ℓℓ'} = 𝓡_{ℓℓ'}ᵀ` a.s. for `ℓ ≠ ℓ'` | `Static/Panchenko`: **`prop_sym`**, **`thm_panchenko`** | full, given `SyncFact`. Symmetry of `𝓡₀₁` is moved to every pair by exchangeability (two transpositions) |
+| `prop:sym`, `thm:panchenko`: `𝓡_{ℓℓ'} = 𝓡_{ℓℓ'}ᵀ` a.s. for `ℓ ≠ ℓ'` | `Static/Panchenko`: **`prop_sym`**, **`thm_panchenko`** | full, using `Static.syncFact`. Symmetry of `𝓡₀₁` is moved to every pair by exchangeability (two transpositions) |
 | `thm:mgordon`, Step 2: `C_θ(Γ) = ∏_j (Γ^{∘q}λʲ, λʲ)^{n_j}` is a positive semi-definite kernel on the configurations, with a positive constant diagonal on the shell when `Q ≻ 0` | `Static/Panchenko`: `posSemidef_prod_hpow`; `Static/MGordon`: `covMono_psd`, `covMono_diag_pos` | full |
 | `lem:gg`, Step 1: Gaussian integration by parts for Gibbs averages, `E⟨Φ Y_θ(σ₀)⟩ = ξ E⟨Φ(Σ_{ℓ<s} K_θ(σ₀,σ_ℓ) − sK_θ(σ₀,σ_s))⟩` | `Static/GGPert`: **`gg_ibp`** | full |
 | `lem:gg`: `E_u\|Δ^GG\| ≤ 22·2^{j(θ)}(1 + √v)/τ` (Steps 2–4) | `Static/GGPert`: **`lem_gg`** | full. The Lean statement also assumes that each `H(·, σ)` is integrable (`hHint`), which the paper uses implicitly to define `E𝓕` |
@@ -227,13 +241,13 @@ literature that enters as a hypothesis.
 | `thm:mgordon`, Step 1: `E ω_t(δ) ≤ n(Cδ + ϖ(δ))` | `Static/MGordon`: `opn`, `abs_trace_le_opn` (`\|tr(AᵀWB)\| ≤ ‖W‖‖A‖_F‖B‖_F`), `abs_frob_mul_le`, `integral_le_sqrt`, `opn_sq_integral_le` (`E‖W‖² ≤ 32c₁(n+p)`, from Paper I's `opnorm_moment`), `noise_expect`, `modulus_pt`, **`modulus_expect_le`** | full. The statement assumes that `ϖ` is a `Modulus` (non-decreasing), as in the paper; `C` is uniform in `j` because `p_j/n_j` is bounded |
 | `thm:mgordon`, Step 2: Gaussian maximal inequality `E max_x \|Y_x\| ≤ σ√(2 log 2\|I\|)` | `Static/MGordon`: `mgf_linform`, `integrable_exp_linform`, **`gauss_max_le`** | full |
 | `thm:mgordon`, Step 3: `E\|F − EF\| ≤ K` for `F` `K`-Lipschitz in a standard Gaussian vector | `Static/MGordon`: **`fluct_le_euclid_lip`** (Euclidean norm), **`fluct_le_lipschitz`** (sup norm, a special case) | full: mollify `F` (`W2/Mollify`), apply the Gaussian Poincaré inequality (Paper I) to the mollification, then `\|x\| ≤ x²/(2K) + K/2` |
-| `thm:mgordon`, Step 4: if the GG defects of random weights on configurations on `𝕊_R(Q)` tend to `0` (averaged over `u`) for every rational monomial covariance and every continuous `\|Φ\| ≤ 1`, then `E_uE⟨‖skew Γ_R^{12}‖_F⟩ → 0` | `Static/MGordon`: `ovAvg`, `ggDefectOv`, **`mgordon_step4`** | full, given `SyncFact`: the overlap arrays are realised on one compact space of arrays (by the inverse CDF of i.i.d. uniform variables), their laws have a cluster point (the probability measures on a compact space form a compact space), the limit satisfies `GGMat` (`gg_extend`), and `thm_panchenko` gives a contradiction |
+| `thm:mgordon`, Step 4: if the GG defects of random weights on configurations on `𝕊_R(Q)` tend to `0` (averaged over `u`) for every rational monomial covariance and every continuous `\|Φ\| ≤ 1`, then `E_uE⟨‖skew Γ_R^{12}‖_F⟩ → 0` | `Static/MGordon`: `ovAvg`, `ggDefectOv`, **`mgordon_step4`** | full, using `Static.syncFact`: the overlap arrays are realised on one compact space of arrays (by the inverse CDF of i.i.d. uniform variables), their laws have a cluster point (the probability measures on a compact space form a compact space), the limit satisfies `GGMat` (`gg_extend`), and `thm_panchenko` gives a contradiction |
 | `rem:rsb-mult` (c): for `k = 1`, `E V₀ ≤ E V₁` on compact non-empty subsets of the shells | `Static/MGordon`: **`thm_rsb_k1_compact`** | full, for continuous `f` (`thm_rsb_k1` on `δ`-nets, then `δ → 0`) |
 | `thm:mgordon`, Step 2: independent Gaussian processes `Y_θ`, `θ < T`, on the outer net with covariances `K_θ`, for any positive semi-definite `K_θ` with `\|K_θ\| ≤ 1` and constant diagonal; `Y_u` is linear in the Gaussian vector with row norms `≤ 2` for `\|u\| ≤ 3` | `Static/MGordonQuant`: `psd_factor`, `blockB`, `exists_pertCov`, `thetaEnum`, `Kslot`, **`exists_pert`**, `Yu_mat`, `Yu_lip` | full |
 | `thm:mgordon`, Step 3: the perturbed free energy has `E\|F − EF\| ≤ a + 2τ` when the landscape is `a`-Lipschitz in its Gaussian vector; the GG defects of the perturbed outer measure, averaged over `(t, u)`, are `O((1 + √(βρ + 2τ))/τ)` with `ρ² = 3n⟨Q_L, Q_R⟩_F` the row norm on the shells | `Static/MGordonQuant`: **`fluct_Fpert`**, `rows_shell`, **`gg_fixed`**, **`gg_avg`**, **`gg_slot`** | full |
 | `thm:mgordon`, Step 5 on the nets: `E V₀ − E V₁ ≤ 2(τ/β)·2√(2 log(2\|𝒩_R\|)) + (βn/2) tr Q_L · E_{t,u}E⟨‖skew Γ_R^{12}‖_F⟩ + ε_{β,1}` | `Static/MGordonQuant`: `skewNeg_le` (`(Π_skew)₋ ≤ tr Q_L ‖skew Γ_R^{12}‖_F`), `avgPair_le_outer`, **`chain_u`**, `J_eq`, **`chain_avg`** | full: `thm_rsb_lower` for the perturbed landscape, `V` 1-Lipschitz in sup norm, `gauss_max_le` |
 | `thm:mgordon`, Step 1 for general `k`: integrability of the min–max, `\|E V_t(S) − E V_t(𝒩)\| ≤ δE_n + nϖ(δ)`, and `E V_t(𝒩)` in the `GaussRep` form | `Static/MGordonQuant`: **`integrable_mmSet_shell`**, **`EVc_net_le`**, **`EVc_net_eq`**, `f_bdd_net`, `En_le` | full; `f` need not be continuous (it is bounded on the shell sets by its modulus and its values on a net) |
-| `thm:mgordon`, the quantitative final display (Step 5) and the theorem | `Static/MGordonQuant`: **`quant_j`**, **`mgordon_quant`**, **`thm_mgordon`** | full, given `SyncFact`. `C = max(C_L, C_R, C_m, 1)` with `C_L`, `C_R` the net constants and `C_m` the noise constant; the perturbation term divided by `n` and the averaged GG defects are both `O(n^{-1/8})` |
+| `thm:mgordon`, the quantitative final display (Step 5) and the theorem | `Static/MGordonQuant`: **`quant_j`**, **`mgordon_quant`**, **`thm_mgordon`** | full, using `Static.syncFact`. `C = max(C_L, C_R, C_m, 1)` with `C_L`, `C_R` the net constants and `C_m` the noise constant; the perturbation term divided by `n` and the averaged GG defects are both `O(n^{-1/8})` |
 | `prop:sym`, Steps 4–5 together: `2^{2r−1}` replicas with nearly constant diagonal overlaps and asymmetry `≥ δ` give `δ ≤ 2√(κ+η)(4κ/r + 4η)^{1/2}`; this is `< δ` for `r` large and `η` small | `Static/Sym`: **`sym_core`**, **`sym_contra`** | full. The bound `\|𝖫_c(q)\| ≤ κ` is a hypothesis (the paper gets it from the support of `T₁₂`) |
 
 ### How the identity of `prop:rsb` enters
@@ -251,27 +265,11 @@ None — all stubs (`prop_crossing`, `prop_crossing_jitter`, `thm_offshell`) hav
 <a id="paper-II-todo"></a>
 ### Not formalised
 
-- `fact:sync` (Panchenko's synchronization theorem, `panchenko2015`, Theorem 4, in the form of `panchenko2018potts`,
-  Lemma 10 (ii)) is cited and enters as the hypothesis `SyncFact`.
-- The second form of `prop:crossing` (density of the spacing at `0⁺` times a conditional expectation) is a rewriting
-  of the first, by definition of the conditional expectation as a limit of ratios; it is not stated separately.
-- The random landscape `f` (independent of `(X, g, h)`, `E max|f| < ∞`) of `sec:two-level`: the Lean statements fix
-  `f`, as the paper's proofs condition on it; integrating over `f` is not written out.
 - Heuristic or numerical remarks: `rem:rsb-mult` (a)–(b), `rem:rsb` (b)–(c), `rem:regimes`, the heuristic link after
   `rem:crossing-size`, `rem:mgordon`, `rem:remaining`, the Laplace computation after `cor:intra`, and the numerical
   experiments (`sec:numerics`).
 
 <a id="paper-II-future"></a>
-## Changes to consider in the paper
+## Comparison without synchronization
 
-Noted while formalising Paper V (2026-12-23). The paper has not been edited.
-
-These changes rest on `lem:skew_vanish` and `cor:gordon_nosync` of Paper V. Both have a written proof in `paper5.tex`, but in Lean they
-are still stubs. Wait for the Lean proofs before changing the status of a claim.
-
-- **`thm:mgordon` for `k > 1` on fixed Gram shells.** The synchronization input `fact:sync` should not be needed.
-  `cor:gordon_nosync` gives the same inequality for every `k`, with the rate `p^{−1/12} log p`. In Lean, `thm_mgordon` would lose the
-  hypothesis `SyncFact`.
-- **`thm:offshell`.** Its Lean proof uses `SyncFact` in one place only, the call of `mgordon_quant` in `offshell_fixed_Q`. A version of
-  `mgordon_quant` that follows from `cor:gordon_nosync` would remove the hypothesis here too. To check: that the constants
-  of `cor:gordon_nosync`, which depend on `Q_L, Q_R`, are uniform enough for that call.
+`Cascade.cor_gordon_nosync` costs C times the sum of p^(−1/12) log p and the modulus evaluated at C p^(−1/12). The second term matters for continuous objectives. Projection can destroy continuity because different preimages can have different values. `Static.mgordon_net_bound` uses separated nets at a fixed mesh. Their modulus is zero below that mesh, so the finite-size error vanishes before the mesh shrinks. The finite family of shell pairs needs no uniform rate. `Static.ShellEstimate` is the intermediate proposition proved by this argument. Both public off-shell theorems discharge it.

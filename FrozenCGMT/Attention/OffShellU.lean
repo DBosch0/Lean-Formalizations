@@ -2,7 +2,7 @@
 Paper IV, `app:lbk`: `lem:offshell-u`, the off-shell matrix Gordon inequality of Paper II (`thm:offshell`,
 `Static/OffShell.lean`) with outer variables that do not meet the Gaussian matrix.
 
-**Status: proved, no `sorry`.** Like `thm_offshell`, it assumes Panchenko's synchronization theorem (`SyncFact`).
+**Status: proved, no `sorry`.** Uses the separated-net comparison.
 Proof: `u` is stored in extra rows of `R`, scaled by a small `η` (`EmbedU.lean`). This changes the two processes by `O(η n)`
 and turns the modulus of `f` into `ϖ(d_L + A d_R)` with `A = O(1/η)`. `thm_offshell_aniso` has a constant uniform in `A`.
 
@@ -12,7 +12,7 @@ Formulation. The outer variable is a pair `(R, u)` in a compact set `SRu ⊆ ℝ
 The paper normalises by `N`; here by `n`, which changes only the constant `C` since `n/p → α > 0`. The paper's
 "in particular" (exact inner shells) is not stated separately.
 -/
-import FrozenCGMT.Static.OffShell
+import FrozenCGMT.Static.Separated
 import FrozenCGMT.Attention.EmbedU
 
 open Finset Real MeasureTheory Matrix Filter Topology
@@ -269,7 +269,7 @@ lemma ModContU.bdd {n p k m : ℕ} (hn : 0 < n) (hp : 0 < p) {Λ : ℝ} {SL : Se
 /-- **`lem:offshell-u`** (outer variables that do not meet `X`). The conclusion of `thm:offshell` holds when the outer
 variable is a pair `(R, u)` ranging over a compact set, with `m ≤ C n`, `|u| ≤ C√n`, `Γ_R ∈ 𝒦_R`, and `f`
 continuous in the distance `d + |Δu|/√n`. -/
-theorem lem_offshell_u (hsync : SyncFact) {k : ℕ} {α : ℝ} (hα : 0 < α) {n p m : ℕ → ℕ}
+theorem lem_offshell_u {k : ℕ} {α : ℝ} (hα : 0 < α) {n p m : ℕ → ℕ}
     (hpos : ∀ j, 0 < n j ∧ 0 < p j) (hn : Tendsto n atTop atTop)
     (hnp : Tendsto (fun j => (n j : ℝ) / p j) atTop (𝓝 α))
     {KL KR : Set (Matrix (Fin k) (Fin k) ℝ)} (hKL : IsCompact KL) (hKR : IsCompact KR)
@@ -355,7 +355,7 @@ theorem lem_offshell_u (hsync : SyncFact) {k : ℕ} {α : ℝ} (hα : 0 < α) {n
   have hKRpd' : ∀ Q ∈ KR', Q.PosDef := by
     rintro _ ⟨⟨Q, t⟩, ⟨hQ, ht⟩, rfl⟩
     exact (hKRpd Q hQ).add_posSemidef ((EmbU.E00_psd c0).smul ht.1)
-  obtain ⟨C, hC, hmain⟩ := thm_offshell_aniso hsync (inv_pos.2 hα') hKL hKR' hKLpd hKRpd'
+  obtain ⟨C, hC, hmain⟩ := thm_offshell_aniso (inv_pos.2 hα') hKL hKR' hKLpd hKRpd'
   refine ⟨C, hC, fun δ hδ ε hε => ?_⟩
   set Cq := max (max ((k : ℝ) / (2 * √lam0)) (Cu * √B1)) 1
   have hCq1 : (k : ℝ) / (2 * √lam0) ≤ Cq := (le_max_left _ _).trans (le_max_left _ _)

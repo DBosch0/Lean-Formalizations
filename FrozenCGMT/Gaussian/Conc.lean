@@ -1249,6 +1249,65 @@ theorem gaussian_conc_tail_gaussV {F : (ι → ℝ) → ℝ} {K : ℝ} (hK : 0 �
       exact h1.symm
     rw [heq]; exact htail.2
 
+/-- **Gaussian MGF bound** on `Measure.pi (fun _ : ι => gaussianReal 0 1)`: for `K`-Lipschitz `F` and any `l`,
+`exp(l F)` is integrable and `E exp(l(F − E F)) ≤ exp(l² K²/2)`. -/
+theorem gaussian_mgf_gaussV {F : (ι → ℝ) → ℝ} {K : ℝ} (hK : 0 ≤ K)
+    (hF : ∀ x y, |F x - F y| ≤ K * √(∑ i : ι, (x i - y i) ^ 2)) (l : ℝ) :
+    Integrable (fun x => exp (l * F x)) (Measure.pi fun _ : ι => gaussianReal 0 1) ∧
+    ∫ x, exp (l * (F x - ∫ y, F y ∂(Measure.pi fun _ : ι => gaussianReal 0 1)))
+        ∂(Measure.pi fun _ : ι => gaussianReal 0 1) ≤ exp (l ^ 2 * K ^ 2 / 2) := by
+  set γ : Measure (ι → ℝ) := Measure.pi fun _ : ι => gaussianReal 0 1
+  set e : ι ≃ Fin (Fintype.card ι) := Fintype.equivFin ι
+  set φ : EI → ℝ := fun x => F (WithLp.ofLp x)
+  have hφ : FrozenCGMT.Bridge.IsLip φ K := fun a b => by
+    refine (hF _ _).trans (le_of_eq ?_)
+    rw [EuclideanSpace.norm_eq]
+    congr 2
+    refine Finset.sum_congr rfl fun i _ => ?_
+    simp [Real.norm_eq_abs, sq_abs]
+  have htoLp_cont : Continuous (WithLp.toLp 2 : (ι → ℝ) → EI) :=
+    (EuclideanSpace.equiv ι ℝ).symm.continuous
+  have hmap : γ.map (WithLp.toLp 2 : (ι → ℝ) → EI) = stdGaussian EI := by
+    have hpi : (gaussPi (Fintype.card ι)).map (fun y : Fin (Fintype.card ι) → ℝ => fun i : ι => y (e i)) = γ := by
+      have hmp := MeasureTheory.measurePreserving_piCongrLeft (fun _ : ι => gaussianReal 0 1) e.symm
+      convert hmp.map_eq using 1
+      congr 1; ext y i
+      have h1 := Equiv.piCongrLeft_apply_apply (fun _ : ι => ℝ) e.symm y (e i)
+      simpa [MeasurableEquiv.piCongrLeft] using h1.symm
+    rw [← hpi, Measure.map_map htoLp_cont.measurable (continuous_pi fun i => continuous_apply (e i)).measurable]
+    exact map_pi_equiv_eq_stdGaussian e
+  have hφc : Continuous φ := hφ.cont hK
+  have hmean : ∫ y, F y ∂γ = ∫ y, φ y ∂(stdGaussian EI) := by
+    rw [← hmap, integral_map htoLp_cont.measurable.aemeasurable hφc.aestronglyMeasurable]
+  set c := ∫ y, φ y ∂(stdGaussian EI)
+  have hl := lintegral_exp_lip_sharp hK hφ l
+  have hgc : Continuous fun z : EI => exp (l * (φ z - c)) := (continuous_const.mul (hφc.sub continuous_const)).rexp
+  -- transfer the lintegral to `γ`
+  have hlin : ∫⁻ x, ENNReal.ofReal (exp (l * (F x - c))) ∂γ =
+      ∫⁻ z, ENNReal.ofReal (exp (l * (φ z - c))) ∂(stdGaussian EI) := by
+    rw [← hmap, lintegral_map (f := fun z : EI => ENNReal.ofReal (exp (l * (φ z - c))))
+      (ENNReal.measurable_ofReal.comp hgc.measurable) htoLp_cont.measurable]
+  have hFc : Continuous F := by
+    have : F = φ ∘ (WithLp.toLp 2 : (ι → ℝ) → EI) := by funext x; rfl
+    rw [this]; exact hφc.comp htoLp_cont
+  have hmeas : Continuous fun x => exp (l * (F x - c)) := (continuous_const.mul (hFc.sub continuous_const)).rexp
+  have hint : Integrable (fun x => exp (l * (F x - c))) γ := by
+    refine ⟨hmeas.aestronglyMeasurable, ?_⟩
+    rw [HasFiniteIntegral]
+    have : (fun x => ‖exp (l * (F x - c))‖ₑ) = fun x => ENNReal.ofReal (exp (l * (F x - c))) := by
+      funext x; rw [Real.eNorm_eq_ofReal (exp_pos _).le]
+    rw [this, hlin]
+    exact lt_of_le_of_lt hl ENNReal.ofReal_lt_top
+  refine ⟨?_, ?_⟩
+  · have e1 : (fun x => exp (l * F x)) = fun x => exp (l * c) * exp (l * (F x - c)) := by
+      funext x; rw [← exp_add]; ring_nf
+    rw [e1]; exact hint.const_mul _
+  · rw [hmean]
+    rw [integral_eq_lintegral_of_nonneg_ae (Eventually.of_forall fun x => (exp_pos _).le)
+      hmeas.aestronglyMeasurable, hlin]
+    have := ENNReal.toReal_mono ENNReal.ofReal_ne_top hl
+    rwa [ENNReal.toReal_ofReal (exp_pos _).le] at this
+
 /-- **Variance bound** for `K`-Lipschitz `F : (ι → ℝ) → ℝ` under `Measure.pi (fun _ : ι => gaussianReal 0 1)`:
 `E[(F - E F)²] ≤ 4 K² exp(1/2)` (and `(F - E F)²` is integrable). -/
 theorem gaussian_var_le_gaussV {F : (ι → ℝ) → ℝ} {K : ℝ} (hK : 0 ≤ K)

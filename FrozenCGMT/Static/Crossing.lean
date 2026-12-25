@@ -665,17 +665,17 @@ section CrossingProof
 open scoped MatrixOrder
 
 /-- Multivariate Gaussian density `N(f, Sig)` on `ι → ℝ`. -/
-private noncomputable def gaussDens {ι : Type*} [Fintype ι] [DecidableEq ι]
+noncomputable def gaussDens {ι : Type*} [Fintype ι] [DecidableEq ι]
     (Sig : Matrix ι ι ℝ) (f H : ι → ℝ) : ℝ :=
   (2 * π) ^ (-(Fintype.card ι : ℝ) / 2) * (Sig.det) ^ (-(1 : ℝ) / 2) *
     Real.exp (-1 / 2 * ((H - f) ⬝ᵥ (Sig⁻¹ *ᵥ (H - f))))
 
-private lemma gaussDens_nonneg {ι : Type*} [Fintype ι] [DecidableEq ι]
+lemma gaussDens_nonneg {ι : Type*} [Fintype ι] [DecidableEq ι]
     {Sig : Matrix ι ι ℝ} (hSig : Sig.PosDef) (f H : ι → ℝ) : 0 ≤ gaussDens Sig f H := by
   have hdet : 0 < Sig.det := hSig.det_pos
   unfold gaussDens; positivity
 
-private lemma continuous_gaussDens {ι : Type*} [Fintype ι] [DecidableEq ι]
+lemma continuous_gaussDens {ι : Type*} [Fintype ι] [DecidableEq ι]
     (Sig : Matrix ι ι ℝ) (f : ι → ℝ) : Continuous (gaussDens Sig f) := by
   unfold gaussDens
   refine continuous_const.mul (Real.continuous_exp.comp (continuous_const.mul ?_))
@@ -936,7 +936,7 @@ private lemma integral_affine_gaussPi {ι : Type*} [Fintype ι] [DecidableEq ι]
   dsimp only
   rw [ENNReal.toReal_ofReal (gaussDens_nonneg hpd f H), smul_eq_mul]
 
-private lemma gaussDens_envelope {ι : Type*} [Fintype ι] [DecidableEq ι] {N : ℕ}
+lemma gaussDens_envelope {ι : Type*} [Fintype ι] [DecidableEq ι] {N : ℕ}
     (A B : Matrix ι (Fin (N + 1)) ℝ) (f : ι → ℝ)
     {t₀ t₁ : ℝ} (ht₀ : 0 ≤ t₀) (ht₁ : t₁ ≤ 1) (ht : t₀ ≤ t₁)
     (hpd : ∀ t ∈ Set.Icc t₀ t₁, ((√t • A + √(1 - t) • B) * (√t • A + √(1 - t) • B)ᵀ).PosDef) :
@@ -1049,7 +1049,7 @@ private lemma gaussDens_envelope {ι : Type*} [Fintype ι] [DecidableEq ι] {N :
   exact mul_le_mul (mul_le_mul_of_nonneg_left hdet_rpow hc1) hexp (Real.exp_nonneg _) (by positivity)
 
 /-- Insert value `u` at coordinate `x₂` into a vector on `{x // x ≠ x₂}`. -/
-private def ins {ι : Type*} [DecidableEq ι] (x₂ : ι) (y : {x : ι // x ≠ x₂} → ℝ) (u : ℝ) : ι → ℝ :=
+def ins {ι : Type*} [DecidableEq ι] (x₂ : ι) (y : {x : ι // x ≠ x₂} → ℝ) (u : ℝ) : ι → ℝ :=
   fun x => if h : x = x₂ then u else y ⟨x, h⟩
 
 private lemma integral_split_coord {ι : Type*} [Fintype ι] [DecidableEq ι] (x₂ : ι)
@@ -1108,7 +1108,7 @@ private lemma volume_tieHyperplanes_zero {α : Type*} [Fintype α] [DecidableEq 
   rw [← hS_eq]
   exact Measure.addHaar_submodule volume S hS_ne
 
-private lemma integrable_exp_neg_sq_pi {α : Type*} [Fintype α] [DecidableEq α] {c0 : ℝ} (hc0 : 0 < c0)
+lemma integrable_exp_neg_sq_pi {α : Type*} [Fintype α] [DecidableEq α] {c0 : ℝ} (hc0 : 0 < c0)
     (f : α → ℝ) :
     Integrable (fun y : α → ℝ => Real.exp (-c0 * ∑ x : α, (y x - f x) ^ 2)) volume := by
   have hprod : (fun y : α → ℝ => Real.exp (-c0 * ∑ x : α, (y x - f x) ^ 2)) =
@@ -1213,13 +1213,13 @@ private lemma wt_pair_le_exp {β : ℝ} (hβ : 0 < β) (H : IL × IR → ℝ) (x
     exact (mul_le_of_le_one_right hp1 hle2).trans hprod1
 
 /-- The open set of `H_{-x₂}` where `(x₁, x₂)` is the unique top-two competing pair when `H(x₂) = H(x₁)`. -/
-private def tieSet (x₁ x₂ : IL × IR) (hx : x₁ ≠ x₂) : Set ({x : IL × IR // x ≠ x₂} → ℝ) :=
+def tieSet (x₁ x₂ : IL × IR) (hx : x₁ ≠ x₂) : Set ({x : IL × IR // x ≠ x₂} → ℝ) :=
   {y | (∀ L, (hL : L ≠ x₁.1) → ∀ hne : (L, x₁.2) ≠ x₂, y ⟨(L, x₁.2), hne⟩ < y ⟨x₁, hx⟩) ∧
        (∀ L, (hL : L ≠ x₂.1) → y ⟨(L, x₂.2), fun h => hL (congrArg Prod.fst h)⟩ < y ⟨x₁, hx⟩) ∧
        (∀ R, (hR1 : R ≠ x₁.2) → (hR2 : R ≠ x₂.2) →
          ∃ L, y ⟨x₁, hx⟩ < y ⟨(L, R), fun h => hR2 (congrArg Prod.snd h)⟩)}
 
-private lemma isOpen_tieSet (x₁ x₂ : IL × IR) (hx : x₁ ≠ x₂) : IsOpen (tieSet x₁ x₂ hx) := by
+lemma isOpen_tieSet (x₁ x₂ : IL × IR) (hx : x₁ ≠ x₂) : IsOpen (tieSet x₁ x₂ hx) := by
   have h1 : IsOpen {y : {x : IL × IR // x ≠ x₂} → ℝ |
       ∀ L, (hL : L ≠ x₁.1) → ∀ hne : (L, x₁.2) ≠ x₂, y ⟨(L, x₁.2), hne⟩ < y ⟨x₁, hx⟩} := by
     have heq : {y : {x : IL × IR // x ≠ x₂} → ℝ |
@@ -1254,13 +1254,13 @@ private lemma isOpen_tieSet (x₁ x₂ : IL × IR) (hx : x₁ ≠ x₂) : IsOpen
   exact h1.inter (h2.inter h3)
 
 /-- The surface integral `∫_{tieSet x₁ x₂} p(H_{x₂ ← H(x₁)}) dH_{-x₂}` for an ordered pair `x₁ ≠ x₂`. -/
-private noncomputable def crossingPair (Sig : Matrix (IL × IR) (IL × IR) ℝ) (f : IL × IR → ℝ)
+noncomputable def crossingPair (Sig : Matrix (IL × IR) (IL × IR) ℝ) (f : IL × IR → ℝ)
     (x₁ x₂ : IL × IR) (hx : x₁ ≠ x₂) : ℝ :=
   ∫ y : {x : IL × IR // x ≠ x₂} → ℝ,
     (tieSet x₁ x₂ hx).indicator (fun y => gaussDens Sig f (ins x₂ y (y ⟨x₁, hx⟩))) y ∂volume
 
 /-- The explicit limit `J(t)` of `prop:crossing`. -/
-private noncomputable def crossingJ (P : IL × IR → IL × IR → ℝ)
+noncomputable def crossingJ (P : IL × IR → IL × IR → ℝ)
     (A B : Matrix (IL × IR) (Fin (N + 1)) ℝ) (f : IL × IR → ℝ) (t : ℝ) : ℝ :=
   ∑ x₁ : IL × IR, ∑ x₂ : IL × IR,
     if h : x₁.2 ≠ x₂.2 then
@@ -1546,13 +1546,13 @@ private lemma tendsto_wt_pair {x₁ x₂ : IL × IR} (hRne : x₁.2 ≠ x₂.2)
       exact squeeze_zero' (Filter.Eventually.of_forall hwt_nn) hle hlim
 
 /-- Explicit open set characterizing `xstar1 H = x₁ ∧ xstar2 H = x₂ ∧ spacing H < h` off the tie hyperplanes. -/
-private def openTie (x₁ x₂ : IL × IR) (h : ℝ) : Set (IL × IR → ℝ) :=
+def openTie (x₁ x₂ : IL × IR) (h : ℝ) : Set (IL × IR → ℝ) :=
   {H | (∀ L, L ≠ x₁.1 → H (L, x₁.2) < H x₁) ∧
        (∀ L, L ≠ x₂.1 → H (L, x₂.2) < H x₂) ∧
        H x₁ < H x₂ ∧ H x₂ < H x₁ + h ∧
        (∀ R, R ≠ x₁.2 → R ≠ x₂.2 → ∃ L, H x₂ < H (L, R))}
 
-private lemma isOpen_openTie (x₁ x₂ : IL × IR) (h : ℝ) : IsOpen (openTie x₁ x₂ h) := by
+lemma isOpen_openTie (x₁ x₂ : IL × IR) (h : ℝ) : IsOpen (openTie x₁ x₂ h) := by
   have h1 : IsOpen {H : IL × IR → ℝ | ∀ L, L ≠ x₁.1 → H (L, x₁.2) < H x₁} := by
     have heq : {H : IL × IR → ℝ | ∀ L, L ≠ x₁.1 → H (L, x₁.2) < H x₁} =
         ⋂ L : IL, ⋂ (_ : L ≠ x₁.1), {H : IL × IR → ℝ | H (L, x₁.2) < H x₁} := by ext; simp
@@ -1577,7 +1577,7 @@ private lemma isOpen_openTie (x₁ x₂ : IL × IR) (h : ℝ) : IsOpen (openTie 
       isOpen_iUnion fun _ => isOpen_lt (continuous_apply _) (continuous_apply _)
   exact h1.inter (h2.inter (h3.inter (h4.inter h5)))
 
-private lemma openTie_iff_of_notie [Nontrivial IR] {H : IL × IR → ℝ}
+lemma openTie_iff_of_notie [Nontrivial IR] {H : IL × IR → ℝ}
     (hnotie : ∀ a b : IL × IR, a ≠ b → H a ≠ H b) {x₁ x₂ : IL × IR} (hRne : x₁.2 ≠ x₂.2) {h : ℝ} :
     H ∈ openTie x₁ x₂ h ↔ xstar1 H = x₁ ∧ xstar2 H = x₂ ∧ spacing H < h := by
   have hLuniq : ∀ R L, (∀ L', L' ≠ L → H (L', R) < H (L, R)) → Lstar H R = L := fun R L hmax => by
@@ -1707,12 +1707,18 @@ private lemma tendsto_tie_ind {x₁ x₂ : IL × IR} (hRne : x₁.2 ≠ x₂.2)
         have := hle_all L; rw [hy1] at this; nlinarith [hs0, hs1]
     exact tendsto_const_nhds.congr' (hev.mono fun h hh => (Set.indicator_of_notMem hh _).symm)
 
-/-- For a fixed `t` with `Σ_t ≻ 0`, `tieRatio f P A B t h → crossingJ P A B f t` as `h ↓ 0`. -/
-private lemma tendsto_tieRatio [Nontrivial IR] (P : IL × IR → IL × IR → ℝ)
+lemma tieRatio_density [Nontrivial IR] (P : IL × IR → IL × IR → ℝ)
     (A B : Matrix (IL × IR) (Fin (N + 1)) ℝ) (f : IL × IR → ℝ) {t : ℝ}
     (ht0 : 0 ≤ t) (ht1 : t ≤ 1)
     (hpd : ((√t • A + √(1 - t) • B) * (√t • A + √(1 - t) • B)ᵀ).PosDef) :
-    Tendsto (tieRatio f P A B t) (𝓝[>] 0) (𝓝 (crossingJ P A B f t)) := by
+    let M := √t • A + √(1 - t) • B
+    let Sig := M * Mᵀ
+    ∀ h > 0, tieRatio f P A B t h =
+      ∑ x₁ : IL × IR, ∑ x₂ : IL × IR,
+        if hxR : x₁.2 ≠ x₂.2 then
+          P x₁ x₂ * (h⁻¹ * ∫ H : IL × IR → ℝ,
+            gaussDens Sig f H * (openTie x₁ x₂ h).indicator (fun _ => (1 : ℝ)) H ∂volume)
+        else 0 := by
   set M := √t • A + √(1 - t) • B
   set Sig := M * Mᵀ
   obtain ⟨C0, hC0, c0, hc0, henv⟩ := gaussDens_envelope A B f ht0 ht1 le_rfl (fun s hs => by
@@ -1805,6 +1811,21 @@ private lemma tendsto_tieRatio [Nontrivial IR] (P : IL × IR → IL × IR → �
     by_cases hR : x₁.2 ≠ x₂.2
     · simp only [if_pos hR, dif_pos hR, integral_const_mul]; ring
     · simp [hR]
+  exact hpart
+
+/-- For a fixed `t` with `Σ_t ≻ 0`, `tieRatio f P A B t h → crossingJ P A B f t` as `h ↓ 0`. -/
+lemma tendsto_tieRatio [Nontrivial IR] (P : IL × IR → IL × IR → ℝ)
+    (A B : Matrix (IL × IR) (Fin (N + 1)) ℝ) (f : IL × IR → ℝ) {t : ℝ}
+    (ht0 : 0 ≤ t) (ht1 : t ≤ 1)
+    (hpd : ((√t • A + √(1 - t) • B) * (√t • A + √(1 - t) • B)ᵀ).PosDef) :
+    Tendsto (tieRatio f P A B t) (𝓝[>] 0) (𝓝 (crossingJ P A B f t)) := by
+  set M := √t • A + √(1 - t) • B
+  set Sig := M * Mᵀ
+  obtain ⟨C0, hC0, c0, hc0, henv⟩ := gaussDens_envelope A B f ht0 ht1 le_rfl (fun s hs => by
+    have : s = t := le_antisymm hs.2 hs.1; rwa [this])
+  have hHt : ∀ g, Ht A B f t g = M *ᵥ g + f := fun g => by simp [Ht, M, add_mulVec, smul_mulVec]
+  -- Pointwise decomposition of `tieRatio` integrand off the tie hyperplanes
+  have hpart := tieRatio_density P A B f ht0 ht1 hpd
   -- Now prove convergence for each pair `(x₁, x₂)` with `x₁.2 ≠ x₂.2`
   have hpair : ∀ (x₁ x₂ : IL × IR) (hR : x₁.2 ≠ x₂.2),
       Tendsto (fun h : ℝ => h⁻¹ * ∫ H : IL × IR → ℝ,
@@ -2241,7 +2262,7 @@ private lemma beta_avgPair_tendsto_and_bound (P : IL × IR → IL × IR → ℝ)
     · simp only [dif_neg hR, if_neg hR]; exact tendsto_const_nhds
 
 /-- Unified crossing identity on `[t₀, t₁] ⊆ [0, 1]` where `Σ_t ≻ 0`. -/
-private lemma crossing_on_Icc [Nontrivial IR] {N : ℕ}
+lemma crossing_on_Icc [Nontrivial IR] {N : ℕ}
     (A B : Matrix (IL × IR) (Fin (N + 1)) ℝ) (f : IL × IR → ℝ)
     (hAB : A * Bᵀ = 0) (n c : ℝ) (P : IL × IR → IL × IR → ℝ)
     (hD : ∀ x y, (A * Aᵀ - B * Bᵀ) x y = n * P x y - c)

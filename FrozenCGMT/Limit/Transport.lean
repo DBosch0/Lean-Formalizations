@@ -228,7 +228,7 @@ private lemma norm_pi_single_one {ι : Type*} [Fintype ι] [DecidableEq ι] (x :
     ‖(Pi.single x (1 : ℝ) : ι → ℝ)‖ = 1 := by
   simp [Pi.norm_single]
 
-private lemma d2_continuous {ι : Type*} [Fintype ι] [DecidableEq ι] {G : (ι → ℝ) → ℝ}
+lemma d2_continuous {ι : Type*} [Fintype ι] [DecidableEq ι] {G : (ι → ℝ) → ℝ}
     (hG : ContDiff ℝ 2 G) (x y : ι) : Continuous (fun z => d2 G z x y) := by
   have h1 : Continuous (fun z => fderiv ℝ (fderiv ℝ G) z (Pi.single x 1)) :=
     ((hG.fderiv_right (by norm_num : (1 : WithTop ℕ∞) + 1 ≤ 2)).continuous_fderiv (by norm_num)).clm_apply
@@ -271,7 +271,7 @@ private lemma fderiv_single_abs_le {ι : Type*} [Fintype ι] [DecidableEq ι] {G
   rw [norm_pi_single_one, mul_one] at h1
   exact h1.trans (hB1 z)
 
-private lemma gaussCov_interp_sub {ι : Type*} [Fintype ι] [DecidableEq ι]
+lemma gaussCov_interp_sub {ι : Type*} [Fintype ι] [DecidableEq ι]
     (G : (ι → ℝ) → ℝ) (hG : ContDiff ℝ 2 G)
     (hG1 : ∃ B, ∀ z, ‖fderiv ℝ G z‖ ≤ B) (hG2 : ∃ B, ∀ z, ‖fderiv ℝ (fderiv ℝ G) z‖ ≤ B)
     {C C' : Matrix ι ι ℝ} (hC : C.PosSemidef) (hC' : C'.PosSemidef) :
@@ -895,7 +895,7 @@ private lemma posDef_add_smul_posSemidef {k : ℕ} {A E : Matrix (Fin k) (Fin k)
       rw [← mul_assoc]; exact mul_le_mul_of_nonneg_right h1 hvv
     linarith
 
-private lemma Fnest_shift_props (f : IL × IR → ℝ) {β m : ℝ} (hβ : 0 < β) (hm : 0 < m) :
+lemma Fnest_shift_props (f : IL × IR → ℝ) {β m : ℝ} (hβ : 0 < β) (hm : 0 < m) :
     ContDiff ℝ 2 (fun ζ : IL × IR → ℝ => Fnest β m (ζ + f)) ∧
     (∀ ζ, ‖fderiv ℝ (fun ζ => Fnest β m (ζ + f)) ζ‖ ≤ 1) ∧
     (∃ B2, ∀ ζ, ‖fderiv ℝ (fderiv ℝ (fun ζ => Fnest β m (ζ + f))) ζ‖ ≤ B2) ∧
@@ -2807,7 +2807,9 @@ theorem def_c_wellposed {n p : ℕ} {Lf : IL → Mat n 1} {Rf : IR → Mat p 1} 
 theorem cor_bounds {n p : ℕ} {Lf : IL → Mat n 1} {Rf : IR → Mat p 1} {qL qR : ℝ} (h : Scalar Lf Rf qL qR)
     (f : IL × IR → ℝ) {β m : ℝ} (hβ : 0 < β) (hm : 0 < m) :
     EV0f Lf Rf (sc qR) f (sc qL) - epsBM IL IR β m ≤ EV1f Lf Rf (sc qR) f ∧
-    (∀ a ∈ Icc 0 qL, (∀ᵐ t ∂(volume.restrict (Icc (0 : ℝ) 1)), a ≤ cta Lf Rf qR f β m t ((1 - t) * a)) →
+    (∀ a ∈ Icc 0 qL, ((∀ᵐ t ∂(volume.restrict (Icc (0 : ℝ) 1)), a ≤ cta Lf Rf qR f β m t ((1 - t) * a)) ∨
+      (∫ t in (0 : ℝ)..1, pairE Lf Rf (sc qR) f β m t (Apath (fun _ => sc a) t)
+        (fun x y => frob (ovL Lf x y - sc a) (ovR Rf x y - sc qR))) ≤ 0) →
       EV1f Lf Rf (sc qR) f ≤ EV0f Lf Rf (sc qR) f (sc a) + epsBM IL IR β m) ∧
     ((∀ᵐ t ∂(volume.restrict (Icc (0 : ℝ) 1)), 0 ≤ cta Lf Rf qR f β m t 0) →
       EV1f Lf Rf (sc qR) f ≤ EV0f Lf Rf (sc qR) f (sc 0) + epsBM IL IR β m) := by
@@ -2891,12 +2893,16 @@ theorem cor_bounds {n p : ℕ} {Lf : IL → Mat n 1} {Rf : IR → Mat p 1} {qL q
         _ = qL ^ 2 := h1
     exact abs_le_of_sq_le_sq hsq hqL_pos.le
   have hpart_b : ∀ a ∈ Icc 0 qL,
-      (∀ᵐ t ∂(volume.restrict (Icc (0 : ℝ) 1)), a ≤ cta Lf Rf qR f β m t ((1 - t) * a)) →
+      ((∀ᵐ t ∂(volume.restrict (Icc (0 : ℝ) 1)), a ≤ cta Lf Rf qR f β m t ((1 - t) * a)) ∨
+      (∫ t in (0 : ℝ)..1, pairE Lf Rf (sc qR) f β m t (Apath (fun _ => sc a) t)
+        (fun x y => frob (ovL Lf x y - sc a) (ovR Rf x y - sc qR))) ≤ 0) →
       EV1f Lf Rf (sc qR) f ≤ EV0f Lf Rf (sc qR) f (sc a) + epsBM IL IR β m := fun a ha hca => by
     obtain ⟨r, hr, heq⟩ := thm_path h.shells f (hconst_path a ha.1) hβ hm
     rw [hApath_const a 0, sub_zero, one_mul] at heq
     have hint_np : ∫ t in (0 : ℝ)..1, pairE Lf Rf (sc qR) f β m t (Apath (fun _ => sc a) t)
         (fun x y => frob (ovL Lf x y - sc a) (ovR Rf x y - sc qR)) ≤ 0 := by
+      rcases hca with hca | hav
+      case inr => exact hav
       rw [intervalIntegral.integral_of_le zero_le_one]
       have hca_ioc : ∀ᵐ t ∂(volume.restrict (Ioc (0 : ℝ) 1)), a ≤ cta Lf Rf qR f β m t ((1 - t) * a) :=
         ae_restrict_of_ae_restrict_of_subset Set.Ioc_subset_Icc_self hca
@@ -3027,7 +3033,7 @@ theorem cor_bounds {n p : ℕ} {Lf : IL → Mat n 1} {Rf : IR → Mat p 1} {qL q
     have hr_ge : -epsBM IL IR β m ≤ r := (abs_le.1 hr).1
     linarith
   · -- Part (c)
-    refine hpart_b 0 ⟨le_rfl, hqL_pos.le⟩ ?_
+    refine hpart_b 0 ⟨le_rfl, hqL_pos.le⟩ (Or.inl ?_)
     simpa only [mul_zero] using hc0
 
 /-- Peano's existence theorem on `[0, 1]` for a continuous bounded vector field `φ : ℝ → ℝ → ℝ` with
@@ -3294,20 +3300,65 @@ private lemma peano_Icc {M : ℝ} (hM : 0 ≤ M) {φ : ℝ → ℝ → ℝ}
     exact hb_tend u hu
   exact tendsto_nhds_unique hlim_lhs hlim_rhs
 
-set_option maxHeartbeats 800000 in
-/-- **`thm:char`** (characteristic representation, `k = 1`). If `c ≥ 0` on `[0,1] × [0, Q_L]`, there is
-`a : [0,1] → [0, Q_L]` with `a(t) = ∫_t^1 c(s, a(s)) ds` (so `a` is absolutely continuous, `a(1) = 0`,
-`a' = −c(t, a(t))` a.e.), and with `a* = a(0)`: `F(1,0) = F(0,a*)`, `|E V₁ − E V₀^{a*}| ≤ 2ε_{β,m}` and
-`E V₀^{Q_L} ≤ E V₀^{a*} ≤ E V₀⁰`. -/
-theorem thm_char {n p : ℕ} {Lf : IL → Mat n 1} {Rf : IR → Mat p 1} {qL qR : ℝ} (h : Scalar Lf Rf qL qR)
+private lemma peano_boundary {M R : ℝ} (hM : 0 ≤ M) (hR : 0 ≤ R) {φ : ℝ → ℝ → ℝ}
+    (hc : Continuous (fun p : ℝ × ℝ => φ p.1 p.2))
+    (hl : ∀ t y, -R ≤ φ t y) (hu : ∀ t y, φ t y ≤ M)
+    (hz : ∀ t y, y ≤ 0 → 0 ≤ φ t y) :
+    ∃ b : ℝ → ℝ, Continuous b ∧ (∀ u ∈ Icc (0 : ℝ) 1, b u ∈ Icc 0 M) ∧
+      (∀ u ∈ Icc (0 : ℝ) 1, b u = ∫ s in (0 : ℝ)..u, φ s (b s)) := by
+  let ψ := fun t y => φ t (y - R*t) + R
+  have hp : Continuous (fun p : ℝ × ℝ => ψ p.1 p.2) :=
+    (hc.comp (continuous_fst.prodMk (continuous_snd.sub (continuous_const.mul continuous_fst)))).add
+      continuous_const
+  obtain ⟨z,hzc,_,he⟩ := peano_Icc (add_nonneg hM hR) hp
+    (fun t y => ⟨by unfold ψ; linarith [hl t (y-R*t)],add_le_add_left (hu _ _) _⟩)
+  let b := fun t => z t - R*t
+  have hb : Continuous b := hzc.sub (continuous_const.mul continuous_id)
+  have hi : Continuous (fun t => φ t (b t)) := hc.comp (continuous_id.prodMk hb)
+  have eq (u : ℝ) (hu : u ∈ Icc (0 : ℝ) 1) : b u = ∫ s in (0 : ℝ)..u, φ s (b s) := by
+    have h := he u hu
+    change z u = ∫ s in (0 : ℝ)..u, φ s (b s) + R at h
+    rw [intervalIntegral.integral_add (hi.intervalIntegrable _ _) intervalIntegrable_const,
+      intervalIntegral.integral_const,smul_eq_mul] at h
+    change z u - R*u = _
+    linarith
+  refine ⟨b,hb,?_,eq⟩
+  intro u h
+  constructor
+  · by_contra! hneg
+    have hb0 : b 0 = 0 := by simpa using eq 0 ⟨le_rfl,zero_le_one⟩
+    obtain ⟨v,hv,hmax⟩ := (isCompact_Icc.inter_right (isClosed_le continuous_const hb)).exists_isMaxOn
+      (show (Icc 0 u ∩ {t | 0 ≤ b t}).Nonempty from ⟨0,⟨le_rfl,h.1⟩,hb0.ge⟩) continuous_id.continuousOn
+    have hv0 : 0 ≤ b v := hv.2
+    have hn : 0 ≤ ∫ s in v..u, φ s (b s) := by
+      rw [intervalIntegral.integral_of_le hv.1.2]
+      refine setIntegral_nonneg measurableSet_Ioc fun s hs => hz _ _ ?_
+      by_contra! hs'
+      exact hs.1.not_ge (hmax (show s ∈ Icc 0 u ∩ {t | 0 ≤ b t} from
+        ⟨⟨hv.1.1.trans hs.1.le,hs.2⟩,hs'.le⟩))
+    have ht := intervalIntegral.integral_add_adjacent_intervals
+      (hi.intervalIntegrable (μ := volume) 0 v) (hi.intervalIntegrable v u)
+    rw [← eq u h,← eq v ⟨hv.1.1,hv.1.2.trans h.2⟩] at ht
+    linarith
+  · rw [eq u h]
+    refine le_trans (intervalIntegral.integral_mono_on h.1 (hi.intervalIntegrable _ _)
+      intervalIntegrable_const (fun t _ => hu t (b t))) ?_
+    rw [intervalIntegral.integral_const,smul_eq_mul,sub_zero]
+    exact mul_le_of_le_one_left hM h.2
+
+set_option maxHeartbeats 2400000 in
+theorem scalar_strip {n p : ℕ} {Lf : IL → Mat n 1} {Rf : IR → Mat p 1} {qL qR : ℝ} (h : Scalar Lf Rf qL qR)
     (f : IL × IR → ℝ) {β m : ℝ} (hβ : 0 < β) (hm : 0 < m)
-    (hc : ∀ t ∈ Icc (0 : ℝ) 1, ∀ a ∈ Icc 0 qL, 0 ≤ cta Lf Rf qR f β m t a) :
-    ∃ a : ℝ → ℝ, (∀ t ∈ Icc (0 : ℝ) 1, a t ∈ Icc 0 qL) ∧
-      (∀ t ∈ Icc (0 : ℝ) 1, a t = ∫ s in t..1, cta Lf Rf qR f β m s (a s)) ∧
-      Ft Lf Rf (sc qR) f β m 1 (sc 0) = Ft Lf Rf (sc qR) f β m 0 (sc (a 0)) ∧
-      |EV1f Lf Rf (sc qR) f - EV0f Lf Rf (sc qR) f (sc (a 0))| ≤ 2 * epsBM IL IR β m ∧
-      EV0f Lf Rf (sc qR) f (sc qL) ≤ EV0f Lf Rf (sc qR) f (sc (a 0)) ∧
-      EV0f Lf Rf (sc qR) f (sc (a 0)) ≤ EV0f Lf Rf (sc qR) f (sc 0) := by
+    : (∀ r : ℝ, 0 ≤ r → (sc r).PosSemidef) ∧
+      (0 < qL) ∧
+      (∀ t ∈ Icc (0 : ℝ) 1, ∀ a ≥ 0,
+      0 < pairE Lf Rf (sc qR) f β m t (sc a) (fun x y => qR - ovR Rf x y 0 0)) ∧
+      (∀ D : IL × IR → IL × IR → ℝ,
+      ContinuousOn (fun p : ℝ × ℝ => pairE Lf Rf (sc qR) f β m p.1 (sc p.2) D)
+        (Icc (0 : ℝ) 1 ×ˢ Icc 0 qL)) ∧
+      (ContinuousOn (fun p : ℝ × ℝ => cta Lf Rf qR f β m p.1 p.2)
+      (Icc (0 : ℝ) 1 ×ˢ Icc 0 qL)) ∧
+      (∀ t ∈ Icc (0 : ℝ) 1, ∀ a ∈ Icc 0 qL, cta Lf Rf qR f β m t a ≤ qL) := by
   have hsc_psd : ∀ r : ℝ, 0 ≤ r → (sc r).PosSemidef := fun r hr => by
     refine Matrix.posSemidef_iff_dotProduct_mulVec.2
       ⟨by ext i j; simp [sc, Matrix.one_apply, eq_comm], fun v => ?_⟩
@@ -3521,42 +3572,25 @@ theorem thm_char {n p : ℕ} {Lf : IL → Mat n 1} {Rf : IR → Mat p 1} {qL qR 
         = ovL Lf x y 0 0 * (wt β m (ζ + f) x * wt β m (ζ + f) y * (qR - ovR Rf x y 0 0)) := by ring
       _ ≤ qL * (wt β m (ζ + f) x * wt β m (ζ + f) y * (qR - ovR Rf x y 0 0)) :=
         mul_le_mul_of_nonneg_right hleL hwq
-  -- Solve `b(u) = ∫_0^u φ(s, b(s)) ds` with `φ(u, y) = cta(clamp(1-u), clamp(y))`
+  exact ⟨hsc_psd, hqL_pos, hden_pos, hpairE_cont, hcta_cont, hcta_le⟩
+
+set_option maxHeartbeats 2400000 in
+theorem char_of_solution {n p : ℕ} {Lf : IL → Mat n 1} {Rf : IR → Mat p 1} {qL qR : ℝ} (h : Scalar Lf Rf qL qR)
+    (f : IL × IR → ℝ) {β m : ℝ} (hβ : 0 < β) (hm : 0 < m)
+    (a : ℝ → ℝ) (ac : Continuous a) (ha_mem : ∀ t ∈ Icc (0 : ℝ) 1, a t ∈ Icc 0 qL)
+    (ha_eq : ∀ t ∈ Icc (0 : ℝ) 1, a t = ∫ s in t..1, cta Lf Rf qR f β m s (a s)) :
+      Ft Lf Rf (sc qR) f β m 1 (sc 0) = Ft Lf Rf (sc qR) f β m 0 (sc (a 0)) ∧
+      |EV1f Lf Rf (sc qR) f - EV0f Lf Rf (sc qR) f (sc (a 0))| ≤ 2 * epsBM IL IR β m ∧
+      EV0f Lf Rf (sc qR) f (sc qL) ≤ EV0f Lf Rf (sc qR) f (sc (a 0)) ∧
+      EV0f Lf Rf (sc qR) f (sc (a 0)) ≤ EV0f Lf Rf (sc qR) f (sc 0) := by
+  obtain ⟨hsc_psd, hqL_pos, hden_pos, hpairE_cont, hcta_cont, hcta_le⟩ := scalar_strip h f hβ hm
   let clamp1 : ℝ → ℝ := fun t => max 0 (min 1 t)
   let clampQ : ℝ → ℝ := fun y => max 0 (min qL y)
   have hclamp1_mem : ∀ t, clamp1 t ∈ Icc (0 : ℝ) 1 := fun t => ⟨le_max_left _ _, max_le zero_le_one (min_le_left _ _)⟩
   have hclampQ_mem : ∀ y, clampQ y ∈ Icc 0 qL := fun y => ⟨le_max_left _ _, max_le hqL_pos.le (min_le_left _ _)⟩
-  have hφ_cont : Continuous (fun p : ℝ × ℝ => cta Lf Rf qR f β m (clamp1 (1 - p.1)) (clampQ p.2)) := by
-    have hmap : Continuous (fun p : ℝ × ℝ => (clamp1 (1 - p.1), clampQ p.2)) :=
-      (continuous_const.max (continuous_const.min (continuous_const.sub continuous_fst))).prodMk
-        (continuous_const.max (continuous_const.min continuous_snd))
-    change Continuous ((fun p : ℝ × ℝ => cta Lf Rf qR f β m p.1 p.2) ∘
-      fun p : ℝ × ℝ => (clamp1 (1 - p.1), clampQ p.2))
-    exact hcta_cont.comp_continuous hmap fun p => ⟨hclamp1_mem _, hclampQ_mem _⟩
-  have hφ_mem : ∀ u y, cta Lf Rf qR f β m (clamp1 (1 - u)) (clampQ y) ∈ Icc 0 qL := fun u y =>
-    ⟨hc _ (hclamp1_mem _) _ (hclampQ_mem _), hcta_le _ (hclamp1_mem _) _ (hclampQ_mem _)⟩
-  obtain ⟨b, hb_cont, hb_mem, hb_eq⟩ := peano_Icc hqL_pos.le hφ_cont hφ_mem
-  let a : ℝ → ℝ := fun t => b (1 - t)
-  have ha_mem : ∀ t ∈ Icc (0 : ℝ) 1, a t ∈ Icc 0 qL := fun t ht =>
-    hb_mem (1 - t) ⟨sub_nonneg.2 ht.2, by linarith [ht.1]⟩
-  have ha_eq : ∀ t ∈ Icc (0 : ℝ) 1, a t = ∫ s in t..1, cta Lf Rf qR f β m s (a s) := fun t ht => by
-    have h1t : 1 - t ∈ Icc (0 : ℝ) 1 := ⟨sub_nonneg.2 ht.2, by linarith [ht.1]⟩
-    have hbe := hb_eq (1 - t) h1t
-    change a t = ∫ s in (0 : ℝ)..(1 - t), cta Lf Rf qR f β m (clamp1 (1 - s)) (clampQ (b s)) at hbe
-    rw [hbe]
-    have hsub := intervalIntegral.integral_comp_sub_left
-      (fun r => cta Lf Rf qR f β m (clamp1 (1 - (1 - r))) (clampQ (b (1 - r)))) (1 : ℝ) (a := (0 : ℝ)) (b := 1 - t)
-    simp only [sub_zero, sub_sub_cancel] at hsub
-    rw [hsub]
-    rw [intervalIntegral.integral_of_le ht.2, intervalIntegral.integral_of_le ht.2]
-    refine setIntegral_congr_fun measurableSet_Ioc fun s hs => ?_
-    have hs_cc : s ∈ Icc (0 : ℝ) 1 := ⟨le_trans ht.1 hs.1.le, hs.2⟩
-    have has_cc : a s ∈ Icc 0 qL := ha_mem s hs_cc
-    have hc1 : clamp1 s = s := by
-      simp only [clamp1, min_eq_right hs_cc.2, max_eq_right hs_cc.1]
-    have hcQ : clampQ (b (1 - s)) = a s := by
-      simp only [clampQ, a, min_eq_right has_cc.2, max_eq_right has_cc.1]
-    rw [hc1, hcQ]
+  obtain ⟨R,hR⟩ := (isCompact_Icc.prod isCompact_Icc).bddAbove_image hcta_cont.abs
+  have hbd (u y : ℝ) : |cta Lf Rf qR f β m (clamp1 u) (clampQ y)| ≤ R :=
+    hR ⟨(clamp1 u,clampQ y),⟨hclamp1_mem _,hclampQ_mem _⟩,rfl⟩
   -- Apply `thm_path_F` and `thm_path` to `Λ(s) = sc (cta(s, a(s)))` on `[0, 1]`
   let Λ : ℝ → Matrix (Fin 1) (Fin 1) ℝ := fun s =>
     sc (cta Lf Rf qR f β m (clamp1 s) (clampQ (a s)))
@@ -3564,7 +3598,7 @@ theorem thm_char {n p : ℕ} {Lf : IL → Mat n 1} {Rf : IR → Mat p 1} {qL qR 
     have hscalar : Continuous (fun s => cta Lf Rf qR f β m (clamp1 s) (clampQ (a s))) := by
       have hmap : Continuous (fun s : ℝ => (clamp1 s, clampQ (a s))) :=
         (continuous_const.max (continuous_const.min continuous_id)).prodMk
-          (continuous_const.max (continuous_const.min (hb_cont.comp (continuous_const.sub continuous_id))))
+          (continuous_const.max (continuous_const.min ac))
       change Continuous ((fun p : ℝ × ℝ => cta Lf Rf qR f β m p.1 p.2) ∘
         fun s : ℝ => (clamp1 s, clampQ (a s)))
       exact hcta_cont.comp_continuous hmap fun s => ⟨hclamp1_mem s, hclampQ_mem _⟩
@@ -3582,11 +3616,10 @@ theorem thm_char {n p : ℕ} {Lf : IL → Mat n 1} {Rf : IR → Mat p 1} {qL qR 
       min_eq_right has_cc.2, max_eq_right has_cc.1]
   have hΛ : PathLam Λ :=
     { meas := hΛ_cont.measurable
-      bdd := ⟨qL, fun t i j => by
+      bdd := ⟨R, fun t i j => by
         fin_cases i; fin_cases j
         simp only [Λ, sc, Matrix.smul_apply, smul_eq_mul, Matrix.one_apply_eq, mul_one]
-        rw [abs_of_nonneg (hc _ (hclamp1_mem t) _ (hclampQ_mem _))]
-        exact hcta_le _ (hclamp1_mem t) _ (hclampQ_mem _)⟩
+        exact hbd t (a t)⟩
       symm := fun t => by ext i j; simp [Λ, sc, Matrix.one_apply, eq_comm]
       psd := fun t ht => by
         change (Apath Λ t).PosSemidef
@@ -3682,19 +3715,82 @@ theorem thm_char {n p : ℕ} {Lf : IL → Mat n 1} {Rf : IR → Mat p 1} {qL qR 
       ext i j; fin_cases i; fin_cases j; simp [sc]
     rw [hsub]
     exact hsc_psd _ ha0.1
-  exact ⟨a, ha_mem, ha_eq, hF_eq, hEV_diff, hmono1, hmono2⟩
+  exact ⟨hF_eq, hEV_diff, hmono1, hmono2⟩
 
-/-- **`prop:inner`** (the `L`-side enrichment carries an inner term). With `C_{t,A,B} = n(t⟨Γ_L,Γ_R⟩_F +
-⟨A,Γ_R⟩_F + ⟨Γ_L,B⟩_F)` and `F(t,A,B) = E G(ζ_{t,A,B} + f)`, for `t ≥ 0`, symmetric `E` and `B ≻ 0`:
-`D_BF[E] = (βn/2)((1+m) E⟨⟨Q_L − Γ_L^{11'}, E⟩_F⟩_same − m E⟨⟨Q_L − Γ_L¹², E⟩_F⟩)`. -/
-theorem prop_inner {Lf : IL → Mat n k} {Rf : IR → Mat p k} {QL QR : Matrix (Fin k) (Fin k) ℝ}
+set_option maxHeartbeats 2400000 in
+/-- **`thm:char`** (characteristic representation, `k = 1`). If `c(t,0) ≥ 0` on `[0,1]`, there is
+`a : [0,1] → [0, Q_L]` with `a(t) = ∫_t^1 c(s, a(s)) ds` (so `a` is absolutely continuous, `a(1) = 0`,
+`a' = −c(t, a(t))` a.e.), and with `a* = a(0)`: `F(1,0) = F(0,a*)`, `|E V₁ − E V₀^{a*}| ≤ 2ε_{β,m}` and
+`E V₀^{Q_L} ≤ E V₀^{a*} ≤ E V₀⁰`. -/
+theorem thm_char {n p : ℕ} {Lf : IL → Mat n 1} {Rf : IR → Mat p 1} {qL qR : ℝ} (h : Scalar Lf Rf qL qR)
+    (f : IL × IR → ℝ) {β m : ℝ} (hβ : 0 < β) (hm : 0 < m)
+    (hc : ∀ t ∈ Icc (0 : ℝ) 1, 0 ≤ cta Lf Rf qR f β m t 0) :
+    ∃ a : ℝ → ℝ, (∀ t ∈ Icc (0 : ℝ) 1, a t ∈ Icc 0 qL) ∧
+      (∀ t ∈ Icc (0 : ℝ) 1, a t = ∫ s in t..1, cta Lf Rf qR f β m s (a s)) ∧
+      Ft Lf Rf (sc qR) f β m 1 (sc 0) = Ft Lf Rf (sc qR) f β m 0 (sc (a 0)) ∧
+      |EV1f Lf Rf (sc qR) f - EV0f Lf Rf (sc qR) f (sc (a 0))| ≤ 2 * epsBM IL IR β m ∧
+      EV0f Lf Rf (sc qR) f (sc qL) ≤ EV0f Lf Rf (sc qR) f (sc (a 0)) ∧
+      EV0f Lf Rf (sc qR) f (sc (a 0)) ≤ EV0f Lf Rf (sc qR) f (sc 0) := by
+  obtain ⟨hsc_psd, hqL_pos, hden_pos, hpairE_cont, hcta_cont, hcta_le⟩ := scalar_strip h f hβ hm
+  -- Solve `b(u) = ∫_0^u φ(s, b(s)) ds` with `φ(u, y) = cta(clamp(1-u), clamp(y))`
+  let clamp1 : ℝ → ℝ := fun t => max 0 (min 1 t)
+  let clampQ : ℝ → ℝ := fun y => max 0 (min qL y)
+  have hclamp1_mem : ∀ t, clamp1 t ∈ Icc (0 : ℝ) 1 := fun t => ⟨le_max_left _ _, max_le zero_le_one (min_le_left _ _)⟩
+  have hclampQ_mem : ∀ y, clampQ y ∈ Icc 0 qL := fun y => ⟨le_max_left _ _, max_le hqL_pos.le (min_le_left _ _)⟩
+  have hφ_cont : Continuous (fun p : ℝ × ℝ => cta Lf Rf qR f β m (clamp1 (1 - p.1)) (clampQ p.2)) := by
+    have hmap : Continuous (fun p : ℝ × ℝ => (clamp1 (1 - p.1), clampQ p.2)) :=
+      (continuous_const.max (continuous_const.min (continuous_const.sub continuous_fst))).prodMk
+        (continuous_const.max (continuous_const.min continuous_snd))
+    change Continuous ((fun p : ℝ × ℝ => cta Lf Rf qR f β m p.1 p.2) ∘
+      fun p : ℝ × ℝ => (clamp1 (1 - p.1), clampQ p.2))
+    exact hcta_cont.comp_continuous hmap fun p => ⟨hclamp1_mem _, hclampQ_mem _⟩
+  obtain ⟨R,hR⟩ := (isCompact_Icc.prod isCompact_Icc).bddAbove_image hcta_cont.abs
+  have hbd (u y : ℝ) : |cta Lf Rf qR f β m (clamp1 u) (clampQ y)| ≤ R :=
+    hR ⟨(clamp1 u,clampQ y),⟨hclamp1_mem _,hclampQ_mem _⟩,rfl⟩
+  obtain ⟨b,hb_cont,hb_mem,hb_eq⟩ := peano_boundary hqL_pos.le
+    ((abs_nonneg _).trans (hbd 0 0)) hφ_cont (fun u y => (abs_le.mp (hbd (1-u) y)).1)
+    (fun u y => hcta_le _ (hclamp1_mem (1-u)) _ (hclampQ_mem y)) (fun u y hy => by
+      rw [show clampQ y = 0 from max_eq_left ((min_le_right _ _).trans hy)]
+      exact hc _ (hclamp1_mem _))
+  let a : ℝ → ℝ := fun t => b (1 - t)
+  have ha_mem : ∀ t ∈ Icc (0 : ℝ) 1, a t ∈ Icc 0 qL := fun t ht =>
+    hb_mem (1 - t) ⟨sub_nonneg.2 ht.2, by linarith [ht.1]⟩
+  have ha_eq : ∀ t ∈ Icc (0 : ℝ) 1, a t = ∫ s in t..1, cta Lf Rf qR f β m s (a s) := fun t ht => by
+    have h1t : 1 - t ∈ Icc (0 : ℝ) 1 := ⟨sub_nonneg.2 ht.2, by linarith [ht.1]⟩
+    have hbe := hb_eq (1 - t) h1t
+    change a t = ∫ s in (0 : ℝ)..(1 - t), cta Lf Rf qR f β m (clamp1 (1 - s)) (clampQ (b s)) at hbe
+    rw [hbe]
+    have hsub := intervalIntegral.integral_comp_sub_left
+      (fun r => cta Lf Rf qR f β m (clamp1 (1 - (1 - r))) (clampQ (b (1 - r)))) (1 : ℝ) (a := (0 : ℝ)) (b := 1 - t)
+    simp only [sub_zero, sub_sub_cancel] at hsub
+    rw [hsub]
+    rw [intervalIntegral.integral_of_le ht.2, intervalIntegral.integral_of_le ht.2]
+    refine setIntegral_congr_fun measurableSet_Ioc fun s hs => ?_
+    have hs_cc : s ∈ Icc (0 : ℝ) 1 := ⟨le_trans ht.1 hs.1.le, hs.2⟩
+    have has_cc : a s ∈ Icc 0 qL := ha_mem s hs_cc
+    have hc1 : clamp1 s = s := by
+      simp only [clamp1, min_eq_right hs_cc.2, max_eq_right hs_cc.1]
+    have hcQ : clampQ (b (1 - s)) = a s := by
+      simp only [clampQ, a, min_eq_right has_cc.2, max_eq_right has_cc.1]
+    rw [hc1, hcQ]
+  exact ⟨a,ha_mem,ha_eq,char_of_solution h f hβ hm a (hb_cont.comp (continuous_const.sub continuous_id)) ha_mem ha_eq⟩
+
+/-- On the boundary take a right derivative along a feasible ray.
+Two-sided feasibility gives the ordinary derivative. -/
+theorem prop_inner_feasible {Lf : IL → Mat n k} {Rf : IR → Mat p k} {QL QR : Matrix (Fin k) (Fin k) ℝ}
     (hS : OnShells Lf Rf QL QR) (f : IL × IR → ℝ) {β m : ℝ} (hβ : 0 < β) (hm : 0 < m) {t : ℝ} (ht : 0 ≤ t)
-    (A B E : Matrix (Fin k) (Fin k) ℝ) (hA : A.PosSemidef) (hB : B.PosDef) (hE : E.IsSymm) :
+    (A B E : Matrix (Fin k) (Fin k) ℝ) (hA : A.PosSemidef) (hB : B.PosSemidef)
+    {s₀ : ℝ} (hs₀ : 0 < s₀) (hpos : ∀ s ∈ Icc (0:ℝ) s₀, (B + s • E).PosSemidef) :
     let C := fun B' : Matrix (Fin k) (Fin k) ℝ => Matrix.of fun x y : IL × IR =>
       (n : ℝ) * (t * frob (ovL Lf x y) (ovR Rf x y) + frob A (ovR Rf x y) + frob (ovL Lf x y) B')
+    HasDerivWithinAt (fun s : ℝ => ∫ ζ, Fnest β m (ζ + f) ∂gaussCov (C (B + s • E)))
+      (β * n / 2 * ((1 + m) * (∫ ζ, avgSame β m (ζ + f) (fun x y => frob (QL - ovL Lf x y) E) ∂gaussCov (C B)) -
+        m * ∫ ζ, avgPair β m (ζ + f) (fun x y => frob (QL - ovL Lf x y) E) ∂gaussCov (C B))) (Ici 0) 0 ∧
+    ((∀ s ∈ Icc (-s₀) s₀, (B + s • E).PosSemidef) →
+
     HasDerivAt (fun s : ℝ => ∫ ζ, Fnest β m (ζ + f) ∂gaussCov (C (B + s • E)))
       (β * n / 2 * ((1 + m) * (∫ ζ, avgSame β m (ζ + f) (fun x y => frob (QL - ovL Lf x y) E) ∂gaussCov (C B)) -
-        m * ∫ ζ, avgPair β m (ζ + f) (fun x y => frob (QL - ovL Lf x y) E) ∂gaussCov (C B))) 0 := by
+        m * ∫ ζ, avgPair β m (ζ + f) (fun x y => frob (QL - ovL Lf x y) E) ∂gaussCov (C B))) 0) := by
   intro C
   obtain ⟨hG_cd, hG1, hG2, hd2_eq⟩ := Fnest_shift_props f hβ hm
   set G : (IL × IR → ℝ) → ℝ := fun ζ => Fnest β m (ζ + f)
@@ -3704,7 +3800,7 @@ theorem prop_inner {Lf : IL → Mat n k} {Rf : IR → Mat p k} {QL QR : Matrix (
     simp only [C, DE, Matrix.of_apply, Matrix.add_apply, Matrix.smul_apply, smul_eq_mul,
       frob_add_right, frob_smul_right]
     ring
-  have hCB_psd : (C B).PosSemidef := CtAB_posSemidef hS ht hA hB.posSemidef
+  have hCB_psd : (C B).PosSemidef := CtAB_posSemidef hS ht hA hB
   have : IsProbabilityMeasure (gaussCov (C B)) := by
     rw [gaussCov_eq_map_psdFactor hCB_psd]
     have hcont_f : Continuous (fun g : IL × IR → ℝ => psdFactor hCB_psd *ᵥ g) := by
@@ -3834,9 +3930,17 @@ theorem prop_inner {Lf : IL → Mat n k} {Rf : IR → Mat p k} {QL QR : Matrix (
       simp only [DE, Matrix.of_apply, frob_sub_left]; ring
     dsimp only
     rw [hcol, hdiag, hsame, hpair]; ring
-  obtain ⟨s₀, hs₀, hs_psd⟩ := posDef_add_smul_posSemidef hB hE
   have hr0 := hright_line DE s₀ hs₀ (fun s hs => by
-    rw [← hC_shift s]; exact CtAB_posSemidef hS ht hA (hs_psd s ⟨by linarith [hs.1], hs.2⟩))
+    rw [← hC_shift s]; exact CtAB_posSemidef hS ht hA (hpos s hs))
+  rw [hval] at hr0
+  have hr : HasDerivWithinAt (fun s : ℝ => ∫ ζ, Fnest β m (ζ + f) ∂gaussCov (C (B + s • E)))
+      (β * n / 2 * ((1 + m) * (∫ ζ, avgSame β m (ζ + f) (fun x y => frob (QL - ovL Lf x y) E) ∂gaussCov (C B)) -
+        m * ∫ ζ, avgPair β m (ζ + f) (fun x y => frob (QL - ovL Lf x y) E) ∂gaussCov (C B))) (Ici 0) 0 := by
+    have hfn : (fun s : ℝ => ∫ ζ, G ζ ∂gaussCov (C B + s • DE)) =
+        fun s : ℝ => ∫ ζ, Fnest β m (ζ + f) ∂gaussCov (C (B + s • E)) := funext fun s => by rw [← hC_shift s]
+    rwa [hfn] at hr0
+  refine ⟨hr, ?_⟩
+  intro hs_psd
   have hl0 := hright_line (-DE) s₀ hs₀ (fun s hs => by
     have hneg : C B + s • (-DE) = C (B + (-s) • E) := by rw [hC_shift (-s), neg_smul, smul_neg]
     rw [hneg]; exact CtAB_posSemidef hS ht hA (hs_psd (-s) ⟨by linarith [hs.2], by linarith [hs.1]⟩))
@@ -3846,13 +3950,7 @@ theorem prop_inner {Lf : IL → Mat n k} {Rf : IR → Mat p k} {QL QR : Matrix (
     rw [← hval, ← integral_neg]
     refine integral_congr_ae (Eventually.of_forall fun ζ => ?_)
     simp only [Matrix.neg_apply, neg_mul, Finset.sum_neg_distrib, mul_neg]
-  rw [hval] at hr0; rw [hneg_val] at hl0
-  have hr : HasDerivWithinAt (fun s : ℝ => ∫ ζ, Fnest β m (ζ + f) ∂gaussCov (C (B + s • E)))
-      (β * n / 2 * ((1 + m) * (∫ ζ, avgSame β m (ζ + f) (fun x y => frob (QL - ovL Lf x y) E) ∂gaussCov (C B)) -
-        m * ∫ ζ, avgPair β m (ζ + f) (fun x y => frob (QL - ovL Lf x y) E) ∂gaussCov (C B))) (Ici 0) 0 := by
-    have hfn : (fun s : ℝ => ∫ ζ, G ζ ∂gaussCov (C B + s • DE)) =
-        fun s : ℝ => ∫ ζ, Fnest β m (ζ + f) ∂gaussCov (C (B + s • E)) := funext fun s => by rw [← hC_shift s]
-    rwa [hfn] at hr0
+  rw [hneg_val] at hl0
   have hl : HasDerivWithinAt (fun s : ℝ => ∫ ζ, Fnest β m (ζ + f) ∂gaussCov (C (B + (0 - s) • E)))
       (-(β * n / 2 * ((1 + m) * (∫ ζ, avgSame β m (ζ + f) (fun x y => frob (QL - ovL Lf x y) E) ∂gaussCov (C B)) -
         m * ∫ ζ, avgPair β m (ζ + f) (fun x y => frob (QL - ovL Lf x y) E) ∂gaussCov (C B)))) (Ici 0) 0 := by
@@ -3863,6 +3961,21 @@ theorem prop_inner {Lf : IL → Mat n k} {Rf : IR → Mat p k} {QL QR : Matrix (
       rw [hneg]
     rwa [hfn] at hl0
   exact hasDerivAt_of_right_left hr hl
+
+/-- **`prop:inner`** (the `L`-side enrichment carries an inner term). With `C_{t,A,B} = n(t⟨Γ_L,Γ_R⟩_F +
+⟨A,Γ_R⟩_F + ⟨Γ_L,B⟩_F)` and `F(t,A,B) = E G(ζ_{t,A,B} + f)`, for `t ≥ 0`, symmetric `E` and `B ≻ 0`:
+`D_BF[E] = (βn/2)((1+m) E⟨⟨Q_L − Γ_L^{11'}, E⟩_F⟩_same − m E⟨⟨Q_L − Γ_L¹², E⟩_F⟩)`. -/
+theorem prop_inner {Lf : IL → Mat n k} {Rf : IR → Mat p k} {QL QR : Matrix (Fin k) (Fin k) ℝ}
+    (hS : OnShells Lf Rf QL QR) (f : IL × IR → ℝ) {β m : ℝ} (hβ : 0 < β) (hm : 0 < m) {t : ℝ} (ht : 0 ≤ t)
+    (A B E : Matrix (Fin k) (Fin k) ℝ) (hA : A.PosSemidef) (hB : B.PosDef) (hE : E.IsSymm) :
+    let C := fun B' : Matrix (Fin k) (Fin k) ℝ => Matrix.of fun x y : IL × IR =>
+      (n : ℝ) * (t * frob (ovL Lf x y) (ovR Rf x y) + frob A (ovR Rf x y) + frob (ovL Lf x y) B')
+    HasDerivAt (fun s : ℝ => ∫ ζ, Fnest β m (ζ + f) ∂gaussCov (C (B + s • E)))
+      (β * n / 2 * ((1 + m) * (∫ ζ, avgSame β m (ζ + f) (fun x y => frob (QL - ovL Lf x y) E) ∂gaussCov (C B)) -
+        m * ∫ ζ, avgPair β m (ζ + f) (fun x y => frob (QL - ovL Lf x y) E) ∂gaussCov (C B))) 0 := by
+  obtain ⟨s₀, hs₀, hs_psd⟩ := posDef_add_smul_posSemidef hB hE
+  exact (prop_inner_feasible hS f hβ hm ht A B E hA hB.posSemidef hs₀
+    (fun s hs => hs_psd s ⟨by linarith [hs.1], hs.2⟩)).2 hs_psd
 
 end Finite
 

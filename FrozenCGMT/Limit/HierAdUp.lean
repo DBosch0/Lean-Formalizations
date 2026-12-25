@@ -1,3 +1,4 @@
+import FrozenCGMT.Limit.HierZero
 import FrozenCGMT.Limit.HierAvg
 
 open Finset Real MeasureTheory Matrix Filter Topology
@@ -416,7 +417,7 @@ end Code
 /-! ### The bound for a fixed code -/
 
 lemma Psh_net_le (hn : 0 < n) (hp : 0 < p) {NL : Fin a → Mat n 1} {δ : ℝ} (hN : IsNet n (shell n one1) NL δ)
-    (hδ : δ ∈ Set.Ioo (0 : ℝ) 1) {A0 τ2 κ B0 : ℝ} (hκ : 0 < κ) (hτ : 0 < τ2) {c : Fin M → Mat p 1} (hc : ∀ i, sqn (c i) = p) :
+    (hδ : δ ∈ Set.Ioo (0 : ℝ) 1) {A0 τ2 κ B0 : ℝ} (hκ : 0 < κ) (hτ : 0 ≤ τ2) {c : Fin M → Mat p 1} (hc : ∀ i, sqn (c i) = p) :
     Psh (n := n) (p := p) 1 (Set.range NL) c (fun _ _ => 0) (two A0 (A0 + τ2)) (two B0 1) (two 0 κ) ≤
       -κ⁻¹ * (∫ g, log (ZtG (κ * √((n : ℝ) / p)) A0 τ2 g c) ∂gaussPi p) +
         n * (-κ⁻¹ * I2 κ B0 n + κ / 2 * (A0 + τ2 - A0 * B0)) := by
@@ -433,7 +434,7 @@ lemma Psh_net_le (hn : 0 < n) (hp : 0 < p) {NL : Fin a → Mat n 1} {δ : ℝ} (
 /-- The bound for a fixed code on the sphere: the tilt term of the code, the inner term at `B̄₀ = ∫B₀`, the inner
 entropy, the integrated covariance and the same-block part. -/
 lemma code_bound (hn : 0 < n) (hp : 0 < p) {NL : Fin a → Mat n 1} {δ : ℝ} (hN : IsNet n (shell n one1) NL δ)
-    (hδ : δ ∈ Set.Ioo (0 : ℝ) 1) {A0 A1 κ β lam l1 : ℝ} (hκ : 0 < κ) (hA0 : 0 ≤ A0) (hA : A0 < A1) (hβ : 0 < β)
+    (hδ : δ ∈ Set.Ioo (0 : ℝ) 1) {A0 A1 κ β lam l1 : ℝ} (hκ : 0 < κ) (hA0 : 0 ≤ A0) (hA : A0 ≤ A1) (hβ : 0 < β)
     (hlam : κ < lam) (hl1 : 0 < l1) (hl : l1 ≤ (1 - δ) * lam) {c : Fin M → Mat p 1} (hc : ∀ i, sqn (c i) = p)
     (hi : Integrable (fun ω => Fsoft l1 (ω, c)) (gam n p 1)) {B : ℝ → ℝ} (hBc : Continuous B)
     (hB : ∀ t, B t ∈ Set.Icc (0 : ℝ) 1)
@@ -455,7 +456,7 @@ lemma code_bound (hn : 0 < n) (hp : 0 < p) {NL : Fin a → Mat n 1} {δ : ℝ} (
   refine ⟨hBb, ?_⟩
   have hS := setting_net hn hp hN hc
   have h1 := EF_ge hn hN hδ c hβ hl0 hl1 hl hi
-  have h2 := hierad_upper hS (fun _ _ => 0) (adRates_two hA0 hA.le hBc hB) (two_pos' hκ) hβ hl0 fun _ _ => rfl
+  have h2 := hierad_upper hS (fun _ _ => 0) (adRates_two hA0 hA hBc hB) (two_pos' hκ) hβ hl0 fun _ _ => rfl
   have hprof : (adProf (fun _ => two A0 A1) (fun s => two (B s) 1) 0).2.1 = two (∫ t in (0 : ℝ)..1, B t) 1 := by
     funext l
     simp only [adProf, two]
@@ -463,10 +464,10 @@ lemma code_bound (hn : 0 < n) (hp : 0 < p) {NL : Fin a → Mat n 1} {δ : ℝ} (
     · rfl
     · simp
   have hA1 : A0 + (A1 - A0) = A1 := by ring
-  have h3 := Psh_net_le (A0 := A0) (B0 := ∫ t in (0 : ℝ)..1, B t) hn hp hN hδ hκ (sub_pos.2 hA) hc
+  have h3 := Psh_net_le (A0 := A0) (B0 := ∫ t in (0 : ℝ)..1, B t) hn hp hN hδ hκ (sub_nonneg.2 hA) hc
   rw [hA1] at h3
   have hL : ∀ i, sqn (NL i) = n := fun i => (mem_shell_one1_iff _).1 (hN.1 i)
-  have h4 := remainder_le hn hp hL hc hκ hβ hlam hB (hA0.trans hA.le) hself hm1 hm2
+  have h4 := remainder_le hn hp hL hc hκ hβ hlam hB (hA0.trans hA) hself hm1 hm2
   rw [hprof, Fintype.card_fin] at h2
   change _ ≤ Psh 1 (Set.range NL) c (fun _ _ => 0) (two A0 A1) _ _ + _ + lam * n / 2 * ∫ t in (0 : ℝ)..1, hierPair (r := 1) NL c (fun _ _ => 0) (two 0 κ) β lam (adP A0 A1 B) t
       (brA NL c (fun _ => two A0 A1) (fun s => two (B s) 1) t) at h2
@@ -497,10 +498,10 @@ lemma avg_affine {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω} [IsProbabil
 lemma averaged_bound {γ : ℝ} {n p : ℕ → ℕ} (j : ℕ) {a : ℕ} [NeZero a] (hn : 0 < n j) (hp : 0 < p j)
     [NeZero (Mcode γ (p j))] {NL : Fin a → Mat (n j) 1} {δ : ℝ}
     (hN : IsNet (n j) (shell (n j) one1) NL δ) (hδ : δ ∈ Set.Ioo (0 : ℝ) 1) {A0 A1 κ β lam l1 S : ℝ} (hκ : 0 < κ)
-    (hA0 : 0 ≤ A0) (hA : A0 < A1) (hβ : 0 < β) (hlam : κ < lam) (hl1 : 0 < l1) (hl : l1 ≤ (1 - δ) * lam)
+    (hA0 : 0 ≤ A0) (hA : A0 ≤ A1) (hβ : 0 < β) (hlam : κ < lam) (hl1 : 0 < l1) (hl : l1 ≤ (1 - δ) * lam)
     {B : (Fin (Mcode γ (p j)) → Mat (p j) 1) → ℝ → ℝ} (hBm : ∀ t, Measurable fun c => B c t)
     (hB : ∀ c, Continuous (B c) ∧ ∀ t, B c t ∈ Set.Icc (0 : ℝ) 1)
-    (hself : ∀ c, ∀ t ∈ Set.Icc (0 : ℝ) 1, B c t =
+    (hself : ∀ᵐ c ∂codeMeas (p j) (Mcode γ (p j)), ∀ t ∈ Set.Icc (0 : ℝ) 1, B c t =
       hT NL c (two 0 κ) β lam (adP A0 A1 (B c) t) t 0 (fun x y => frob (c x.2) (c y.2) / p j))
     (hS : ∀ B0 ∈ Set.Icc (0 : ℝ) 1, -κ⁻¹ * I2 κ B0 (n j) + κ / 2 * (A1 - A0 * B0) ≤ S) :
     (1 - δ) * ∫ x, Fsoft l1 x ∂PureCode.μ γ n p j ≤
@@ -512,7 +513,7 @@ lemma averaged_bound {γ : ℝ} {n p : ℕ → ℕ} (j : ℕ) {a : ℕ} [NeZero 
   have := isProbabilityMeasure_shellUnif (p j)
   have hF := integrable_Fsoft (γ := γ) (n := n) (p := p) j hp hl1
   have hk0 : 0 ≤ κ * √((n j : ℝ) / p j) := by positivity
-  have hprod := integrable_logZtG_prod (M := Mcode γ (p j)) (A0 := A0) hp hk0 (sub_pos.2 hA)
+  have hprod := integrable_logZtG_prod (M := Mcode γ (p j)) (A0 := A0) hp hk0 (sub_nonneg.2 hA)
   obtain ⟨hm1, hm2⟩ := measurable_covT (p := p j) NL (two 0 κ) β lam A0 A1 hBm fun c => (hB c).1
   set T : (Fin (Mcode γ (p j)) → Mat (p j) 1) → ℝ := fun c =>
     ∫ g, log (ZtG (κ * √((n j : ℝ) / p j)) A0 (A1 - A0) g c) ∂gaussPi (p j) with hT
@@ -525,7 +526,7 @@ lemma averaged_bound {γ : ℝ} {n p : ℕ → ℕ} (j : ℕ) {a : ℕ} [NeZero 
     refine Integrable.of_bound hQm.aestronglyMeasurable 2 ((ae_code_shell hp).mono fun c hc => ?_)
     have h := intervalIntegral.norm_integral_le_of_norm_le_const (a := (0 : ℝ)) (b := 1) (C := 2)
       (f := fun t => covT NL c (two 0 κ) β lam A0 A1 (B c) t) fun t _ =>
-        (covT_le hn hp hL hc hκ hβ (hκ.trans hlam) (hB c).2 (hA0.trans hA.le) t).1
+        (covT_le hn hp hL hc hκ hβ (hκ.trans hlam) (hB c).2 (hA0.trans hA) t).1
     simpa using h
   have hm1' : ∀ c, Measurable fun t => covT NL c (two 0 κ) β lam A0 A1 (B c) t := fun c => by
     have h := hm1.comp (measurable_prodMk_left (x := c)); simp only [Function.comp_def] at h; exact h
@@ -535,8 +536,8 @@ lemma averaged_bound {γ : ℝ} {n p : ℕ → ℕ} (j : ℕ) {a : ℕ} [NeZero 
     hF.prod_left_ae
   have hpt : ∀ᵐ c ∂codeMeas (p j) (Mcode γ (p j)), (1 - δ) * ∫ ω, Fsoft l1 (ω, c) ∂gam (n j) (p j) 1 ≤
       -κ⁻¹ * T c + (n j * S + log a / β + n j * ((1 + A1) * (lam - κ))) + n j * (κ / 2) * Q c := by
-    filter_upwards [ae_code_shell hp, hFs] with c hc hi
-    obtain ⟨h1, h2⟩ := code_bound hn hp hN hδ hκ hA0 hA hβ hlam hl1 hl hc hi (hB c).1 (hB c).2 (hself c)
+    filter_upwards [ae_code_shell hp, hFs, hself] with c hc hi hsc
+    obtain ⟨h1, h2⟩ := code_bound hn hp hN hδ hκ hA0 hA hβ hlam hl1 hl hc hi (hB c).1 (hB c).2 hsc
       (hm1' c) (hm2' c)
     have h3 := mul_le_mul_of_nonneg_left (hS _ h1) hn0.le
     refine h2.trans ?_
@@ -555,26 +556,20 @@ lemma averaged_bound {γ : ℝ} {n p : ℕ → ℕ} (j : ℕ) {a : ℕ} [NeZero 
   exact avg_affine hFi hTi hQi hpt
 
 end HierCode
+set_option maxHeartbeats 1800000
 
 open HierCode in
-/-- **`cor:hierad`** (conditional adaptive upper bound), in the following reading. Pure code, `r = 1`, constant
-`A = (A₀, A₁)`, `κ ≥ κ*`, a fixed `λ > κ`; along the sequence, `δ_j → 0`, `δ_j`-nets `N_j` of `𝕊_L` with
-`|N_j| ≤ (3/δ_j)^n`, inner temperatures with `n log(3/δ_j)/β_j → 0`, and rates `B₀(·)` with values in `[0,1]`,
-continuous in `t` and measurable in the code, that are self-consistent (`B₀(t)` is the mean `R`-overlap of replicas in
-different blocks). If `limsup ∫₀¹ Cov_{t,0}(Γ_L,Γ_R) dt ≤ c`, then
-`limsup E V₁/n ≤ sup_{B₀ ∈ [0,1]} 𝖯(A₀, A₁ − A₀, B₀, κ) + κc/2 + (1 + A₁)(λ − κ)`.
-This is the paper's statement with `δ = δ_j → 0`. The measurability in the code is needed for the code average of the
-covariance to be defined. -/
+/-- Adaptive bound for a convergent mesh, including constant meshes and equal levels. -/
 theorem cor_hierad {α γ κ A0 A1 lam c : ℝ} {n p a : ℕ → ℕ} (hα : 1 < α) (hγ : 0 < γ) (hs : Sizes α n p)
-    (hκ : kstar α γ ≤ κ) (hA : 0 ≤ A0 ∧ A0 < A1) (hlam : κ < lam) (β δ : ℕ → ℝ)
-    (hδ : Tendsto δ atTop (𝓝 0)) (hβ : Tendsto (fun j => n j * log (3 / δ j) / β j) atTop (𝓝 0))
+    (hκ : kstar α γ ≤ κ) (hA : 0 ≤ A0 ∧ A0 ≤ A1) (hlam : κ < lam) (β δ : ℕ → ℝ)
+    {d : ℝ} (hd0 : 0 ≤ d) (hd1 : d < 1 - κ / lam) (hδ : Tendsto δ atTop (𝓝 d)) (hβ : Tendsto (fun j => log (3 / δ j) / β j) atTop (𝓝 0))
     (hβpos : ∀ j, 0 < β j)
     (NL : ∀ j, Fin (a j) → Mat (n j) 1) [∀ j, NeZero (a j)]
     (hNL : ∀ j, 0 < δ j ∧ (a j : ℝ) ≤ (3 / δ j) ^ n j ∧ IsNet (n j) (shell (n j) one1) (NL j) (δ j))
     (B0 : ∀ j, (Fin (Mcode γ (p j)) → Mat (p j) 1) → ℝ → ℝ)
     (hB0 : ∀ j code, Continuous (B0 j code) ∧ ∀ t, B0 j code t ∈ Set.Icc (0 : ℝ) 1)
     (hB0m : ∀ j t, Measurable fun code => B0 j code t)
-    (hself : ∀ j code t, t ∈ Set.Icc (0 : ℝ) 1 → B0 j code t =
+    (hself : ∀ j, ∀ᵐ code ∂codeMeas (p j) (Mcode γ (p j)), ∀ t, t ∈ Set.Icc (0 : ℝ) 1 → B0 j code t =
       hierPair (r := 1) (NL j) code (fun _ _ => 0) (two 0 κ) (β j) lam
         (adProf (fun _ => two A0 A1) (fun s => two (B0 j code s) 1)) t
         (fun l x y => if l = 0 then frob (code x.2) (code y.2) / p j else 0) / (κ / lam))
@@ -588,20 +583,28 @@ theorem cor_hierad {α γ κ A0 A1 lam c : ℝ} {n p a : ℕ → ℕ} (hα : 1 <
         (fun l x y => if l = 0 then frob ((NL j) x.1) ((NL j) y.1) / n j else 0) / (κ / lam) * B0 j code t))
       ∂codeMeas (p j) (Mcode γ (p j))) c) :
     LimsupLe (fun j => (∫ x, PureCode.v1 γ n p j x ∂PureCode.μ γ n p j) / n j)
-      (sSup {v | ∃ B0' ∈ Set.Icc (0 : ℝ) 1, v = Pform α γ A0 (A1 - A0) B0' κ} + κ * c / 2 +
-        (1 + A1) * (lam - κ)) := by
+      (sSup {v | ∃ B0' ∈ Set.Icc (0 : ℝ) 1, v = Pclosed α γ A0 (A1 - A0) B0' κ} + κ * c / 2 +
+        (1 + A1) * (lam - κ) + 2 * d) := by
   have hα0 : 0 < α := by linarith
   have hk0 : 0 < kstar α γ := (hier_opt hα hγ).2.2.2.1
   have hκ0 : 0 < κ := hk0.trans_le hκ
   have hl0 := hκ0.trans hlam
-  have hτ : 0 < A1 - A0 := sub_pos.2 hA.2
-  set l1 := (κ + lam) / 2 with hl1d
+  have hτ : 0 ≤ A1 - A0 := sub_nonneg.2 hA.2
+  have hdlam : κ < (1 - d) * lam := (div_lt_iff₀ hl0).mp (by linarith)
+  have hdlt : d < 1 := by have := div_pos hκ0 hl0; linarith
+  set l1 := (κ + (1 - d) * lam) / 2 with hl1d
   have hl1 : kstar α γ < l1 := by simp only [hl1d]; linarith
   have hl10 : 0 < l1 := hk0.trans hl1
-  have hl1l : l1 < lam := by simp only [hl1d]; linarith
-  set Ss := sSup {v | ∃ B0' ∈ Set.Icc (0 : ℝ) 1, v = Pform α γ A0 (A1 - A0) B0' κ} with hSs
-  set J := Jt α γ A0 (A1 - A0) κ with hJ
-  have hbdd : BddAbove {v | ∃ B0' ∈ Set.Icc (0 : ℝ) 1, v = Pform α γ A0 (A1 - A0) B0' κ} := by
+  have hl1l : l1 < (1 - d) * lam := by simp only [hl1d]; linarith
+  set Ss := sSup {v | ∃ B0' ∈ Set.Icc (0 : ℝ) 1, v = Pclosed α γ A0 (A1 - A0) B0' κ} with hSs
+  set J := (if A1 - A0 = 0 then √A0 * vgam γ / √α else Jt α γ A0 (A1 - A0) κ) with hJ
+  have hform (B : ℝ) : Pclosed α γ A0 (A1 - A0) B κ = Jin B κ - J + κ / 2 * (A1 - A0 * B) := by
+    unfold Pclosed
+    rw [hJ]
+    split_ifs with h
+    · rw [show A1 = A0 by linarith]
+    · unfold Pform; ring
+  have hbdd : BddAbove {v | ∃ B0' ∈ Set.Icc (0 : ℝ) 1, v = Pclosed α γ A0 (A1 - A0) B0' κ} := by
     refine ⟨1 - J + κ / 2 * A1, ?_⟩
     rintro v ⟨B, hB, rfl⟩
     have hJ1 : Jin B κ ≤ 1 := by
@@ -609,10 +612,10 @@ theorem cor_hierad {α γ κ A0 A1 lam c : ℝ} {n p a : ℕ → ℕ} (hα : 1 <
       · rw [h, Jin, ite_eq_left rfl]
       · exact Jin_le_one hB.1 h hκ0
     have h1 : 0 ≤ κ / 2 * (A0 * B) := by have := hA.1; have := hB.1; positivity
-    rw [Pform]; linarith
+    rw [hform]; linarith
   have hJin : ∀ B ∈ Set.Icc (0 : ℝ) 1, Jin B κ - κ * A0 / 2 * B ≤ Ss + J - κ / 2 * A1 := fun B hB => by
     have := le_csSup hbdd ⟨B, hB, rfl⟩
-    rw [Pform] at this; linarith
+    rw [hform] at this; linarith
   intro ε hε
   set η := ε / (6 + κ) with hη
   have hη0 : 0 < η := by positivity
@@ -626,6 +629,24 @@ theorem cor_hierad {α γ κ A0 A1 lam c : ℝ} {n p a : ℕ → ℕ} (hα : 1 <
   have hkt : Tendsto (fun j => κ * √((n j : ℝ) / p j)) atTop (𝓝 (κ * √α)) :=
     ((Real.continuous_sqrt.tendsto α).comp hs.ratio).const_mul κ
   have hT1 : Tendsto (fun j => I1 γ (κ * √((n j : ℝ) / p j)) A0 (A1 - A0) (p j)) atTop (𝓝 (α * κ * J)) := by
+    rcases hτ.eq_or_lt with hz | hτ
+    · rw [hJ, if_pos hz.symm, ← hz]
+      have ez : α * κ * (√A0 * vgam γ / √α) = -(κ * √α * √A0) * 1 * (-vgam γ) := by
+        field_simp
+        ring_nf
+        rw [sq_sqrt hα0.le]
+        ring
+      rw [ez]
+      have hg : Tendsto (fun j => (∫ g, nrm g ∂gaussPi (p j)) / √(p j)) atTop (𝓝 1) :=
+        PureCode.tendsto_of_abs_sub_le
+          (PureCode.sqrt_div_tendsto_zero (tendsto_natCast_atTop_atTop.comp hs.tend) C4)
+          fun j => (pi_norm_mean (hs.pos j).2 (id : Fin (p j) → Fin (p j)) Function.injective_id).2
+      have hT1z : Tendsto (fun j => I1 γ (κ * √((n j : ℝ) / p j)) A0 0 (p j)) atTop
+          (𝓝 (-(κ * √α * √A0) * 1 * (-vgam γ))) :=
+        (((hkt.mul_const (√A0)).neg.mul hg).mul (qmin_mean hγ hs.tend fun j => (hs.pos j).2)).congr
+          fun j => (I1_zero (hs.pos j).2 γ _ A0).symm
+      exact hT1z
+    rw [hJ, if_neg hτ.ne']
     rw [Metric.tendsto_nhds]
     intro ε hε
     obtain ⟨δ, hδ, h⟩ := I1_lim (γ := γ) hα0 hγ hA.1 hτ hκ0 (half_pos hε)
@@ -638,9 +659,9 @@ theorem cor_hierad {α γ κ A0 A1 lam c : ℝ} {n p a : ℕ → ℕ} (hα : 1 <
   have hx := thm_hiersupinf_lim hα hγ hs
   have hx1 : √(sq α γ) < 2 := lt_of_le_of_lt (Real.sqrt_le_one.2 (sq_spec hα hγ).1.2.le) (by norm_num)
   have hd := lem_frozen_b hα hγ hl1 hs
-  have hδl : Tendsto (fun j => (1 - δ j) * lam) atTop (𝓝 lam) := by
+  have hδl : Tendsto (fun j => (1 - δ j) * lam) atTop (𝓝 ((1 - d) * lam)) := by
     have := (hδ.const_sub 1).mul_const lam; simpa using this
-  filter_upwards [hx.eventually (gt_mem_nhds hx1), (Metric.tendsto_nhds.1 hd) η hη0, (Metric.tendsto_nhds.1 hδ) (min (η / 2) 1) (by positivity),
+  filter_upwards [hx.eventually (gt_mem_nhds hx1), (Metric.tendsto_nhds.1 hd) η hη0, (Metric.tendsto_nhds.1 hδ) (min (η / 2) (1 - d)) (lt_min (by positivity) (by linarith)),
     hδl.eventually (lt_mem_nhds hl1l), (Metric.tendsto_nhds.1 hβ) η hη0, (Metric.tendsto_nhds.1 hT2) η hη0,
     hnt.eventually (I2_unif (c := κ * A0 / 2) hκ0 (by have := hA.1; positivity) hη0 hJin), hcov η hη0]
     with j e1 e2 e3 e4 e5 e6 e7 e8
@@ -650,16 +671,17 @@ theorem cor_hierad {α γ κ A0 A1 lam c : ℝ} {n p a : ℕ → ℕ} (hα : 1 <
   have hp0 : (0 : ℝ) < p j := Nat.cast_pos.2 hp
   have hn1 : (1 : ℝ) ≤ n j := Nat.one_le_cast.2 hn
   have hMz : NeZero (Mcode γ (p j)) := ⟨(Mcode_pos γ (p j)).ne'⟩
-  rw [Real.dist_eq, sub_zero] at e2 e3 e5
-  rw [Real.dist_eq] at e6
+  rw [Real.dist_eq, sub_zero] at e2 e5
+  rw [Real.dist_eq] at e3 e6
   have hδ0 := (hNL j).1
-  rw [abs_of_pos hδ0] at e3
-  have hδ1 : δ j < 1 := e3.trans_le (min_le_right _ _)
-  have hδ2 : δ j < η / 2 := e3.trans_le (min_le_left _ _)
-  have hself' : ∀ code, ∀ t ∈ Set.Icc (0 : ℝ) 1, B0 j code t = hT (NL j) code (two 0 κ) (β j) lam
-      (adP A0 A1 (B0 j code) t) t 0 (fun x y => frob (code x.2) (code y.2) / p j) := fun code t ht => by
+  have e3 := (abs_lt.mp e3).2
+  have hδ1 : δ j < 1 := by linarith [e3.trans_le (min_le_right _ _)]
+  have hδ2 : δ j < d + η / 2 := by linarith [e3.trans_le (min_le_left _ _)]
+  have hself' : ∀ᵐ code ∂codeMeas (p j) (Mcode γ (p j)), ∀ t ∈ Set.Icc (0 : ℝ) 1, B0 j code t = hT (NL j) code (two 0 κ) (β j) lam
+      (adP A0 A1 (B0 j code) t) t 0 (fun x y => frob (code x.2) (code y.2) / p j) := by
+    filter_upwards [hself j] with code hsc t ht
     rw [← hierPair_zero (NL j) code t hκ0 (hβpos j) hl0 (adP A0 A1 (B0 j code)) fun x y => frob (code x.2) (code y.2) / p j]
-    exact hself j code t ht
+    exact hsc t ht
   have h1 := averaged_bound (γ := γ) (n := n) (p := p) j hn hp (hNL j).2.2 ⟨hδ0, hδ1⟩ hκ0 hA.1 hA.2 (hβpos j) hlam hl10 e4.le
     (hB0m j) (hB0 j) hself' (S := Ss + J + η) fun B hB => by have := e7 B hB; linarith
   have hcovE : ∀ code t, (hierPair (r := 1) (NL j) code (fun _ _ => 0) (two 0 κ) (β j) lam
@@ -680,7 +702,8 @@ theorem cor_hierad {α γ κ A0 A1 lam c : ℝ} {n p a : ℕ → ℕ} (hα : 1 <
     rw [Real.log_pow] at h5
     have h6 := div_le_div_of_nonneg_right h5 (hβpos j).le
     have h7 := (abs_lt.1 e5).2
-    nlinarith
+    rw [mul_div_assoc] at h6
+    exact h6.trans (mul_le_mul_of_nonneg_left h7.le hn0.le)
   -- the soft minimum
   have hFe : ∫ x, Fsoft l1 x ∂PureCode.μ γ n p j = (∫ x, PureCode.v1 γ n p j x ∂PureCode.μ γ n p j) -
       ∫ x, (PureCode.v1 γ n p j x - PureCode.softMin γ n p l1 j x) ∂PureCode.μ γ n p j := by
@@ -702,7 +725,7 @@ theorem cor_hierad {α γ κ A0 A1 lam c : ℝ} {n p a : ℕ → ℕ} (hα : 1 <
   have h3 := (abs_lt.1 e6).2
   have h4 := mul_le_mul_of_nonneg_left e8 (half_pos hκ0).le
   have h5 := abs_lt.1 e2
-  have h6 : δ j * (E / n j) ≤ η := by nlinarith
+  have h6 : δ j * (E / n j) ≤ 2 * d + η := by nlinarith
   have h7 : (1 - δ j) * (D / n j) ≤ η := by
     have := mul_le_mul_of_nonneg_left h5.2.le (sub_pos.2 hδ1).le
     nlinarith

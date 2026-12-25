@@ -2518,6 +2518,198 @@ theorem prop_cube1rsb {α κ : ℝ} (hα : 0 < α) (hκ : 0 < κ) (hcrit : HasDe
       HasDerivAt (fun m => F1rsb α Qh χ m) 0 μ ∧ -F1rsb α Qh χ μ / α = l ^ 2 :=
   prop_cube1rsb_aux hα hκ hcrit hpos rfl rfl rfl rfl
 
+private lemma PhiN_half : PhiN 0 = 1 / 2 := by
+      rw [PhiN_eq_integral]
+      have hneg := MeasureTheory.integral_neg_eq_self
+        (fun u : ℝ => (Set.Iic (0 : ℝ)).indicator (ProbabilityTheory.gaussianPDFReal 0 1) u) volume
+      have hpre : (fun x : ℝ => (Set.Iic (0 : ℝ)).indicator (ProbabilityTheory.gaussianPDFReal 0 1) (-x)) =
+          (Set.Ici 0).indicator (ProbabilityTheory.gaussianPDFReal 0 1) := by
+        funext x
+        by_cases hx : 0 ≤ x
+        · simp [Set.indicator_of_mem (Set.mem_Ici.2 hx), Set.indicator_of_mem (Set.mem_Iic.2 (by linarith : -x ≤ 0)),
+            ProbabilityTheory.gaussianPDFReal]
+        · have hx' : x < 0 := not_le.1 hx
+          simp [Set.indicator_of_notMem (show x ∉ Set.Ici 0 from hx),
+            Set.indicator_of_notMem (show -x ∉ Set.Iic 0 from by simp only [Set.mem_Iic]; linarith)]
+      rw [hpre, MeasureTheory.integral_indicator measurableSet_Ici, MeasureTheory.integral_indicator measurableSet_Iic] at hneg
+      have htot := ProbabilityTheory.integral_gaussianPDFReal_eq_one (μ := (0 : ℝ)) (v := 1) one_ne_zero
+      rw [← integral_add_compl measurableSet_Iic (ProbabilityTheory.integrable_gaussianPDFReal 0 1),
+        Set.compl_Iic, setIntegral_congr_set Ioi_ae_eq_Ici, ← hneg] at htot
+      linarith
+
+private def liftSpeed (α k : ℝ) :=
+  xk k - ProbabilityTheory.gaussianPDFReal 0 1 (k * √α) / PhiN (k * √α) / √α
+
+set_option maxHeartbeats 800000 in
+private lemma speed_rises {α : ℝ} (ha : 0 < α) :
+    ∀ᶠ k in 𝓝[>] (0:ℝ), liftSpeed α 0 < liftSpeed α k := by
+  have hp : HasDerivAt (ProbabilityTheory.gaussianPDFReal 0 1) 0 0 := by
+    have hh := (((((hasDerivAt_id' (0:ℝ)).pow 2).neg).div_const 2).exp).const_mul ((√(2 * π))⁻¹)
+    convert hh using 1
+    · funext x
+      simp [ProbabilityTheory.gaussianPDFReal]
+    · norm_num
+  have h := (hp.div (hasDerivAt_PhiN 0) (PhiN_pos _).ne')
+  have hh := (show HasDerivAt (ProbabilityTheory.gaussianPDFReal 0 1 / PhiN) _ ((0:ℝ) * √α) from by
+    rw [zero_mul]; exact h).comp (0:ℝ) ((hasDerivAt_id' (0:ℝ)).mul_const (√α))
+  have hs := (hasDerivAt_xk (κ := 0)).sub (hh.div_const (√α))
+  have hs' : HasDerivAt (liftSpeed α) (-1/2 + 2/π) 0 := by
+    convert hs using 1
+    · rfl
+    rw [PhiN_half]
+    norm_num [ProbabilityTheory.gaussianPDFReal, xk, show √(4:ℝ) = 2 by norm_num]
+    field_simp
+    simp only [Real.sq_sqrt (by positivity : 0 ≤ π), Real.sq_sqrt (by norm_num : (0:ℝ) ≤ 2)]
+    ring
+  have hpos : 0 < -1/2 + 2/π := by
+    field_simp
+    linarith [Real.pi_lt_four]
+  have hev := (hs'.tendsto_slope_zero.mono_left (nhdsGT_le_nhdsNE _)).eventually (lt_mem_nhds hpos)
+  filter_upwards [hev, self_mem_nhdsWithin] with k hk hk0
+  simp only [zero_add, smul_eq_mul] at hk
+  exact sub_pos.mp (pos_of_mul_pos_right hk (inv_nonneg.mpr (le_of_lt (show 0 < k from hk0))))
+
+private lemma lift_mvt {α k : ℝ} (ha : 0 < α) (hk : 0 < k) :
+    ∃ c ∈ Set.Ioo 0 k, liftSpeed α c = ellK α k := by
+  let F := fun t => t * xk t / 2 - log (xk t) - (log 2 + log (PhiN (t * √α))) / α
+  have eq (t : ℝ) (ht : 0 < t) : F t = t * ellK α t := by
+    rw [ellK_eq_simplified ht]; dsimp [F]; field_simp
+  have hd (t : ℝ) (ht : 0 < t) : HasDerivAt F (liftSpeed α t) t := by
+    have h := (hasDerivAt_id' t).mul (hasDerivAt_ellK ha ht)
+    refine HasDerivAt.congr_of_eventuallyEq ?_ (show F =ᶠ[𝓝 t] fun u => u * ellK α u from
+      (eventually_mem_set.mpr (Ioi_mem_nhds ht)).mono fun u hu => eq u hu)
+    convert h using 1
+    rw [ellK_eq_simplified ht]
+    unfold liftSpeed
+    have : 0 < √α := by positivity
+    field_simp
+    ring
+  have hx : xk 0 = 1 := by norm_num [xk, show √(4:ℝ) = 2 by norm_num]
+  have h0 : F 0 = 0 := by
+    simp [F, hx, PhiN_half]
+  have hc : ContinuousOn F (Set.Icc 0 k) := by
+    intro x h
+    rcases h.1.eq_or_lt with rfl | ht
+    · have h1 := (hasDerivAt_xk (κ := 0)).continuousAt
+      have h2 : ContinuousAt (fun x => PhiN (x * √α)) 0 :=
+        (hasDerivAt_PhiN (0 * √α)).continuousAt.comp (f := fun x => x * √α) (by fun_prop)
+      exact (((continuousAt_id.mul h1).div_const 2 |>.sub (h1.log (by rw [hx]; norm_num))).sub
+        ((continuousAt_const.add (h2.log (PhiN_pos _).ne')).div_const α)).continuousWithinAt
+    · exact (hd x ht).continuousAt.continuousWithinAt
+  obtain ⟨c,hc,he⟩ := exists_hasDerivAt_eq_slope F (liftSpeed α) hk hc (fun t ht => hd t ht.1)
+  exact ⟨c,hc,by rw [he, eq k hk,h0,sub_zero,sub_zero]; field_simp⟩
+
+private lemma xlift_pos {α : ℝ} (hα : 0 < α) : 0 < xlift α := by
+  have hb (t : ℝ) (ht : 0 < t) : ellK α t ≤ xlift α :=
+    le_csSup (ellK_bddAbove hα) ⟨t, ht, rfl⟩
+  let t := exp (log 2 / α)
+  have ht : 0 < t := exp_pos _
+  have hx := xk_pos ht
+  have hx1 : t * xk t < 1 := by nlinarith [xk_quad t, sq_pos_of_pos hx]
+  have hl := Real.log_neg (mul_pos ht hx) hx1
+  rw [Real.log_mul ht.ne' hx.ne', show log t = log 2 / α from Real.log_exp _] at hl
+  have hp := Real.log_nonpos (PhiN_pos (t * √α)).le (PhiN_le_one _)
+  have hl' : log 2 + log (PhiN (t * √α)) < -(α * log (xk t)) := by
+    have := (div_lt_iff₀ hα).mp (show log 2 / α < -log (xk t) by linarith)
+    linarith
+  have hpos : 0 < xlift α := by
+    refine lt_of_lt_of_le ?_ (hb t ht)
+    rw [ellK_eq_simplified ht]
+    have h : (log 2 + log (PhiN (t * √α))) / (α * t) < -log (xk t) / t := by
+      field_simp
+      linarith
+    rw [neg_div] at h
+    linarith
+  exact hpos
+
+theorem xlift_attained {α : ℝ} (ha : 0 < α) : ∃ k > 0, ellK α k = xlift α := by
+  have hb (t : ℝ) (ht : 0 < t) : ellK α t ≤ xlift α :=
+    le_csSup (ellK_bddAbove ha) ⟨t, ht, rfl⟩
+  have h0 : liftSpeed α 0 < xlift α := by
+    obtain ⟨d,hd,h⟩ := (nhdsGT_basis (0:ℝ)).eventually_iff.mp (speed_rises ha)
+    obtain ⟨c,hc,he⟩ := lift_mvt ha hd
+    exact (h hc).trans_le (he.trans_le (hb d hd))
+  obtain ⟨_,⟨b,hb0,rfl⟩,hbig⟩ := (lt_csSup_iff (ellK_bddAbove ha)
+    (Set.Nonempty.image _ ⟨1, Set.mem_Ioi.mpr one_pos⟩)).mp (max_lt (xlift_pos ha) h0)
+  obtain ⟨hpos,hs⟩ := max_lt_iff.mp hbig
+  have hc : ContinuousAt (liftSpeed α) 0 := by
+    have hc1 : ContinuousAt (fun t : ℝ => ProbabilityTheory.gaussianPDFReal 0 1 (t * √α)) 0 := by
+      unfold ProbabilityTheory.gaussianPDFReal
+      fun_prop
+    have hc2 : ContinuousAt (fun t : ℝ => PhiN (t * √α)) 0 :=
+      (hasDerivAt_PhiN (0 * √α)).continuousAt.comp (f := fun x => x * √α) (by fun_prop)
+    exact hasDerivAt_xk.continuousAt.sub ((hc1.div hc2 (PhiN_pos _).ne').div_const _)
+  obtain ⟨d,hd,hsmall⟩ := (nhdsGT_basis (0:ℝ)).eventually_iff.mp
+    ((hc.continuousWithinAt (s := Set.Ioi 0)).eventually (gt_mem_nhds hs))
+  let x := ellK α b / 2
+  have hx : 0 < x := half_pos hpos
+  let M := (x ^ 2 - 1 - 2 * log x) / 2 / x
+  have hb' : 0 < b := hb0
+  obtain ⟨k,hk,hmax⟩ := isCompact_Icc.exists_isMaxOn
+    (show (Set.Icc (min d b) (max M b)).Nonempty from ⟨b,min_le_right _ _,le_max_right _ _⟩)
+    (f := ellK α) (fun u hu => (hasDerivAt_ellK ha (lt_of_lt_of_le (lt_min hd hb') hu.1)).continuousAt.continuousWithinAt)
+  have hk0 := lt_of_lt_of_le (lt_min hd hb') hk.1
+  refine ⟨k,hk0,le_antisymm (hb k hk0) (csSup_le ⟨_,k,hk0,rfl⟩ ?_)⟩
+  rintro _ ⟨t,ht,rfl⟩
+  have ht0 : 0 < t := ht
+  have hbk : ellK α b ≤ ellK α k := hmax ⟨min_le_right _ _,le_max_right _ _⟩
+  by_cases h : t < min d b
+  · obtain ⟨c,hh,he⟩ := lift_mvt ha ht0
+    rw [← he]
+    exact (hsmall (show c ∈ Set.Ioo 0 d from ⟨hh.1, hh.2.trans (lt_min_iff.mp h).1⟩)).le.trans hbk
+  by_cases h' : max M b < t
+  · have hm := (div_lt_iff₀ hx).mp (show M < t from (max_lt_iff.mp h').1)
+    have h1 := xk_minimizes ht0 hx
+    have h2 : 1 / 2 ≤ PhiN (t * √α) := by
+      rw [← PhiN_half, PhiN, PhiN]
+      exact measureReal_mono (Set.Iic_subset_Iic.2 (by positivity)) (measure_ne_top _ _)
+    have h3 : 0 ≤ log 2 + log (PhiN (t * √α)) := by
+      rw [← Real.log_mul (by norm_num) (PhiN_pos _).ne']
+      exact Real.log_nonneg (by linarith)
+    refine le_trans ?_ hbk
+    rw [ellK]
+    refine le_trans (sub_le_self _ (div_nonneg h3 (by positivity))) ?_
+    have he : ellK α b = x + x := by unfold x; ring
+    rw [he]
+    field_simp
+    linarith
+  exact hmax ⟨le_of_not_gt h, le_of_not_gt h'⟩
+
+/-- An attained supremum automatically has positive lift and zero derivative. -/
+theorem cube1rsb_attained {α κ : ℝ} (hα : 0 < α) (hκ : 0 < κ)
+    (hatt : ellK α κ = xlift α) :
+    0 < xlift α ∧
+    let l := xlift α
+    let μ := κ / (2 * l)
+    let Qh := 4 * α * l ^ 2
+    let χ := (xk κ - l) / (2 * l)
+    0 < χ ∧ HasDerivAt (fun Q => F1rsb α Q χ μ) 0 Qh ∧ HasDerivAt (fun c => F1rsb α Qh c μ) 0 χ ∧
+      HasDerivAt (fun m => F1rsb α Qh χ m) 0 μ ∧ -F1rsb α Qh χ μ / α = l ^ 2 := by
+  have hb (t : ℝ) (ht : 0 < t) : ellK α t ≤ xlift α :=
+    le_csSup (ellK_bddAbove hα) ⟨t, ht, rfl⟩
+  have hm : IsLocalMax (ellK α) κ := by
+    filter_upwards [Ioi_mem_nhds hκ] with t ht
+    exact (hb t ht).trans_eq hatt.symm
+  have hd := hasDerivAt_ellK hα hκ
+  have he := hm.hasDerivAt_eq_zero hd
+  rw [he] at hd
+  have hpos := xlift_pos hα
+  rw [← hatt] at hpos ⊢
+  exact ⟨hpos, prop_cube1rsb hα hκ hd hpos⟩
+
+
+theorem cube1rsb_optimum {α : ℝ} (hα : 0 < α) :
+    ∃ κ > 0, ellK α κ = xlift α ∧
+    0 < xlift α ∧
+    let l := xlift α
+    let μ := κ / (2 * l)
+    let Qh := 4 * α * l ^ 2
+    let χ := (xk κ - l) / (2 * l)
+    0 < χ ∧ HasDerivAt (fun Q => F1rsb α Q χ μ) 0 Qh ∧ HasDerivAt (fun c => F1rsb α Qh c μ) 0 χ ∧
+      HasDerivAt (fun m => F1rsb α Qh χ m) 0 μ ∧ -F1rsb α Qh χ μ / α = l ^ 2 := by
+  obtain ⟨k,hk,he⟩ := xlift_attained hα
+  exact ⟨k,hk,he,cube1rsb_attained hα hk he⟩
+
 /-- `F₁(s,θ) = inf_{0<r≤s} [I(r) + c((θ − rα)/√(rα))]`, over `r` with `θ > rα` (`c = +∞` otherwise). -/
 def F1cube (α s θ : ℝ) : ℝ :=
   sInf ((fun r => Irate α r + cRate ((θ - r * α) / √(r * α))) '' {r | 0 < r ∧ r ≤ s ∧ r * α < θ})

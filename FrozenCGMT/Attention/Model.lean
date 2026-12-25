@@ -469,7 +469,7 @@ private lemma measurePreserving_diffMap {σ : ℝ} (hσ : 0 < σ) (d : ℕ) :
 
 /-- **`lem:gram`** (reduction to the fields, uniformly in `Q`). There is `C = C(σ, α)` such that, for all large `j`,
 with probability at least `1 − n^{-2}`, `sup_Q |𝓛_n(Q) − 𝓛̃_n(Q)| ≤ C√(log n/d)`. -/
-theorem lem_gram (P : Params) {α : ℝ} {n d : ℕ → ℕ} {u Qs : ∀ j, Fin (d j) → ℝ} (hS : AttnSeq α n d u Qs) :
+theorem lem_gram (P : Params) {α : ℝ} {n d : ℕ → ℕ} {u Qs : ∀ j, Fin (d j) → ℝ} (hS : FrozenCGMT.Limit.Sizes α n d) :
     ∃ C > 0, ∀ᶠ j in atTop,
       1 - ((n j : ℝ) ^ 2)⁻¹ ≤ (dataLaw P.σ (n j) (d j)).real {x | ∀ Q,
         |risk P (u j) (Qs j) x Q - riskF P (u j) (Qs j) x Q| ≤ C * √(log (n j) / d j)} := by
@@ -477,16 +477,16 @@ theorem lem_gram (P : Params) {α : ℝ} {n d : ℕ → ℕ} {u Qs : ∀ j, Fin 
   have hσ2_pos : 0 < P.σ ^ 2 := sq_pos_of_pos P.hσ
   refine ⟨2 * P.σ ^ 2 * C0, by positivity, ?_⟩
   have hratio_bd : ∀ᶠ j in atTop, (n j : ℝ) / d j ≤ |α| + 1 := by
-    have h := hS.sizes.ratio.eventually (Iio_mem_nhds (lt_add_of_le_of_pos (le_abs_self α) one_pos))
+    have h := hS.ratio.eventually (Iio_mem_nhds (lt_add_of_le_of_pos (le_abs_self α) one_pos))
     exact h.mono fun j hj => le_of_lt hj
   have hlog_tend : Tendsto (fun j => Real.log (n j) / d j) atTop (𝓝 0) := by
     refine squeeze_zero' (g := fun j => Real.log ((|α| + 1) * d j) / d j)
       (Eventually.of_forall fun j => by
-        have hn1 : (1 : ℝ) ≤ n j := Nat.one_le_cast.2 (hS.sizes.pos j).1
+        have hn1 : (1 : ℝ) ≤ n j := Nat.one_le_cast.2 (hS.pos j).1
         exact div_nonneg (Real.log_nonneg hn1) (Nat.cast_nonneg _)) ?_ ?_
     · filter_upwards [hratio_bd] with j hj
-      have hdpos : (0 : ℝ) < d j := Nat.cast_pos.2 (hS.sizes.pos j).2
-      have hnpos : (0 : ℝ) < n j := Nat.cast_pos.2 (hS.sizes.pos j).1
+      have hdpos : (0 : ℝ) < d j := Nat.cast_pos.2 (hS.pos j).2
+      have hnpos : (0 : ℝ) < n j := Nat.cast_pos.2 (hS.pos j).1
       have hle : (n j : ℝ) ≤ (|α| + 1) * d j := (div_le_iff₀ hdpos).1 hj
       exact div_le_div_of_nonneg_right (Real.log_le_log hnpos hle) hdpos.le
     · have h1 : Tendsto (fun x : ℝ => Real.log ((|α| + 1) * x) / x) atTop (𝓝 0) := by
@@ -497,14 +497,14 @@ theorem lem_gram (P : Params) {α : ℝ} {n d : ℕ → ℕ} {u Qs : ∀ j, Fin 
         refine ((by simpa using hconst.add hlogx : Tendsto (fun x : ℝ => Real.log (|α| + 1) / x + Real.log x / x) atTop (𝓝 0))).congr' ?_
         filter_upwards [eventually_gt_atTop (0 : ℝ)] with x hx
         rw [Real.log_mul (by positivity) hx.ne', add_div]
-      exact h1.comp (tendsto_natCast_atTop_atTop.comp hS.sizes.tend)
+      exact h1.comp (tendsto_natCast_atTop_atTop.comp hS.tend)
   have ht_small : ∀ᶠ j in atTop, C0 * √(Real.log (n j) / d j) ≤ 1 := by
     have hsqrt : Tendsto (fun j => C0 * √(Real.log (n j) / d j)) atTop (𝓝 0) := by
       simpa using (Real.continuous_sqrt.continuousAt.tendsto.comp hlog_tend).const_mul C0
     exact (hsqrt.eventually (Iic_mem_nhds one_pos))
   filter_upwards [ht_small] with j htj
-  have hn_pos : 0 < n j := (hS.sizes.pos j).1
-  have hd_pos : 0 < d j := (hS.sizes.pos j).2
+  have hn_pos : 0 < n j := (hS.pos j).1
+  have hd_pos : 0 < d j := (hS.pos j).2
   by_cases hn1 : n j = 1
   · rw [hn1]; simp only [Nat.cast_one, one_pow, inv_one, sub_self]; exact ENNReal.toReal_nonneg
   have hn2 : 2 ≤ n j := by omega

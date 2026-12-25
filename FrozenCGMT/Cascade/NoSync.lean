@@ -2,7 +2,9 @@
 Paper V, `sec:nosync` and `app:shells`: matrix comparison without synchronization (`lem:compact_shells`,
 `thm:sympath_nosync`, `cor:gordon_nosync`, `cor:kbounds_nosync`).
 
-**Status: statements only.** Every theorem in this file is a stub (`sorry`). See `docs/paper5.md`.
+**Status.** This file holds the definitions. `lem:compact_shells` (a) and (b) are proved in `Shells.lean`,
+`thm:sympath_nosync` in `SymPathNS.lean`; `cor:gordon_nosync` and `cor:kbounds_nosync` are stated in `NoSyncCor.lean`.
+See `docs/paper5.md`.
 
 These are Paper II's `thm_mgordon` and Paper III's `thm_sympath`, `cor_kbounds`, with a rate and without the hypothesis
 `SyncFact`.
@@ -18,7 +20,7 @@ Formulation.
 * In `lem_compact_shells_b` the outer points have `k` more rows and the matrix has `k` more columns, still with entries
   of variance `1/p`. Paper II's `Zc` would give them variance `1/(p+k)`, hence the factor `√((p+k)/p)`.
 -/
-import FrozenCGMT.Cascade.Interp
+import FrozenCGMT.Cascade.SkewTheta
 import FrozenCGMT.Static.OffShell
 
 open Finset Real MeasureTheory Matrix Filter Topology
@@ -69,34 +71,9 @@ structure BallSets (n p k : ℕ) (CL CR : ℝ) (SL : Set (Mat n k)) (SR : Set (M
   modu : Modulus ϖ
   cont : ModCont ϖ SL SR f
 
-/-- **`lem:compact_shells` (a)** (nets and smoothing). -/
-theorem lem_compact_shells_a (k : ℕ) (ab CL CR : ℝ) : ∃ C > 0, ∀ (n p : ℕ) (SL : Set (Mat n k)) (SR : Set (Mat p k))
-    (ϖ : ℝ → ℝ) (f : Mat n k → Mat p k → ℝ), BallSets n p k CL CR SL SR ϖ f →
-    (n : ℝ) / p ≤ ab → (p : ℝ) / n ≤ ab → ∀ η ∈ Set.Ioc (0 : ℝ) 1,
-    ∀ (a b : ℕ) (NL : Fin a → Mat n k) (NR : Fin b → Mat p k), MinNet n SL NL η → MinNet p SR NR η →
-      log b ≤ p * k * log (1 + 2 * √CR / η) ∧ log a ≤ n * k * log (1 + 2 * √CL / η) ∧
-      ∀ β > 0,
-        (∀ R, ConvexOn ℝ Set.univ (PhiB NL f β R) ∧ ContDiff ℝ (⊤ : ℕ∞) (PhiB NL f β R)) ∧
-        (∀ QL : KM k, SL ⊆ shell n QL →
-          ∀ R Y, ((n : ℝ) • QL - (gradM (PhiB NL f β R) Y)ᵀ * gradM (PhiB NL f β R) Y).PosSemidef) ∧
-        |(∫ ω, sInf (Set.range fun i => PhiB NL f β (NR i) (Xc ω * NR i)) ∂gam n p k) / n - EV1 SL SR f / n| ≤
-          C * (η + ϖ η + 1 / β * log (C / η)) := by
-  sorry
+/-! `lem:compact_shells` (a) is `lem_compact_shells_a` in `FrozenCGMT/Cascade/Shells.lean`. -/
 
-/-- **`lem:compact_shells` (b)** (reduction to shells). Up to `C√η + ϖ(η) + o(1)`, `E V₁/n` is the minimum of at most
-`(C/η)^{k(k+1)/2}` values of the same problem, each with a finite outer set on an exact Gram shell in
-`ℝ^{(p+k)×k}`, whose points have their first `p` rows in `I_R`. -/
-theorem lem_compact_shells_b (k : ℕ) {α : ℝ} (hα : 0 < α) (CL CR : ℝ) : ∃ C > 0, ∀ (n p : ℕ → ℕ),
-    Sizes α n p → ∀ (SL : ∀ j, Set (Mat (n j) k)) (SR : ∀ j, Set (Mat (p j) k)) (ϖ : ℝ → ℝ)
-    (f : ∀ j, Mat (n j) k → Mat (p j) k → ℝ), (∀ j, BallSets (n j) (p j) k CL CR (SL j) (SR j) ϖ (f j)) →
-    ∀ η ∈ Set.Ioc (0 : ℝ) 1, ∃ ρ : ℕ → ℝ, Tendsto ρ atTop (𝓝 0) ∧ ∀ j,
-      ∃ m : ℕ, 0 < m ∧ (m : ℝ) ≤ (C / η) ^ ((k : ℝ) * (k + 1) / 2) ∧
-        ∃ (Q : Fin m → KM k) (SR' : Fin m → Set (Mat (p j + k) k)),
-          (∀ i, (Q i).PosSemidef ∧ (SR' i).Finite ∧ (SR' i).Nonempty ∧
-            ∀ R ∈ SR' i, OnShell (p j : ℝ) (Q i) R ∧ topB R ∈ SR j) ∧
-          |EV1 (SL j) (SR j) (f j) / n j - sInf (Set.range fun i => EV1ext (SL j) (SR' i) (f j) / n j)| ≤
-            C * √η + ϖ η + ρ j := by
-  sorry
+/-! `lem:compact_shells` (b) is `lem_compact_shells_b` in `FrozenCGMT/Cascade/Shells.lean`. -/
 
 /-! ### The transport identity and its consequences -/
 
@@ -120,65 +97,7 @@ structure ShellSets (n p : ℕ) (QL QR : KM k) (SL : Set (Mat n k)) (SR : Set (M
 def trSt (r : ℕ) (Λ : ℝ → KM k) (QR : KM k) (ε t : ℝ) : State k :=
   (t, fun l => (ε * (1 + l * dl r)) • (1 : KM k) + Apath Λ (1 - t), fun _ => t • QR)
 
-/-- **`thm:sympath_nosync`** (transport identity, `eq:sympath_nosync`). For `Λ : [0,1] → 𝕊_k` measurable with
-`‖Λ‖_op ≤ λ₀` and `A(t) = ∫_t^1 Λ ⪰ 0`, the difference `(E V₁ − E V₀^{A(0)})/n` is
-`(λ/2) ∫₀¹ E⟨⟨sym Γ_L¹² − Λ(1−t), sym Γ_R¹² − Q_R⟩_F⟩_t dt` up to an explicit error. No synchronization is used. -/
-theorem thm_sympath_nosync {k : ℕ} (ab lam0 : ℝ) (QL QR : KM k) : ∃ C > 0, ∀ (n p : ℕ) (SL : Set (Mat n k))
-    (SR : Set (Mat p k)) (ϖ : ℝ → ℝ) (f : Mat n k → Mat p k → ℝ), ShellSets n p QL QR SL SR ϖ f →
-    (n : ℝ) / p ≤ ab → (p : ℝ) / n ≤ ab →
-    ∀ (Λ : ℝ → KM k), PathLam Λ →
-    (∀ t ∈ Set.Icc (0 : ℝ) 1, (lam0 • (1 : KM k) - Λ t).PosSemidef ∧ (lam0 • (1 : KM k) + Λ t).PosSemidef) →
-    ∀ (Ah0 Bh : KM k), Ah0 * Ah0ᵀ = Apath Λ 0 → Bh * Bhᵀ = QR →
-    ∀ η ∈ Set.Ioc (0 : ℝ) 1, ∀ β ≥ (1 : ℝ), ∀ lam ≥ (1 : ℝ), ∀ ε ∈ Set.Ioc (0 : ℝ) 1, ∀ r ≥ 1,
-    ∀ (a b : ℕ) (NL : Fin a → Mat n k) (NR : Fin b → Mat p k), MinNet n SL NL η → MinNet p SR NR η →
-      |(EV1 SL SR f - EVc Ah0 Bh SL SR f 0) / n -
-        lam / 2 * ∫ t in (0 : ℝ)..1, pairB (r := r) (mkL n p k) (unifNet NR)
-          ((Sys.mk lam (unifNet NR) (PhiB NL f β)).H (trSt r Λ QR ε t)) fun _ x y =>
-            frob (symPart ((Sys.mk lam (unifNet NR) (PhiB NL f β)).ovLL (trSt r Λ QR ε t) x y) - Λ (1 - t))
-              (symPart (ovRR x y) - QR)| ≤
-        C * (η + ϖ η + (1 / β + 1 / lam) * log (C / η) + lam * ε +
-          lam * ((lam ^ 2 * ε * p) ^ (-(1 / 6) : ℝ) + ((r : ℝ) + 1) ^ (-(1 / 6) : ℝ))) := by
-  sorry
-
-/-- **`cor:gordon_nosync`** (matrix Gordon inequality with a rate): for every `k` and all `p ≥ 2`,
-`(E V₁ − E V₀^{Q_L})/n ≥ −C(p^{−1/12} log p + ϖ(C p^{−1/12}))`, without synchronization. -/
-theorem cor_gordon_nosync {k : ℕ} (hk : 1 ≤ k) (ab : ℝ) (QL QR : KM k) : ∃ C > 0, ∀ (n p : ℕ)
-    (SL : Set (Mat n k)) (SR : Set (Mat p k)) (ϖ : ℝ → ℝ) (f : Mat n k → Mat p k → ℝ),
-    ShellSets n p QL QR SL SR ϖ f → (n : ℝ) / p ≤ ab → (p : ℝ) / n ≤ ab → 2 ≤ p →
-    ∀ (Ah Bh : KM k), Ah * Ahᵀ = QL → Bh * Bhᵀ = QR →
-      -(C * ((p : ℝ) ^ (-(1 / 12) : ℝ) * log p + ϖ (C * (p : ℝ) ^ (-(1 / 12) : ℝ)))) ≤
-        (EV1 SL SR f - EVc Ah Bh SL SR f 0) / n := by
-  sorry
-
-/-- The inner solution `σ_R = ∇Φ_{R,β}(√(1−t) XR + √t hQ_R^{1/2})` of an outer net point, for a realisation of the
-field. -/
-def sigN {a : ℕ} (NL : Fin a → Mat n k) (f : Mat n k → Mat p k → ℝ) (β : ℝ) (QR : KM k) (t : ℝ)
-    (ω : Noise n p k → ℝ) (R : Mat p k) : Mat n k :=
-  gradM (PhiB NL f β R) (√(1 - t) • (Xc ω * R) + √t • (hc ω * msq QR))
-
-/-- **`cor:kbounds_nosync`** (upper bound under inner positivity), without synchronization. If for all large `n`, all
-`β ≥ 1`, `η ∈ (0,1)`, `t ∈ [0,1]`, every realisation of the field and all `R ≠ R'` in a minimal net,
-`sym(σ_Rᵀσ_{R'})/n ⪰ Λ(1−t)`, then `limsup (E V₁ − E V₀^{A(0)})/n ≤ 0`. -/
-theorem cor_kbounds_nosync {α : ℝ} (hα : 0 < α) {QL QR : KM k} {n p : ℕ → ℕ} (hs : Sizes α n p)
-    {SL : ∀ j, Set (Mat (n j) k)} {SR : ∀ j, Set (Mat (p j) k)} {ϖ : ℝ → ℝ}
-    {f : ∀ j, Mat (n j) k → Mat (p j) k → ℝ} (hS : ∀ j, ShellSets (n j) (p j) QL QR (SL j) (SR j) ϖ (f j))
-    {Λ : ℝ → KM k} (hΛ : PathLam Λ) {Ah0 Bh : KM k} (hA : Ah0 * Ah0ᵀ = Apath Λ 0) (hB : Bh * Bhᵀ = QR)
-    (hpos : ∀ᶠ j in atTop, ∀ β ≥ (1 : ℝ), ∀ η ∈ Set.Ioo (0 : ℝ) 1, ∀ t ∈ Set.Icc (0 : ℝ) 1,
-      ∀ (a b : ℕ) (NL : Fin a → Mat (n j) k) (NR : Fin b → Mat (p j) k), MinNet (n j) (SL j) NL η →
-        MinNet (p j) (SR j) NR η → ∀ (ω : Noise (n j) (p j) k → ℝ) (i i' : Fin b), i ≠ i' →
-          ((n j : ℝ)⁻¹ • symPart ((sigN NL (f j) β QR t ω (NR i))ᵀ * sigN NL (f j) β QR t ω (NR i')) -
-            Λ (1 - t)).PosSemidef) :
-    LimsupLe (fun j => (EV1 (SL j) (SR j) (f j) - EVc Ah0 Bh (SL j) (SR j) (f j) 0) / n j) 0 := by
-  sorry
-
-/-- **`cor:kbounds_nosync`**, last claim: `Λ ≡ 0` is allowed if `sym(LᵀL')/n ⪰ 0` for all `L, L'` in the convex hull of
-`I_L`. -/
-theorem cor_kbounds_nosync_hull {α : ℝ} (hα : 0 < α) {QL QR : KM k} {n p : ℕ → ℕ} (hs : Sizes α n p)
-    {SL : ∀ j, Set (Mat (n j) k)} {SR : ∀ j, Set (Mat (p j) k)} {ϖ : ℝ → ℝ}
-    {f : ∀ j, Mat (n j) k → Mat (p j) k → ℝ} (hS : ∀ j, ShellSets (n j) (p j) QL QR (SL j) (SR j) ϖ (f j))
-    {Bh : KM k} (hB : Bh * Bhᵀ = QR)
-    (hpos : ∀ j, ∀ L ∈ convexHull ℝ (SL j), ∀ L' ∈ convexHull ℝ (SL j), (symPart (Lᵀ * L')).PosSemidef) :
-    LimsupLe (fun j => (EV1 (SL j) (SR j) (f j) - EVc 0 Bh (SL j) (SR j) (f j) 0) / n j) 0 := by
-  sorry
+/-! `thm:sympath_nosync` is proved in `SymPathNS.lean`; `cor:gordon_nosync` and `cor:kbounds_nosync` are stated in
+`NoSyncCor.lean`. -/
 
 end FrozenCGMT.Cascade

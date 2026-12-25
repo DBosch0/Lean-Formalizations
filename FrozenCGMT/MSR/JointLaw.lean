@@ -138,13 +138,13 @@ lemma integrable_pairSq {J : Measure (E₁ × E₂)} [IsProbabilityMeasure J]
     (integrable_map_measure (cont_nsq _).aestronglyMeasurable measurable_snd.aemeasurable).1 h2⟩
 
 /-- **Quadratic growth for pairs**: the second moments of both components converge. -/
-theorem quad_pair {J : Measure (E₁ × E₂)} [IsProbabilityMeasure J] (Y : ∀ n, Ω n → σ n → E₁ × E₂)
+theorem quad_pair_ae {J : Measure (E₁ × E₂)} [IsProbabilityMeasure J] (Y : ∀ n, Ω n → σ n → E₁ × E₂)
     (hbc : ∀ (g : E₁ × E₂ → ℝ) (M : ℝ), Continuous g → (∀ x, |g x| ≤ M) →
       W2.ConvP Pr (fun n ω => empM (Y n ω)) J g)
     (h1 : Integrable (fun x => ‖x‖ ^ 2) (J.map Prod.fst)) (h2 : Integrable (fun x => ‖x‖ ^ 2) (J.map Prod.snd))
     (c1 : W2.ConvP Pr (fun n ω => empM fun i => (Y n ω i).1) (J.map Prod.fst) fun x => ‖x‖ ^ 2)
     (c2 : W2.ConvP Pr (fun n ω => empM fun i => (Y n ω i).2) (J.map Prod.snd) fun x => ‖x‖ ^ 2)
-    {f : E₁ × E₂ → ℝ} {C : ℝ} (hf : Continuous f) (hC : 0 ≤ C)
+    {f : E₁ × E₂ → ℝ} {C : ℝ} (hf : Measurable f) (hca : ∀ᵐ x ∂J, ContinuousAt f x) (hC : 0 ≤ C)
     (hfw : ∀ q, |f q| ≤ C * (1 + ‖q.1‖ ^ 2 + ‖q.2‖ ^ 2)) :
     W2.ConvP Pr (fun n ω => empM (Y n ω)) J f := by
   obtain ⟨i1, i2⟩ := integrable_pairSq h1 h2
@@ -159,8 +159,8 @@ theorem quad_pair {J : Measure (E₁ × E₂)} [IsProbabilityMeasure J] (Y : ∀
     rw [e1, e2, integral_map measurable_fst.aemeasurable (cont_nsq _).aestronglyMeasurable,
       integral_map measurable_snd.aemeasurable (cont_nsq _).aestronglyMeasurable]
     simp
-  refine W2.convP_quad (fun n ω => empM_prob _) hbc hwc (fun q => by positivity) hw
-    (fun n ω => integrable_empM _ _) (fun t ht => ?_) hf hC hfw
+  refine W2.convP_quad_ae (fun n ω => empM_prob _) hbc hwc (fun q => by positivity) hw
+    (fun n ω => integrable_empM _ _) (fun t ht => ?_) hf hca hC hfw
   refine W2.tendsto_zero_of_sub (fun n => ?_) (c1 (t / 2) (half_pos ht)) (c2 (t / 2) (half_pos ht))
   intro ω hω
   simp only [Set.mem_setOf_eq, Set.mem_union, hI, integral_empM] at hω ⊢
@@ -178,6 +178,17 @@ theorem quad_pair {J : Measure (E₁ × E₂)} [IsProbabilityMeasure J] (Y : ∀
   have := abs_add_le ((Fintype.card (σ n) : ℝ)⁻¹ * ∑ i, ‖(Y n ω i).1‖ ^ 2 - ∫ x, ‖x‖ ^ 2 ∂(J.map Prod.fst))
     ((Fintype.card (σ n) : ℝ)⁻¹ * ∑ i, ‖(Y n ω i).2‖ ^ 2 - ∫ x, ‖x‖ ^ 2 ∂(J.map Prod.snd))
   linarith [hc.1, hc.2]
+
+theorem quad_pair {J : Measure (E₁ × E₂)} [IsProbabilityMeasure J] (Y : ∀ n, Ω n → σ n → E₁ × E₂)
+    (hbc : ∀ (g : E₁ × E₂ → ℝ) (M : ℝ), Continuous g → (∀ x, |g x| ≤ M) →
+      W2.ConvP Pr (fun n ω => empM (Y n ω)) J g)
+    (h1 : Integrable (fun x => ‖x‖ ^ 2) (J.map Prod.fst)) (h2 : Integrable (fun x => ‖x‖ ^ 2) (J.map Prod.snd))
+    (c1 : W2.ConvP Pr (fun n ω => empM fun i => (Y n ω i).1) (J.map Prod.fst) fun x => ‖x‖ ^ 2)
+    (c2 : W2.ConvP Pr (fun n ω => empM fun i => (Y n ω i).2) (J.map Prod.snd) fun x => ‖x‖ ^ 2)
+    {f : E₁ × E₂ → ℝ} {C : ℝ} (hf : Continuous f) (hC : 0 ≤ C)
+    (hfw : ∀ q, |f q| ≤ C * (1 + ‖q.1‖ ^ 2 + ‖q.2‖ ^ 2)) :
+    W2.ConvP Pr (fun n ω => empM (Y n ω)) J f :=
+  quad_pair_ae Y hbc h1 h2 c1 c2 hf.measurable (ae_of_all _ fun _ => hf.continuousAt) hC hfw
 
 lemma norm_prod_sq (q : E₁ × E₂) : ‖q‖ ^ 2 ≤ ‖q.1‖ ^ 2 + ‖q.2‖ ^ 2 := by
   rw [Prod.norm_def]

@@ -1,7 +1,7 @@
 /-
 Paper III, `sec:spectral`: `thm:spectral` (iii), the conditional law of `XR` given `𝔖 = σ(Δ, det U, det V)`.
 
-**Status: proved** (no `sorry`). Added hypothesis `n ≥ 2` (the paper's proof uses it; `n = 1` is not formalised).
+For n = 1 the right factor supplies a sign flip preserving both determinants.
 
 Route. Both Haar factors are averaged over orbits: for `O` Haar on `O(m)` (`m ≥ 2`) and a weight depending on
 `det O` only, `∫ c(det O) Ψ(Oy) dη = (∫ c(det O) dη) · E_θ Ψ(|y|θ)` (`orbit_avg`). This uses right invariance
@@ -232,11 +232,62 @@ section PerD
 
 variable {n p : ℕ}
 
+/-- For an even test function the orbit formula includes dimension one. -/
+private lemma evenOrbit {η : Measure (Matrix (Fin n) (Fin n) ℝ)} (hη : IsHaarO n η) (hn : 0 < n)
+    {c : ℝ → ℝ≥0∞} (hc : Measurable c) {Ψ : Mat n 1 → ℝ≥0∞} (hΨ : Measurable Ψ)
+    (he : ∀ z, Ψ (-z) = Ψ z) (y : Mat n 1) :
+    ∫⁻ O, c O.det * Ψ (O * y) ∂η = (∫⁻ O, c O.det ∂η) * ∫⁻ θ, Ψ (√(sqn y) • θ) ∂unitUnif n := by
+  by_cases hn' : 2 ≤ n
+  · exact orbit_avg hη hn' hc hΨ y
+  obtain rfl : n = 1 := by omega
+  have := isProbabilityMeasure_unitUnif 1
+  rw [← lintegral_mul_const _ (show Measurable fun O : Matrix (Fin 1) (Fin 1) ℝ => c O.det from hc.comp measurable_det_mat)]
+  refine lintegral_congr_ae ?_
+  filter_upwards [hη.supp] with O hO
+  congr 1
+  have hs : sqn (O * y) = sqn y :=
+    sqn_orth_mul (mul_eq_one_comm.mp ((mem_orthogonalGroup_iff _ _).mp hO)) y
+  have ht : ∀ᵐ θ ∂unitUnif 1, Ψ (√(sqn y) • θ) = Ψ (O * y) := by
+    filter_upwards [ae_sqn_unitUnif (by decide : 0 < 1)] with θ hθ
+    have hm : sqn (√(sqn y) • θ) = sqn (O * y) := by
+      rw [hs, show sqn (√(sqn y) • θ) = (√(sqn y))^2 * sqn θ by
+        simp [sqn, frob]; ring, hθ, mul_one, Real.sq_sqrt (sqn_nonneg' y)]
+    have h1 (z : Mat 1 1) : sqn z = (z 0 0)^2 := by simp [sqn,frob,pow_two]
+    rw [h1, h1 (O * y)] at hm
+    rcases sq_eq_sq_iff_eq_or_eq_neg.mp hm with h|h
+    · exact congrArg Ψ (by ext i j; fin_cases i; fin_cases j; exact h)
+    · rw [show √(sqn y) • θ = -(O * y) by ext i j; fin_cases i; fin_cases j; exact h, he]
+  rw [lintegral_congr_ae ht, lintegral_const, measure_univ, mul_one]
+
+private lemma negateSphere {Ψ : Mat n 1 → ℝ≥0∞} (hΨ : Measurable Ψ) (a : ℝ) :
+    (∫⁻ θ, Ψ (-(a • θ)) ∂unitUnif n) = ∫⁻ θ, Ψ (a • θ) ∂unitUnif n := by
+  let Q : Matrix (Fin n) (Fin n) ℝ := -1
+  have hQ : Qᵀ * Q = 1 := by simp [Q]
+  have hm : Measurable (fun θ => Ψ (a • θ)) := hΨ.comp (continuous_id.const_smul a).measurable
+  conv_rhs => rw [← unitUnif_map_orth hQ]
+  rw [lintegral_map hm (measurable_mul_mat Q)]
+  simp [Q]
+
+private lemma rightFlip (hp : 2 ≤ p) {R : Mat p 1} (hR : sqn R = p) :
+    ∃ Q ∈ specialOrthogonalGroup (Fin p) ℝ, Qᵀ * R = -R := by
+  have hp0 : 0 < (p : ℝ) := by exact_mod_cast (show 0 < p by omega)
+  let a := (√(p:ℝ))⁻¹ • R
+  have ha : sqn a = 1 := by
+    have h : sqn a = (√(p:ℝ))⁻¹ ^ 2 * sqn R := by
+      simp only [a, sqn, frob, Matrix.smul_apply, smul_eq_mul, Finset.mul_sum]
+      exact Finset.sum_congr rfl fun _ _ => Finset.sum_congr rfl fun _ _ => by ring
+    rw [h, inv_pow, Real.sq_sqrt hp0.le, hR, inv_mul_cancel₀ hp0.ne']
+  have hb : sqn (-a) = 1 := by simpa [sqn, frob] using ha
+  obtain ⟨O,hO,ho⟩ := exists_SO_map hp ha hb
+  refine ⟨Oᵀ, transpose_mem_specialOrthogonalGroup hO, ?_⟩
+  have he : √(p:ℝ) • a = R := smul_inv_smul₀ (by positivity) _
+  rw [transpose_transpose, ← he, Matrix.mul_smul, ho, smul_neg]
+
 set_option maxHeartbeats 1000000 in
 /-- For fixed `Δ = D`, averaging the Haar factors `O` (on `O(n)`) and `W` (on `O(p)`) with a weight depending on
 `(D, det O, det W)` turns `1{Φ(ODWᵀR) ≤ x}` into `G(D)`. -/
 lemma perD {ηU : Measure (Matrix (Fin n) (Fin n) ℝ)} {ηV : Measure (Matrix (Fin p) (Fin p) ℝ)}
-    (hU : IsHaarO n ηU) (hV : IsHaarO p ηV) (hn : 2 ≤ n) (hp : 2 ≤ p)
+    (hU : IsHaarO n ηU) (hV : IsHaarO p ηV) (hn : 0 < n) (hp : 2 ≤ p)
     {C : Set (Matrix (Fin n) (Fin p) ℝ × ℝ × ℝ)} (hC : MeasurableSet C) {Φ : Mat n 1 → ℝ} (hΦ : Measurable Φ)
     (x : ℝ) {R : Mat p 1} (hR : sqn R = p) (D : Matrix (Fin n) (Fin p) ℝ) :
     ∫⁻ W, ∫⁻ O, C.indicator (1 : Matrix (Fin n) (Fin p) ℝ × ℝ × ℝ → ℝ≥0∞) (D, O.det, W.det) * {y : Mat n 1 | Φ y ≤ x}.indicator (1 : Mat n 1 → ℝ≥0∞) (O * D * Wᵀ * R) ∂ηU ∂ηV =
@@ -250,16 +301,6 @@ lemma perD {ηU : Measure (Matrix (Fin n) (Fin n) ℝ)} {ηV : Measure (Matrix (
   have hΨ : Measurable Ψ := measurable_const.indicator hS
   have hCi : Measurable fun z : ℝ × ℝ => C.indicator (1 : Matrix (Fin n) (Fin p) ℝ × ℝ × ℝ → ℝ≥0∞) (D, z.1, z.2) :=
     (measurable_const.indicator hC).comp (measurable_const.prodMk (measurable_fst.prodMk measurable_snd))
-  -- the `O` average
-  have step1 : ∀ W : Matrix (Fin p) (Fin p) ℝ,
-      ∫⁻ O, C.indicator (1 : Matrix (Fin n) (Fin p) ℝ × ℝ × ℝ → ℝ≥0∞) (D, O.det, W.det) * Ψ (O * D * Wᵀ * R) ∂ηU =
-        (∫⁻ O, C.indicator (1 : Matrix (Fin n) (Fin p) ℝ × ℝ × ℝ → ℝ≥0∞) (D, O.det, W.det) ∂ηU) * ∫⁻ θ, Ψ (√(sqn (D * (Wᵀ * R))) • θ) ∂unitUnif n := by
-    intro W
-    have hc : Measurable fun d : ℝ => C.indicator (1 : Matrix (Fin n) (Fin p) ℝ × ℝ × ℝ → ℝ≥0∞) (D, d, W.det) :=
-      hCi.comp (measurable_id.prodMk measurable_const)
-    have := orbit_avg hU hn hc hΨ (D * (Wᵀ * R))
-    simpa only [Matrix.mul_assoc] using this
-  simp_rw [step1]
   -- the `W` average
   set cD : ℝ → ℝ≥0∞ := fun d => ∫⁻ O, C.indicator (1 : Matrix (Fin n) (Fin p) ℝ × ℝ × ℝ → ℝ≥0∞) (D, O.det, d) ∂ηU
   have hcD : Measurable cD := by
@@ -276,6 +317,40 @@ lemma perD {ηU : Measure (Matrix (Fin n) (Fin n) ℝ)} {ηV : Measure (Matrix (
     exact (hΨ.comp hc.measurable).lintegral_prod_right'
   have hf : Measurable fun W : Matrix (Fin p) (Fin p) ℝ => cD W.det * Ψ₂ (Wᵀ * R) :=
     (hcD.comp measurable_det_mat).mul (hΨ₂.comp (continuous_id.matrix_transpose.matrix_mul continuous_const).measurable)
+  let c := fun (W : Matrix (Fin p) (Fin p) ℝ) (O : Matrix (Fin n) (Fin n) ℝ) =>
+    C.indicator (1 : Matrix (Fin n) (Fin p) ℝ × ℝ × ℝ → ℝ≥0∞) (D,O.det,W.det)
+  let J := fun W => ∫⁻ O, c W O * Ψ (O * D * Wᵀ * R) ∂ηU
+  have mj : Measurable J := by
+    have m : Measurable fun z : Matrix (Fin p) (Fin p) ℝ × Matrix (Fin n) (Fin n) ℝ =>
+        c z.1 z.2 * Ψ (z.2 * D * z.1ᵀ * R) :=
+      (hCi.comp ((measurable_det_mat.comp measurable_snd).prodMk (measurable_det_mat.comp measurable_fst))).mul
+        (hΨ.comp (((continuous_snd.matrix_mul continuous_const).matrix_mul
+          continuous_fst.matrix_transpose).matrix_mul continuous_const).measurable)
+    exact m.lintegral_prod_right'
+  obtain ⟨Q,hQ,hQR⟩ := rightFlip hp hR
+  have flip : (∫⁻ W, J (Q * W) ∂ηV) = ∫⁻ W, J W ∂ηV := by
+    rw [← lintegral_map mj (show Measurable (fun W : Matrix (Fin p) (Fin p) ℝ => Q * W) from (continuous_const.matrix_mul continuous_id).measurable), hV.inv Q (mem_specialOrthogonalGroup_iff.mp hQ).1]
+  have sym : (∫⁻ W, J W ∂ηV) = ∫⁻ W, cD W.det * Ψ₂ (Wᵀ * R) ∂ηV := by
+    apply (ENNReal.mul_right_inj (a := 2) (by norm_num) (by norm_num)).mp
+    rw [two_mul, two_mul, ← lintegral_add_left hf]
+    conv_lhs => rhs; rw [← flip]
+    rw [← lintegral_add_left mj]
+    refine lintegral_congr fun W => ?_
+    have hc : Measurable fun d : ℝ => C.indicator (1 : Matrix (Fin n) (Fin p) ℝ × ℝ × ℝ → ℝ≥0∞) (D,d,W.det) :=
+      hCi.comp (measurable_id.prodMk measurable_const)
+    have h := evenOrbit hU hn hc (Ψ := fun z => Ψ z + Ψ (-z)) (hΨ.add (hΨ.comp measurable_neg))
+      (fun z => by simp [add_comm]) (D * (Wᵀ * R))
+    have m1 : Measurable fun O => c W O * Ψ (O * D * Wᵀ * R) :=
+      (hc.comp measurable_det_mat).mul (hΨ.comp (((continuous_id.matrix_mul continuous_const).matrix_mul
+        continuous_const).matrix_mul continuous_const).measurable)
+    have m2 : Measurable fun θ => Ψ (√(sqn (D * (Wᵀ * R))) • θ) := hΨ.comp (continuous_id.const_smul (√(sqn (D * (Wᵀ * R))))).measurable
+    rw [lintegral_add_left m2, negateSphere hΨ, mul_add] at h
+    unfold J
+    rw [← lintegral_add_left m1]
+    simp only [c, det_mul, (mem_specialOrthogonalGroup_iff.mp hQ).2, one_mul, transpose_mul,
+      Matrix.mul_assoc, hQR, Matrix.mul_neg, ← mul_add]
+    simpa only [← mul_add, cD, Ψ₂] using h
+  rw [sym]
   have e1 : ∫⁻ W, cD W.det * Ψ₂ (Wᵀ * R) ∂ηV = ∫⁻ W, cD W.det * Ψ₂ (W * R) ∂ηV := by
     conv_lhs => rw [← hV.transpose]
     rw [lintegral_map hf measurable_transpose_mat]
@@ -364,11 +439,10 @@ lemma indicator_preimage_eq {Ω β : Type*} (G : Ω → β) (C : Set β) (h : Ω
   · rw [Set.indicator_of_notMem (show ω ∉ G ⁻¹' C from hc), Set.indicator_of_notMem hc, zero_mul]
 
 set_option maxHeartbeats 2000000 in
-/-- **`thm:spectral` (iii)**: for `k = 1`, `Q_R = 1`, `n ≥ 2` and every measurable `Φ`,
+/-- **`thm:spectral` (iii)**: for `k = 1`, `Q_R = 1`, positive `n` and every measurable `Φ`,
 `P_𝔖(Φ(XR) ≤ x) = E_u ψ(x, uᵀW'u)` with `ψ(x,r) = P(Φ(√(rn) θ) ≤ x)`, `θ` and `u` uniform on the unit spheres. -/
 theorem thm_spectral_iii {n p k M : ℕ} {QL QR : Matrix (Fin k) (Fin k) ℝ} {SL : Set (Mat n k)}
     {Rf : Fin M → Mat p k} {f : Mat n k → Mat p k → ℝ} (h : SecMomSetting QL QR SL Rf f) (hp3 : 3 ≤ p)
-    (hn2 : 2 ≤ n)
     {Ω : Type*} [MeasurableSpace Ω] (P : Measure Ω) (U : Ω → Matrix (Fin n) (Fin n) ℝ)
     (Δ : Ω → Matrix (Fin n) (Fin p) ℝ) (V : Ω → Matrix (Fin p) (Fin p) ℝ) (hsvd : SVDModel n p P U Δ V) :
     let X := fun ω => U ω * Δ ω * (V ω)ᵀ
@@ -377,6 +451,7 @@ theorem thm_spectral_iii {n p k M : ℕ} {QL QR : Matrix (Fin k) (Fin k) ℝ} {S
         condP (svdGen U Δ V) P {ω' | Φ (X ω' * R) ≤ x} ω =
           ∫ u, (unitUnif n).real {θ | Φ (hk ▸ (√(quadF (Wprime ((n : ℝ) / p) (X ω)) u * n) • θ)) ≤ x}
             ∂(unitUnif p)) := by
+  have hn2 := h.hn
   intro X _ hk R hR Φ hΦ x
   subst hk
   have := hsvd.prob
@@ -463,5 +538,63 @@ theorem thm_spectral_iii {n p k M : ℕ} {QL QR : Matrix (Fin k) (Fin k) ℝ} {S
   simp only [measureReal_def]
   rw [integral_toReal (measurable_Gang_inner hΦ x _).aemeasurable
     (Eventually.of_forall fun u => measure_lt_top _ _)]
+
+/-- For every spectrum the product representation has independent radius and
+uniform direction, including when the radius vanishes. -/
+theorem spectral_polar {n p : ℕ} (hn : 0 < n) (hp : 0 < p) (Y : Matrix (Fin n) (Fin p) ℝ) :
+    let ρ := fun u => √(quadF (Wprime ((n : ℝ) / p) Y) u * n)
+    let μ := (unitUnif p).prod (unitUnif n)
+    IndepFun (fun z => ρ z.1) Prod.snd μ ∧
+      μ.map Prod.snd = unitUnif n ∧
+      ∀ᵐ z ∂μ, sqn (ρ z.1 • z.2) = ρ z.1 ^ 2 ∧
+        sqn (ρ z.1 • z.2) / n = quadF (Wprime ((n : ℝ) / p) Y) z.1 := by
+  intro ρ μ
+  have := isProbabilityMeasure_unitUnif p
+  have := isProbabilityMeasure_unitUnif n
+  have hm : Measurable ρ := ((continuous_quadF _).mul continuous_const).sqrt.measurable
+  refine ⟨indepFun_prod (Y := id) hm measurable_id, ?_, ?_⟩
+  · simp [μ]
+  · filter_upwards [(Measure.quasiMeasurePreserving_snd (μ := unitUnif p) (ν := unitUnif n)).ae
+      (ae_sqn_unitUnif hn)] with z hz
+    have e : sqn (ρ z.1 • z.2) = ρ z.1 ^ 2 * sqn z.2 := by
+      simp only [sqn, frob, Matrix.smul_apply, smul_eq_mul, Finset.mul_sum]
+      exact Finset.sum_congr rfl fun _ _ => Finset.sum_congr rfl fun _ _ => by ring
+    change sqn z.2 = 1 at hz
+    rw [e, hz, mul_one]
+    refine ⟨rfl, ?_⟩
+    unfold ρ
+    rw [Real.sq_sqrt (by rw [quad_n_eq hn hp]; exact mul_nonneg (by positivity) (sqn_nonneg' _)),
+      mul_div_cancel_right₀ _ (by positivity)]
+
+/-- The conditional law tested on any Borel set is the pushforward of the
+independent spherical coordinates in spectral_polar. -/
+theorem spectral_product {n p M : ℕ} {QL QR : Matrix (Fin 1) (Fin 1) ℝ} {SL : Set (Mat n 1)}
+    {Rf : Fin M → Mat p 1} {f : Mat n 1 → Mat p 1 → ℝ} (h : SecMomSetting QL QR SL Rf f) (hp : 3 ≤ p)
+    {Ω : Type*} [MeasurableSpace Ω] (P : Measure Ω) (U : Ω → Matrix (Fin n) (Fin n) ℝ)
+    (Δ : Ω → Matrix (Fin n) (Fin p) ℝ) (V : Ω → Matrix (Fin p) (Fin p) ℝ) (hsvd : SVDModel n p P U Δ V)
+    {R : Mat p 1} (hR : R ∈ shell p one1) {S : Set (Mat n 1)} (hs : MeasurableSet S) :
+    let X := fun ω => U ω * Δ ω * (V ω)ᵀ
+    ∀ᵐ ω ∂P, condP (svdGen U Δ V) P {w | X w * R ∈ S} ω =
+      ((unitUnif p).prod (unitUnif n)).real
+        {z | √(quadF (Wprime ((n : ℝ) / p) (X ω)) z.1 * n) • z.2 ∈ S} := by
+  intro X
+  have := isProbabilityMeasure_unitUnif n
+  have := isProbabilityMeasure_unitUnif p
+  let Φ := Sᶜ.indicator (fun _ => (1:ℝ))
+  have hm : Measurable Φ := measurable_const.indicator hs.compl
+  have iffS (x) : Φ x ≤ 0 ↔ x ∈ S := by by_cases hx : x ∈ S <;> simp [Φ,hx]
+  have hc := thm_spectral_iii h hp P U Δ V hsvd rfl rfl R hR Φ hm 0
+  filter_upwards [hc] with ω hw
+  change condP _ _ {w | Φ (X w * R) ≤ 0} ω = _ at hw
+  simp only [measureReal_def] at hw
+  rw [integral_toReal (measurable_Gang_inner hm 0 _).aemeasurable
+    (Eventually.of_forall fun _ => measure_lt_top _ _)] at hw
+  simp only [iffS] at hw
+  have ms : MeasurableSet {z : Mat p 1 × Mat n 1 |
+      √(quadF (Wprime ((n : ℝ) / p) (X ω)) z.1 * n) • z.2 ∈ S} :=
+    ((Continuous.smul (((continuous_quadF _).comp continuous_fst).mul continuous_const).sqrt
+      continuous_snd).measurable hs)
+  rw [measureReal_def, Measure.prod_apply ms]
+  exact hw
 
 end FrozenCGMT.Limit

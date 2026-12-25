@@ -1,12 +1,12 @@
 /-
 Paper V, `sec:cube` and `app:amp`: the hypercube problem (`thm:cubelimit`, `lem:ampse`, `prop:ampcube`).
 
-**Status: statements only.** Every theorem in this file is a stub (`sorry`). See `docs/paper5.md`.
+**Status:** `thm_cubelimit` is in `CubeLimThm.lean`; `lem_ampse` and `prop_ampcube` are proved in `AmpSE.lean` and `AmpCube.lean`. See `docs/paper5.md`.
 
 Formulation.
 * `Scube α λ` is `𝒮^cube(λ)` (`eq:Scube`), in the extended reals (see `Types.lean`). Scalar paths are paths of `1 × 1`
   matrices, and `ψ°` is `ψ_0` for `{±1}` with the uniform measure.
-* *Cited inputs.* `CubeConvFact` (`HighT.lean`), the convexity of `ψ°`, for `thm_cubelimit`. `AmpSEFact`, the state
+* *Proved inputs.* `CubeConvFact` (`HighT.lean`), the convexity of `ψ°`, for `thm_cubelimit`. `AmpSEFact`, the state
   evolution of AMP with memory and Lipschitz separable nonlinearities, for `lem_ampse` and `prop_ampcube`. It is stated for
   positive definite state-evolution covariances, which is the case needed here.
 * *The chain and the algorithm* are defined once, with a speed function `w` and a truncation `h` of the increments. The
@@ -42,17 +42,7 @@ def vcube {n p : ℕ} (X : Matrix (Fin n) (Fin p) ℝ) : ℝ :=
   sInf (Set.range fun c : Fin p → Bool =>
     √(∑ i, (X *ᵥ fun j => if c j then (1 : ℝ) else -1) i ^ 2) / √(n : ℝ))
 
-/-- **`thm:cubelimit`** (ground state on the hypercube), modulo synchronization and the cited convexity of `ψ°`:
-`lim E V₁/n = lim_{λ→∞} √(2𝒮^cube(λ))`, `V₁/n` converges to the same limit in probability, and at finite `λ` the soft
-minimum of `½|Xσ|²` converges to `𝒮^cube(λ)`. -/
-theorem thm_cubelimit (hsync : SyncPos) (hcube : CubeConvFact) {α : ℝ} (hα : 0 < α) :
-    (∀ lam > 0, Scube α lam ≠ ⊤ ∧ Scube α lam ≠ ⊥ ∧ ∀ {n p : ℕ → ℕ}, Sizes α n p →
-      Tendsto (fun j => (Sys.mk lam (cubeM (p j)) fun _ => sepPhi (n j) (quadU 1)).FF) atTop
-        (𝓝 (Scube α lam).toReal)) ∧
-    ∃ L : ℝ, Tendsto (fun lam => √(2 * (Scube α lam).toReal)) atTop (𝓝 L) ∧ ∀ {n p : ℕ → ℕ}, Sizes α n p →
-      Tendsto (fun j => ∫ X, vcube X ∂Xlaw (n j) (p j)) atTop (𝓝 L) ∧
-      ConvProb (fun j => Xlaw (n j) (p j)) (fun _ X => vcube X) L := by
-  sorry
+-- See CubeLimThm.lean for the proof.
 
 /-! ### The scalar chain and the algorithm -/
 
@@ -149,7 +139,7 @@ def lawU {K : ℕ} (C : Matrix (Fin K) (Fin K) ℝ) : Measure (Fin (K + 1) → �
   ((ProbabilityTheory.gaussianReal 0 1).prod (gaussCov C)).map fun x => Fin.cons x.1 x.2
 
 /-- State evolution for AMP with memory and Lipschitz separable nonlinearities (Bayati–Montanari; Javanmard–Montanari;
-Berthier–Montanari–Nguyen; Gerbelot–Berthier). Cited, not proved; used only as a hypothesis.
+Berthier–Montanari–Nguyen; Gerbelot–Berthier). Proved as `ampSEFact` in `AMP.StateEvolution`.
 
 The iteration is `f^j = F_j(u⁰,…,u^j)`, `g^j = G_j(y⁰,…,y^j)`, `y^j = Xf^j − Σ_{s=1}^j b_{js} g^{s−1}`,
 `u^{j+1} = Xᵀg^j − Σ_{s≤j} c̃_{js} f^s`. If `C_Y, C_U ≻ 0` solve the state-evolution equations and `b, c̃` are the expected
@@ -177,32 +167,8 @@ def AmpSEFact : Prop :=
 /-- `h_T(x) = T tanh(x/T)`. -/
 def hT (T x : ℝ) : ℝ := T * tanh (x / T)
 
-/-- **`lem:ampse`** (state evolution of the modified algorithm), given the cited state-evolution theorem. For bounded
-Lipschitz `w`, `T > 0` and `a_j > 0` for `j < K`, almost surely: (i) the rows of `(y⁰,…,y^{K−1})` converge in `W₂` to
-independent `N(0,a_j)`; (ii) the entries of `m^K` converge in `W₂` to `M_K`; (iii) `n⁻¹|Xm^K|² → 𝓔_K`. -/
-theorem lem_ampse (hSE : AmpSEFact) {Ω : Type} [MeasurableSpace Ω] {P : Measure Ω} {α : ℝ} {n p : ℕ → ℕ}
-    {X : ∀ i, Ω → Matrix (Fin (n i)) (Fin (p i)) ℝ} {u0 : ∀ i, Ω → Fin (p i) → ℝ} (hX : AmpArr P α n p X u0)
-    {w : ℝ → ℝ} (hw : ∃ c, LipschitzWith c w) (hwb : ∃ C, ∀ x, |w x| ≤ C) {τ T : ℝ} (hτ : 0 < τ) (hT0 : 0 < T)
-    {K : ℕ} (hK : 2 ≤ K) (ha : ∀ j < K, 0 < ach w (hT T) τ j) :
-    ∀ᵐ ω ∂P,
-      W2Conv n (fun i a (j : Fin K) => (amp α w (hT T) τ (X i ω) (u0 i ω) j).y a)
-        (gaussCov (Matrix.diagonal fun j : Fin K => ach w (hT T) τ j)) ∧
-      W2Conv p (fun i a (_ : Fin 1) => (amp α w (hT T) τ (X i ω) (u0 i ω) (K - 1)).m a)
-        ((gInf ℕ).map fun ξ _ => Mch w (hT T) τ K ξ) ∧
-      Tendsto (fun i => (n i : ℝ)⁻¹ * ∑ a, (X i ω *ᵥ (amp α w (hT T) τ (X i ω) (u0 i ω) (K - 1)).m) a ^ 2) atTop
-        (𝓝 (EK α w (hT T) τ K)) := by
-  sorry
+-- `lem_ampse` (`lem:ampse`) is proved in `AmpSE.lean`.
 
-/-- **`prop:ampcube`** (AMP upper bound), given the cited state-evolution theorem: for `α > 0`, `θ ∈ (0,1]`, `τ > 0` and
-`K ≥ 2` with `a_j > 0` for `j < K`, almost surely `limsup V₁/n ≤ 𝓔_K^{1/2} + (1 + α^{−1/2})d_K`, and the same for `E V₁/n`.
-No synchronization is used. -/
-theorem prop_ampcube (hSE : AmpSEFact) {α θ τ : ℝ} (hα : 0 < α) (hθ : θ ∈ Set.Ioc (0 : ℝ) 1) (hτ : 0 < τ) {K : ℕ}
-    (hK : 2 ≤ K) (ha : ∀ j < K, 0 < ach (wth θ) id τ j) :
-    (∀ {Ω : Type} [MeasurableSpace Ω] {P : Measure Ω} {n p : ℕ → ℕ}
-      {X : ∀ i, Ω → Matrix (Fin (n i)) (Fin (p i)) ℝ} {u0 : ∀ i, Ω → Fin (p i) → ℝ}, AmpArr P α n p X u0 →
-      ∀ᵐ ω ∂P, LimsupLe (fun i => vcube (X i ω)) (√(EK α (wth θ) id τ K) + (1 + (√α)⁻¹) * dK (wth θ) id τ K)) ∧
-    ∀ {n p : ℕ → ℕ}, Sizes α n p → LimsupLe (fun j => ∫ X, vcube X ∂Xlaw (n j) (p j))
-      (√(EK α (wth θ) id τ K) + (1 + (√α)⁻¹) * dK (wth θ) id τ K) := by
-  sorry
+-- `prop_ampcube` (`prop:ampcube`) is proved in `AmpCube.lean`.
 
 end FrozenCGMT.Cascade

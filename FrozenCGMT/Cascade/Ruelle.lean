@@ -51,7 +51,35 @@ def dl (r : ℕ) : ℝ := ((r : ℝ) + 1)⁻¹
 /-- `ζ_l = lδ`. -/
 def zt (r l : ℕ) : ℝ := l * dl r
 
-variable {r : ℕ}
+/-- Breakpoints of a finite cascade. Values beyond r+1 are immaterial.
+The increasing extension keeps the positivity lemmas independent of index bounds. -/
+class Grid (r : ℕ) where
+  level : ℕ → ℝ
+  zero : level 0 = 0
+  last : level (r+1) = 1
+  mono : StrictMono level
+
+/-- Paper V uses the equal mesh. Other grids are supplied locally. -/
+instance (priority := low) uniformGrid (r : ℕ) : Grid r where
+  level := zt r
+  zero := by simp [zt]
+  last := by
+    simp only [zt,dl,Nat.cast_add,Nat.cast_one]
+    exact mul_inv_cancel₀ (by positivity)
+  mono := fun _ _ h => mul_lt_mul_of_pos_right (by exact_mod_cast h) (show 0 < dl r by unfold dl; positivity)
+
+abbrev gridZ (r : ℕ) [Grid r] := Grid.level (r := r)
+
+def splitMass (r : ℕ) [Grid r] (l : ℕ) := gridZ r (l+1) - gridZ r l
+
+lemma uniform_splitMass (r l : ℕ) : splitMass r l = dl r := by
+  change zt r (l+1) - zt r l = dl r
+  simp [zt,add_mul]
+
+lemma gridZ_lt_one (r : ℕ) [Grid r] {l : ℕ} (h : l ≤ r) : gridZ r l < 1 :=
+  (Grid.mono (r := r) (Nat.lt_succ_of_le h)).trans_eq Grid.last
+
+variable {r : ℕ} [Grid r]
 
 /-- The law of the marks along one branch: independent, with law `P l` at depth `l`. -/
 def brLaw (P : ℕ → Measure M) (r : ℕ) : Measure (Branch M r) := Measure.pi fun l : Fin (r + 1) => P l
@@ -60,7 +88,7 @@ def brLaw (P : ℕ → Measure M) (r : ℕ) : Measure (Branch M r) := Measure.pi
 (`m ≤ r`). It depends on the marks of depth at most `r − m` only. -/
 def Xrec (P : ℕ → Measure M) (leaf : Branch M r → ℝ) : ℕ → Branch M r → ℝ
   | 0 => leaf
-  | m + 1 => fun ω => (zt r (r - m))⁻¹ * log (∫ z, exp (zt r (r - m) *
+  | m + 1 => fun ω => (gridZ r (r - m))⁻¹ * log (∫ z, exp (gridZ r (r - m) *
       Xrec P leaf m (Function.update ω ⟨r - m, Nat.lt_succ_of_le (Nat.sub_le r m)⟩ z)) ∂P (r - m))
 
 /-- `E log Σ_γ v_γ e^{X_γ} = E X₀`, by `eq:ruelle` (`ruelle_log` below). -/
@@ -68,7 +96,7 @@ def casc (P : ℕ → Measure M) (leaf : Branch M r → ℝ) : ℝ := ∫ ω, Xr
 
 /-- `W_l = e^{ζ_l(X_l − X_{l−1})}`; `∏_{l=1}^r W_l` is the density of the tilted law of a branch. -/
 def Wt (P : ℕ → Measure M) (leaf : Branch M r → ℝ) (l : ℕ) (ω : Branch M r) : ℝ :=
-  exp (zt r l * (Xrec P leaf (r - l) ω - Xrec P leaf (r - l + 1) ω))
+  exp (gridZ r l * (Xrec P leaf (r - l) ω - Xrec P leaf (r - l + 1) ω))
 
 /-- The branch equal to `ω` up to depth `l`, and to `ω'` below. -/
 def spl (ω ω' : Branch M r) (l : ℕ) : Branch M r := fun i => if (i : ℕ) ≤ l then ω i else ω' i
@@ -82,7 +110,7 @@ def lfE (π₀ : Measure S) (H : Branch M r → S → ℝ) (ω : Branch M r) : �
 `eq:ruelle` at each level, and `X₀` is integrable. -/
 structure RecFin (P : ℕ → Measure M) (π₀ : Measure S) (H : Branch M r → S → ℝ) : Prop where
   leaf : ∀ᵐ ω ∂brLaw P r, Integrable (fun s => exp (H ω s)) π₀
-  step : ∀ m < r, ∀ᵐ ω ∂brLaw P r, Integrable (fun z => exp (zt r (r - m) *
+  step : ∀ m < r, ∀ᵐ ω ∂brLaw P r, Integrable (fun z => exp (gridZ r (r - m) *
     Xrec P (lfE π₀ H) m (Function.update ω ⟨r - m, Nat.lt_succ_of_le (Nat.sub_le r m)⟩ z))) (P (r - m))
   root : Integrable (Xrec P (lfE π₀ H) r) (brLaw P r)
 
@@ -112,6 +140,11 @@ def pairB (P : ℕ → Measure M) (π₀ : Measure S) (H : Branch M r → S → 
     (F : ℕ → Branch M r × S → Branch M r × S → ℝ) : ℝ :=
   dl r * ∑ l ∈ range (r + 1), lev P π₀ H l (F l)
 
+/-- The recursive pair law for general breakpoints. -/
+def gridPair (P : ℕ → Measure M) (π₀ : Measure S) (H : Branch M r → S → ℝ)
+    (F : ℕ → Branch M r × S → Branch M r × S → ℝ) : ℝ :=
+  ∑ l ∈ range (r + 1), splitMass r l * lev P π₀ H l (F l)
+
 end Rec
 
 /-! ### Genuine Ruelle cascades -/
@@ -121,7 +154,7 @@ section Genuine
 /-- The leaves of the tree: `γ ∈ ℕ^r`. -/
 abbrev Leaf (r : ℕ) := Fin r → ℕ
 
-variable {r : ℕ}
+variable {r : ℕ} [Grid r]
 
 /-- `γ|l`, the ancestor of `γ` at depth `l`. Vertices are lists of naturals; the root is `[]`. -/
 def anc (γ : Leaf r) (l : ℕ) : List ℕ := (List.ofFn γ).take l
@@ -133,7 +166,7 @@ def meet (γ γ' : Leaf r) : ℕ := Nat.findGreatest (fun l => anc γ l = anc γ
 def arr (e : List ℕ → ℝ) (u : List ℕ) (i : ℕ) : ℝ := ∑ j ∈ range (i + 1), e (u ++ [j])
 
 /-- The unnormalised weight `u_γ = ∏_{l=1}^r Γ_{γ|l}^{−1/ζ_l}`. -/
-def rawW (e : List ℕ → ℝ) (γ : Leaf r) : ℝ := ∏ l : Fin r, arr e (anc γ l) (γ l) ^ (-(zt r (l + 1))⁻¹)
+def rawW (e : List ℕ → ℝ) (γ : Leaf r) : ℝ := ∏ l : Fin r, arr e (anc γ l) (γ l) ^ (-(gridZ r (l + 1))⁻¹)
 
 /-- The Ruelle probability cascade `v_γ = u_γ / Σ_γ' u_γ'` with parameters `ζ_1 < ⋯ < ζ_r`. -/
 def rpcW (e : List ℕ → ℝ) (γ : Leaf r) : ℝ := rawW e γ / ∑' γ' : Leaf r, rawW e γ'
@@ -153,7 +186,7 @@ def br (m : List ℕ → M) (γ : Leaf r) : Branch M r := fun l => m (anc γ l)
 def treeLaw (P : ℕ → Measure M) : Measure ((List ℕ → ℝ) × (List ℕ → M)) := expLaw.prod (markLaw P)
 
 /-- The reference measure `Σ_γ v_γ δ_γ ⊗ π` on pairs `(γ, s)`. -/
-def treeMeas (r : ℕ) (e : List ℕ → ℝ) (π₀ : Measure S) : Measure (Leaf r × S) :=
+def treeMeas (r : ℕ) [Grid r] (e : List ℕ → ℝ) (π₀ : Measure S) : Measure (Leaf r × S) :=
   (Measure.sum fun γ : Leaf r => ENNReal.ofReal (rpcW e γ) • Measure.dirac γ).prod π₀
 
 /-- The Gibbs measure on pairs `(γ, s)`, with weights proportional to `v_γ π(ds) e^{H_γ(s)}`. -/
@@ -175,57 +208,23 @@ end Genuine
 
 section Agree
 
-variable {M S : Type*} [MeasurableSpace M] [MeasurableSpace S] {r : ℕ}
+variable {M S : Type*} [MeasurableSpace M] [MeasurableSpace S] {r : ℕ} [Grid r]
 
-/-- **`eq:ruelle`** (cited in the paper: Panchenko's book, Ch. 2). For independent marks along the tree and a finite
-recursion, `E log Σ_γ v_γ ∫ e^{H_γ(s)} π(ds) = E X₀`. -/
-theorem ruelle_log (hr : 1 ≤ r) (P : ℕ → Measure M) (hP : ∀ l, IsProbabilityMeasure (P l)) (π₀ : Measure S)
-    [IsFiniteMeasure π₀] (hπ₀ : π₀ ≠ 0) (H : Branch M r → S → ℝ) (hH : Measurable (Function.uncurry H))
-    (hfin : RecFin P π₀ H) :
-    ∫ x, logZT π₀ H x ∂treeLaw P = casc P (lfE π₀ H) := by
-  sorry
-
-/-- **`lem:cascade` (i)**: `E⟨1{J = l}⟩ = δ` for `l = 0, …, r`. -/
-theorem lem_cascade_i (hr : 1 ≤ r) (P : ℕ → Measure M) (hP : ∀ l, IsProbabilityMeasure (P l)) (π₀ : Measure S)
-    [IsFiniteMeasure π₀] (hπ₀ : π₀ ≠ 0) (H : Branch M r → S → ℝ) (hH : Measurable (Function.uncurry H))
-    (hfin : RecFin P π₀ H) {l : ℕ} (hl : l ≤ r) :
-    repE (treeLaw P) (gibbsT π₀ H) 2 (fun _ c => if meet (c 0).1 (c 1).1 = l then 1 else 0) = dl r := by
-  sorry
-
-/-- **`lem:cascade` (ii)**: given `J = l`, the two replicas are conditionally independent and identically distributed
-given `𝒢_l`, with the tilted law of a branch followed by a draw from the Gibbs measure of its leaf. In formulas,
-`E⟨F(J, x¹, x²)⟩ = δ Σ_l E⟨F(l,·,·)⟩_l`, where a replica is seen through its branch of marks and its `s`. -/
-theorem lem_cascade_ii (hr : 1 ≤ r) (P : ℕ → Measure M) (hP : ∀ l, IsProbabilityMeasure (P l)) (π₀ : Measure S)
-    [IsFiniteMeasure π₀] (hπ₀ : π₀ ≠ 0) (H : Branch M r → S → ℝ) (hH : Measurable (Function.uncurry H))
-    (hfin : RecFin P π₀ H) (F : ℕ → Branch M r × S → Branch M r × S → ℝ)
-    (hF : ∀ l, Measurable (Function.uncurry (F l))) (hFb : ∃ C, ∀ l x y, |F l x y| ≤ C) :
-    repE (treeLaw P) (gibbsT π₀ H) 2 (fun ω c => F (meet (c 0).1 (c 1).1) (br ω.2 (c 0).1, (c 0).2)
-      (br ω.2 (c 1).1, (c 1).2)) = pairB P π₀ H F := by
-  sorry
-
-/-- **`lem:logZ`** (fluctuations from the cascade). Let `𝓕 = log Σ_γ v_γ ∫ e^{H_γ(s)} π(ds)`, and let `𝒢` be generated
-by the root mark (which contains the disorder). Then `E[𝓕 | 𝒢] = X₀`, and `E|𝓕 − E[𝓕 | 𝒢]| ≤ c_r`, with `c_r` depending
-on `r` only. Conditioning on `𝒢` is fixing the root mark `z`; `X₀` depends on the root mark only. -/
-theorem lem_logZ : ∃ c : ℕ → ℝ, ∀ {M S : Type} [MeasurableSpace M] [MeasurableSpace S] {r : ℕ} (hr : 1 ≤ r)
-    (P : ℕ → Measure M) (hP : ∀ l, IsProbabilityMeasure (P l)) (π₀ : Measure S) [IsFiniteMeasure π₀] (hπ₀ : π₀ ≠ 0)
-    (H : Branch M r → S → ℝ) (hH : Measurable (Function.uncurry H)) (hfin : RecFin P π₀ H),
-    (∀ᵐ z ∂P 0, ∫ x, logZT π₀ H (x.1, Function.update x.2 [] z) ∂treeLaw P = Xrec P (lfE π₀ H) r fun _ => z) ∧
-      Integrable (fun x => logZT π₀ H x - Xrec P (lfE π₀ H) r fun _ => x.2 []) (treeLaw P) ∧
-      ∫ x, |logZT π₀ H x - Xrec P (lfE π₀ H) r fun _ => x.2 []| ∂treeLaw P ≤ c r := by
-  sorry
+-- `eq:ruelle` (`ruelle_log`) is proved in `RuelleProof.lean`.
+-- `lem:logZ` (`lem_logZ`) is proved in `LogZ.lean`.
+-- `lem:cascade` (i)–(ii) (`lem_cascade_i`, `lem_cascade_ii`) are proved in `CascadeLaw.lean`.
 
 end Agree
 
 /-! ### `fact:sync` -/
 
 /-- Talagrand's positivity principle (Panchenko's book, Thm 2.16): the off-diagonal entries of a scalar array with the
-Ghirlanda–Guerra identities are non-negative. Cited, not proved; used only as a hypothesis, through `SyncPos`. -/
+Ghirlanda–Guerra identities are non-negative. Proved as `posFact` in `Cascade.Positivity`. -/
 def PosFact : Prop :=
   ∀ {Ω : Type} [MeasurableSpace Ω] (P : Measure Ω) [IsProbabilityMeasure P] (d : ℕ)
     (Λ : Fin d → ℕ → ℕ → Ω → ℝ), ScalarGG P Λ → ∀ j (ℓ ℓ' : ℕ), ℓ ≠ ℓ' → ∀ᵐ ω ∂P, 0 ≤ Λ j ℓ ℓ' ω
 
-/-- **`fact:sync`** (positivity and synchronization; Talagrand, Panchenko). Cited, not proved. "Modulo synchronization"
-in the paper is the hypothesis `hsync : SyncPos` here. The second part is Paper II's `SyncFact`. -/
+/-- **`fact:sync`** (positivity and synchronization; Talagrand, Panchenko). Proved as `syncPos` in `Cascade.Positivity`. The second part is Paper II's `SyncFact`. -/
 def SyncPos : Prop := PosFact ∧ SyncFact
 
 end FrozenCGMT.Cascade

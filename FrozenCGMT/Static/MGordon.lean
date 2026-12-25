@@ -2,7 +2,7 @@
 Paper II, `thm:mgordon` (the asymptotic matrix Gordon inequality on Gram shells), the steps of its proof, and
 `rem:rsb-mult` (c) (the scalar case on compact subsets of the shells).
 
-**Status: proved** (with `fact:sync` as a hypothesis). This file has Steps 1–4 (`fluct_le_lipschitz`,
+**Status: proved**. This file has Steps 1–4 (`fluct_le_lipschitz`,
 `mgordon_step4`) and `thm_rsb_k1_compact`. Step 5 (`mgordon_quant`, `thm_mgordon`) is in `Static/MGordonQuant`.
 See the README, section "Paper II".
 
@@ -10,7 +10,7 @@ The setting is the concrete model of `Static/Model`. A sequence of problems is i
 `n j`, `p j → ∞`, `n/p → α`, index sets `SL j`, `SR j` (compact, non-empty, on the shells), and landscapes `f j` with
 `|f(x) − f(x')| ≤ n ϖ(d(x,x'))`. `liminf_n (E V₁ − E V₀)/n ≥ c` is written `∀ ε > 0, ∀ᶠ j, c − ε ≤ (E V₁ − E V₀)/n`.
 
-`fact:sync` enters as the hypothesis `hsync : SyncFact` (`Static/Panchenko`).
+`Static.syncFact` supplies the scalar synchronization theorem.
 
 Proof steps (`sec:mgordon-proof`):
 * Step 1 (nets): `net_exists`, `mmSet_net_le`, `modulus_expect_le`.
@@ -1680,7 +1680,7 @@ private lemma step4_pushforward {k p : ℕ} {QR : Matrix (Fin k) (Fin k) ℝ} {B
     rw [Measure.map_map (continuous_swapKov a b).measurable hΦov_meas, hcomm,
       ← Measure.map_map hΦov_meas hmp_prod.measurable, hmp_prod.map_eq]
 
-private lemma step4_limit_contra (hsync : SyncFact) {k : ℕ} {QR : Matrix (Fin k) (Fin k) ℝ} (hQR : QR.PosDef)
+private lemma step4_limit_contra {k : ℕ} {QR : Matrix (Fin k) (Fin k) ℝ} (hQR : QR.PosDef)
     {B c : ℝ} (hBpos : 0 < B) (hc : 0 < c)
     (νm : ℕ → ProbabilityMeasure (KovOf QR B))
     (hνm_sw_all : ∀ (a b m : ℕ), (νm m : Measure (KovOf QR B)).map (swapKov a b) = νm m)
@@ -1969,7 +1969,7 @@ private lemma step4_limit_contra (hsync : SyncFact) {k : ℕ} {QR : Matrix (Fin 
       nlinarith
     linarith
   have hGG : GGMat (νInf : Measure Kov) Rlim := gg_extend hOv hmono_lim
-  have hsym := thm_panchenko hsync hQR hOv hGG 0 1 (by norm_num : (0 : ℕ) ≠ 1)
+  have hsym := thm_panchenko hQR hOv hGG 0 1 (by norm_num : (0 : ℕ) ≠ 1)
   have hzero : ∫ x, √(frob (skewPart (Rlim 0 1 x)) (skewPart (Rlim 0 1 x))) ∂(νInf : Measure Kov) = 0 := by
     have hae : (fun x => √(frob (skewPart (Rlim 0 1 x)) (skewPart (Rlim 0 1 x)))) =ᵐ[(νInf : Measure Kov)] fun _ => 0 := by
       filter_upwards [hsym] with x hx
@@ -1993,11 +1993,11 @@ private lemma step4_limit_contra (hsync : SyncFact) {k : ℕ} {QR : Matrix (Fin 
 
 end Step4
 
-/-- **`thm:mgordon`, Step 4** (symmetrization, with `fact:sync` as the hypothesis `hsync`). Let random weights
+/-- **`thm:mgordon`, Step 4** (symmetrization). Let random weights
 `G_j(u)` on finite sets of configurations on `𝕊_R(Q)`, depending on a parameter `u` with law `μ`, have GG defects that
 tend to `0` on average over `u`, for every monomial covariance with rational `λʲ ∈ [−1,1]^k` and every continuous `Φ`
 with `|Φ| ≤ 1`. Then `E_u E⟨‖skew Γ_R^{12}‖_F⟩ → 0`. -/
-theorem mgordon_step4 (hsync : SyncFact) {k : ℕ} {QR : Matrix (Fin k) (Fin k) ℝ} (hQR : QR.PosDef)
+theorem mgordon_step4 {k : ℕ} {QR : Matrix (Fin k) (Fin k) ℝ} (hQR : QR.PosDef)
     (p : ℕ → ℕ) (hp : Tendsto p atTop atTop) (M : ℕ → Type) [∀ j, Fintype (M j)] [∀ j, DecidableEq (M j)]
     [∀ j, Nonempty (M j)] (Rc : ∀ j, M j → Mat (p j) k) (hR : ∀ j x, OnShell (p j : ℝ) QR (Rc j x))
     (Ω : ℕ → Type) [∀ j, MeasurableSpace (Ω j)] (P : ∀ j, Measure (Ω j)) [∀ j, IsProbabilityMeasure (P j)]
@@ -2411,7 +2411,7 @@ theorem mgordon_step4 (hsync : SyncFact) {k : ℕ} {QR : Matrix (Fin k) (Fin k) 
       hνm_ovAvg m 2 _ hF_sk
     rw [heq]
     exact hbSeq m
-  refine step4_limit_contra hsync hQR hBpos hc νm (fun a b m => hνm_sw_all m a b) hge_m
+  refine step4_limit_contra hQR hBpos hc νm (fun a b m => hνm_sw_all m a b) hge_m
     denseFn hdense Φdense (fun _ _ _ => rfl) hΦdense_cont ?_
   intro s hs idx q r lam ns hlam
   set lamR : Fin r → Fin k → ℝ := fun j a => (lam j a : ℝ)

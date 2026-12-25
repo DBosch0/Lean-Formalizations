@@ -302,7 +302,7 @@ lemma Psh_shell {M : ℕ} [Nonempty (Fin M)] (hn : 0 < n) (hp : 0 < p) {A0 τ2 B
       -κ⁻¹ * ((∫ g, log (ZtG (κ * √((n : ℝ) / p)) A0 τ2 g c) ∂gaussPi p) + ∫ h, log (Zin κ B0 h) ∂gaussPi n) +
         n / 2 * (κ * (A0 + τ2 - A0 * B0)) := by
   have hZ : ZinG (fun H : Mat n 1 => √(n * sqn H)) κ B0 = Zin κ B0 := funext fun h0 => ZinG_shell hn κ B0 h0
-  have h3 := Psh_gen (B0 := B0) (A0 := A0) hp (innerVal_shell hn) measurable_shellVal hκ hτ (by rw [hZ]; exact Zin_pos B0 hκ)
+  have h3 := Psh_gen (B0 := B0) (A0 := A0) hp (innerVal_shell hn) measurable_shellVal hκ hτ.le (by rw [hZ]; exact Zin_pos B0 hκ)
     (by rw [hZ]; exact measurable_Zin κ B0) (by rw [hZ]; exact hi2) hc
   rw [hZ] at h3; exact h3
 
@@ -312,7 +312,7 @@ lemma integrable_Psh_shell {M : ℕ} [Nonempty (Fin M)] (hn : 0 < n) (hp : 0 < p
       Psh (n := n) (p := p) 1 (shell n one1) c (fun _ _ => 0) (two A0 (A0 + τ2)) (two B0 1) (two 0 κ)) (codeMeas p M) := by
   have := isProbabilityMeasure_shellUnif p
   have hk0 : 0 ≤ κ * √((n : ℝ) / p) := by positivity
-  have hA := (integrable_logZtG_prod (M := M) (A0 := A0) hp hk0 hτ).integral_prod_left
+  have hA := (integrable_logZtG_prod (M := M) (A0 := A0) hp hk0 hτ.le).integral_prod_left
   refine (((hA.add (integrable_const (∫ h, log (Zin κ B0 h) ∂gaussPi n))).const_mul (-κ⁻¹)).add
     (integrable_const ((n : ℝ) / 2 * (κ * (A0 + τ2 - A0 * B0))))).congr ?_
   filter_upwards [ae_code_shell hp] with c hc
@@ -335,7 +335,7 @@ lemma remainder_pt {γ : ℝ} {n p : ℕ → ℕ} (j : ℕ) {a : ℕ} [NeZero a]
     (show two 0 κ 1 < lam by simpa [two] using hlam)
   rw [Fintype.card_fin] at hrem
   have h1 := EV1h_net (γ := γ) j hn hp hN hδ hc
-  rw [Psh_gen (B0 := B0) (A0 := A0) hp (innerVal_net NL) hψ hκ hτ
+  rw [Psh_gen (B0 := B0) (A0 := A0) hp (innerVal_net NL) hψ hκ hτ.le
     (fun h0 => (logZinG_bounds (B0 := B0) hn hψ hκ hδ (netV_bounds hn hN) h0).1) (measurable_ZinG hψ κ B0) hGi hc] at hid
   rw [Psh_shell hn hp hκ hτ hi2 hc]
   have h7 : 0 ≤ ∫ ω, PureCode.v1 γ n p j (ω, c) ∂gam (n j) (p j) 1 := integral_nonneg fun ω => PureCode.v1_nonneg j hn _

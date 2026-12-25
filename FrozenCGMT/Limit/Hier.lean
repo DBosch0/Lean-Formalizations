@@ -23,14 +23,13 @@ Formulation.
   depth `j = α¹ ∧ α²` of the last common ancestor and of two configurations is
   `Σ_j (ζ_{j+1} − ζ_j) E[W_1⋯W_r · W'_{j+1}⋯W'_r · ⟨F_j⟩]`, with `W_l = e^{−κ_lY_l}/e^{−κ_lY_{l−1}}`, `ζ_l = κ_l/λ`
   (`ζ₀ = 0`, `ζ_{r+1} = 1`), and the second replica's path equal to the first up to depth `j` and independent after
-  (`cascPair`). The identification of these expressions with Ruelle cascades is classical and is not formalised.
+  (`cascPair`). See `Limit/HierTree` for identification with the random Ruelle tree.
 * The leaf measure is the nested measure with inner temperature `β` and outer weights `Z_R^{−λ/β}`, that is
   Paper II's `wt β (λ/β)`, and the leaf free energy is `Fnest β (λ/β)`.
 * *Index sets.* `𝒫^sh_r` is defined for a set `S_L` (possibly infinite, e.g. the sphere) and a finite outer index
   `Fin M` with codewords `Rf` and a landscape `f(L, i)` that may depend on the codeword's index (this covers the coupled
   code). Random codes are integrated over.
-* *Parameters.* `τ² > 0` in the infima over `(A₀, τ²)` (the paper takes `τ² ≥ 0`; at `τ² = 0` the formula of
-  `lem:hiercode` is a limit).
+* `Limit/HierZero` includes the zero-variance endpoint in the pure-code variational problem.
 -/
 import FrozenCGMT.Limit.Transport
 
@@ -551,8 +550,8 @@ theorem prop_hierend {Lf : IL → Mat n 1} {Rf : Fin M → Mat p 1} {qL : ℝ} (
 def adProf (Ar Br : ℝ → ℕ → ℝ) (t : ℝ) : (ℕ → ℝ) × (ℕ → ℝ) × (ℕ → ℝ) :=
   (fun l => ∫ s in t..1, Ar s l, fun l => ∫ s in t..1, Br s l, fun l => ∫ s in (0 : ℝ)..t, Ar s l * Br s l)
 
-/-- Admissible rates: continuous, bounded, non-negative, non-decreasing in `j`, `B_r ≡ 1`. The paper asks only for
-measurable rates; continuity makes the profiles `C¹`, which the proof of `prop:hierad` uses (`Limit/HierAd.lean`). -/
+/-- Admissible rates: continuous, bounded, non-negative, non-decreasing in `j`, `B_r ≡ 1`. The continuity of the
+rates makes the profiles `C¹`, which the proof of `prop:hierad` uses (`Limit/HierAd.lean`). -/
 structure AdRates (r : ℕ) (Ar Br : ℝ → ℕ → ℝ) : Prop where
   cont : ∀ l, Continuous (fun s => Ar s l) ∧ Continuous (fun s => Br s l)
   bdd : ∃ C, ∀ s l, |Ar s l| ≤ C ∧ |Br s l| ≤ C

@@ -1,7 +1,7 @@
 /-
 Paper IV, `thm:lbk`: the matrix Gordon lower bound for the empirical risk with `k` columns.
 
-**Status: proved** (assuming Panchenko's synchronization theorem, `SyncFact`, as in the paper).
+**Status: proved**.
 
 Route: the local theorem (`KLin.local_lb`) at each point `(Θ₀, Q₀)`, a finite cover of the compact set of overlaps allowed by
 the ridge, and the change of variables from the data to `(z, G)`.
@@ -198,7 +198,7 @@ lemma ridge_low {α lam σ : ℝ} (hα : 0 < α) (hlam : 0 < lam) (hσ : 0 < σ)
     nlinarith
 
 /-- **The lower bound in probability.** -/
-theorem lbk_prob (hsync : SyncFact) {α : ℝ} {n d : ℕ → ℕ} {E : ∀ j, Matrix (Fin (d j)) (Fin M.s) ℝ} (hS : GenSeq M α n d E) {C : Set (Matrix (Fin M.s) (Fin M.k) ℝ)} (hC : IsClosed C) (hne : C.Nonempty)
+theorem lbk_prob {α : ℝ} {n d : ℕ → ℕ} {E : ∀ j, Matrix (Fin (d j)) (Fin M.s) ℝ} (hS : GenSeq M α n d E) {C : Set (Matrix (Fin M.s) (Fin M.k) ℝ)} (hC : IsClosed C) (hne : C.Nonempty)
     {Ξ : Matrix (Fin M.k) (Fin M.k) ℝ} (hΞ : Ξ.PosDef) {ε : ℝ} (hε : 0 < ε) :
     ProbTo1 (fun j => dataLawK M (n j) (d j)) fun j => {x | eKC M α Ξ C - ε ≤ minRiskK M (E j) x {W | ThOvK M (E j) W ∈ C}} := by
   classical
@@ -241,7 +241,7 @@ theorem lbk_prob (hsync : SyncFact) {α : ℝ} {n d : ℕ → ℕ} {E : ∀ j, M
   have hloc : ∀ x : Matrix (Fin M.s) (Fin M.k) ℝ × Matrix (Fin M.k) (Fin M.k) ℝ, ∃ δ > 0, x ∈ K1 ×ˢ K2 →
       Tendsto (fun j => ((zL M (n j)).prod (gaussV (E := (Fin (n j) × Fin M.L) × Fin (d j - M.s)) 1)).real (BadL M δ x.1 x.2 (n j * (V x - ε / 4)))) atTop (𝓝 0) := fun x => by
     by_cases hx : x ∈ K1 ×ˢ K2
-    · obtain ⟨δ, hδ, h⟩ := local_lb M hsync hα hΞ hx.2.1 x.1 hn hq hρ (show 0 < ε / 4 by positivity)
+    · obtain ⟨δ, hδ, h⟩ := local_lb M hα hΞ hx.2.1 x.1 hn hq hρ (show 0 < ε / 4 by positivity)
       exact ⟨δ, hδ, fun _ => h⟩
     · exact ⟨1, one_pos, fun h => absurd h hx⟩
   choose δ hδ hδb using hloc
@@ -305,8 +305,8 @@ theorem lbk_prob (hsync : SyncFact) {α : ℝ} {n d : ℕ → ℕ} {E : ∀ j, M
 
 end KLin
 
-/-- **`thm:lbk`** (lower bound with `k` columns; modulo synchronization): for every `Ξ ≻ 0`, `liminf E min_{Θ(W) ∈ C} 𝓛̃_n ≥ e_k(Ξ; C)`. -/
-theorem thm_lbk (M : GenModel) (hsync : FrozenCGMT.Static.SyncFact) {α : ℝ} {n d : ℕ → ℕ} {E : ∀ j, Matrix (Fin (d j)) (Fin M.s) ℝ}
+/-- **`thm:lbk`** (lower bound with `k` columns): for every `Ξ ≻ 0`, `liminf E min_{Θ(W) ∈ C} 𝓛̃_n ≥ e_k(Ξ; C)`. -/
+theorem thm_lbk (M : GenModel) {α : ℝ} {n d : ℕ → ℕ} {E : ∀ j, Matrix (Fin (d j)) (Fin M.s) ℝ}
     (hS : GenSeq M α n d E) {C : Set (Matrix (Fin M.s) (Fin M.k) ℝ)} (hC : IsClosed C) (hne : C.Nonempty)
     (Ξ : Matrix (Fin M.k) (Fin M.k) ℝ) (hΞ : Ξ.PosDef) :
     LiminfGe (fun j => ∫ x, minRiskK M (E j) x {W | ThOvK M (E j) W ∈ C} ∂dataLawK M (n j) (d j)) (eKC M α Ξ C) := by
@@ -314,7 +314,7 @@ theorem thm_lbk (M : GenModel) (hsync : FrozenCGMT.Static.SyncFact) {α : ℝ} {
   by_cases hc : eKC M α Ξ C - ε ≤ 0
   · exact Eventually.of_forall fun j => hc.trans (integral_nonneg fun x => KLin.minRiskK_nonneg M _ _ _)
   push Not at hc
-  have h := KLin.lbk_prob M hsync hS hC hne hΞ (show 0 < ε / 2 by positivity)
+  have h := KLin.lbk_prob M hS hC hne hΞ (show 0 < ε / 2 by positivity)
   set c := eKC M α Ξ C - ε / 2 with hcd
   have hc0 : 0 < c := by linarith
   have h1 := Tendsto.const_mul c h

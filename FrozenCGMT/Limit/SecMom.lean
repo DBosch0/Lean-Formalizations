@@ -407,7 +407,7 @@ theorem cor_secmom {k : ℕ} {α : ℝ} {QL QR : Matrix (Fin k) (Fin k) ℝ} {n 
     (LiminfGe EV x₀ ∧ ∀ η > 0, ProbTo0 (fun j => gam (n j) (p j) k)
         fun j => {ω | V1 (SL j) (range (Rf j)) (f j) ω ≤ (x₀ - η) * n j}) ∧
     (∀ x D₀, 0 ≤ D₀ → DLe SL Rf f x D₀ → LimsupLe EV (x + √(2 * c * D₀))) ∧
-    ((∀ ε > 0, ∃ δ > 0, ∀ x ∈ Ioo x₀ (x₀ + δ), DLe SL Rf f x ε) →
+    ((∀ ε > 0, ∀ δ > 0, ∃ x ∈ Ioo x₀ (x₀ + δ), DLe SL Rf f x ε) →
       Tendsto EV atTop (𝓝 x₀) ∧
       ConvProb (fun j => gam (n j) (p j) k) (fun j ω => V1 (SL j) (range (Rf j)) (f j) ω / n j) x₀ ∧
       ∀ (Cf : ℝ) (Bh : Matrix (Fin k) (Fin k) ℝ), Bh * Bhᵀ = QR →
@@ -493,17 +493,14 @@ theorem cor_secmom {k : ℕ} {α : ℝ} {QL QR : Matrix (Fin k) (Fin k) ℝ} {n 
     rw [Metric.continuousAt_iff] at hcont
     obtain ⟨ε, hε, hε_le⟩ := hcont (η / 3) (by positivity)
     have hε' : 0 < ε / 2 := by positivity
-    obtain ⟨δ, hδ, hδ_D⟩ := hD0 (ε / 2) hε'
-    set x := x₀ + min (δ / 2) (η / 3)
-    have hx_mem : x ∈ Ioo x₀ (x₀ + δ) := ⟨by linarith [lt_min (half_pos hδ) (show 0 < η / 3 by positivity)],
-      by linarith [min_le_left (δ / 2) (η / 3)]⟩
-    have hbd := hpart_b x (ε / 2) hε'.le (hδ_D x hx_mem) (η / 3) (by positivity)
+    obtain ⟨x, hx_mem, hδ_D⟩ := hD0 (ε / 2) hε' (η / 3) (by positivity)
+    have hbd := hpart_b x (ε / 2) hε'.le hδ_D (η / 3) (by positivity)
     have hsq_lt : √(2 * c * (ε / 2)) < η / 3 := by
       have := hε_le (show dist (ε / 2) 0 < ε by rw [Real.dist_eq, sub_zero, abs_of_pos hε']; linarith)
       rw [Real.dist_eq, mul_zero, sqrt_zero, sub_zero, abs_of_nonneg (sqrt_nonneg _)] at this
       exact this
     filter_upwards [hbd] with j hj
-    have hx_le : x ≤ x₀ + η / 3 := by linarith [min_le_right (δ / 2) (η / 3)]
+    have hx_le : x ≤ x₀ + η / 3 := hx_mem.2.le
     linarith
   have htend : Tendsto EV atTop (𝓝 x₀) := by
     rw [Metric.tendsto_atTop]
@@ -635,7 +632,7 @@ theorem cor_secmompos {k : ℕ} {α : ℝ} {QL QR : Matrix (Fin k) (Fin k) ℝ} 
     (h : SecMomSeq k α QL QR n p M SL Rf f)
     (hfin : BddAbove {x | ∃ c < 0, ∀ᶠ j in atTop, Nn (SL j) (Rf j) (f j) (x * n j) ≤ exp (c * n j)} ∧
       {x | ∃ c < 0, ∀ᶠ j in atTop, Nn (SL j) (Rf j) (f j) (x * n j) ≤ exp (c * n j)}.Nonempty)
-    (hD : ∀ ε > 0, ∃ δ > 0, ∀ x ∈ Ioo (xFMseq SL Rf f) (xFMseq SL Rf f + δ), DLe SL Rf f x ε)
+    (hD : ∀ ε > 0, ∀ δ > 0, ∃ x ∈ Ioo (xFMseq SL Rf f) (xFMseq SL Rf f + δ), DLe SL Rf f x ε)
     {Cf : ℝ} (hf : ∀ j, ∀ L ∈ SL j, ∀ i, |f j L (Rf j i)| ≤ Cf * n j)
     {Bh : Matrix (Fin k) (Fin k) ℝ} (hBh : Bh * Bhᵀ = QR) :
     LimsupLe (fun j => ((∫ ω, V1 (SL j) (range (Rf j)) (f j) ω ∂gam (n j) (p j) k) -
@@ -2324,7 +2321,11 @@ theorem prop_fixedcode_a {α γ : ℝ} {n p M : ℕ → ℕ} {code : ∀ j, Fin 
     intro η hη
     filter_upwards [hD0 η hη] with j ⟨h1, h2⟩
     exact ⟨h1, by linarith⟩
-  obtain ⟨htend, hconv, hlim_all⟩ := hcor hcond
+  obtain ⟨htend, hconv, hlim_all⟩ := hcor (by
+    intro ε hε δ hδ
+    obtain ⟨d,hd,h⟩ := hcond ε hε
+    obtain ⟨x,hx,hx'⟩ := exists_between (lt_min (lt_add_of_pos_right _ hδ) (lt_add_of_pos_right _ hd))
+    exact ⟨x,⟨hx,(lt_min_iff.mp hx').1⟩,h x ⟨hx,(lt_min_iff.mp hx').2⟩⟩)
   refine ⟨hconv, htend, ?_⟩
   exact hlim_all 0 one1 (by simp [one1]) (fun j L _ i => by simp)
 

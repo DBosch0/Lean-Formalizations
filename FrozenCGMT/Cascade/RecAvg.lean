@@ -120,7 +120,7 @@ def lgW (P : ℕ → Measure M) (L : Branch M r → ℝ) (I : Finset ℕ) (ω : 
 
 lemma prod_Wt (L : Branch M r → ℝ) (I : Finset ℕ) (ω : Branch M r) :
     ∏ i ∈ I, Wt P L i ω = Real.exp (lgW P L I ω) := by
-  simp only [Wt, lgW, Real.exp_sum]
+  simp only [Wt, show gridZ r = zt r from rfl, lgW, Real.exp_sum]
 
 /-- The Lipschitz constant of `lgW`. -/
 def KW (r : ℕ) (K : ℝ) : ℝ := ∑ i ∈ Icc 1 r, zt r i * (2 * K)
@@ -212,7 +212,7 @@ lemma integral_Wt {K : ℝ} (hK : 0 ≤ K) (hP : ExpMom P) {L : Branch M r → �
     have hx : Xrec P L (r - i + 1) (Function.update ω ⟨i, Nat.lt_succ_of_le hi⟩ z) = Xrec P L (r - i + 1) ω := by
       refine xrec_congr _ (by omega) fun j hj => Function.update_of_ne ?_ _ _
       intro hji; rw [hji] at hj; simp only at hj; omega
-    rw [Wt, hx, xrec_depth L h1 hi, mul_sub, ← mul_assoc, mul_inv_cancel₀ hζ.ne', one_mul, Real.exp_sub,
+    rw [Wt, show gridZ r = zt r from rfl, hx, xrec_depth L h1 hi, mul_sub, ← mul_assoc, mul_inv_cancel₀ hζ.ne', one_mul, Real.exp_sub,
       Real.exp_log hpos, div_eq_mul_inv]
   simp only [e]
   rw [integral_mul_const, mul_inv_cancel₀ hpos.ne']

@@ -220,10 +220,10 @@ lemma uamp_event (P : Params) {α : ℝ} {n d : ℕ → ℕ} {u Qs : ∀ j, Fin 
     ∀ ε > 0, ProbTo1 (fun j => dataLaw P.σ (n j) (d j)) fun j => {x | minRisk P (u j) (Qs j) x Set.univ ≤ sInf (UampSet P α) + ε} := by
   intro ε hε
   have hne : (UampSet P α).Nonempty := by
-    refine ⟨_, 0, 0, 1, one_pos, fun _ => 0, fun _ _ _ _ => 0, fun t _ => ⟨measurable_const, ⟨0, by simp⟩, 0, fun z => LipschitzWith.const _⟩, 0, ⟨by simp, ?_⟩, rfl⟩
+    refine ⟨_, 0, 0, 1, one_pos, fun _ => 0, fun _ _ _ _ => 0, fun t _ => ⟨measurable_const, 0, by simp⟩, 0, ⟨by simp, ?_⟩, rfl⟩
     intro t r; simp
   obtain ⟨_, ⟨th, m, T, hT, a, s, hs, K, hK, rfl⟩, hv⟩ := exists_lt_of_csInf_lt hne (show sInf _ < sInf (UampSet P α) + ε / 2 by linarith)
-  refine tendsto_of_tendsto_of_tendsto_of_le_of_le (prop_ampub P hS th m T hT a s hs K hK (ε / 2) (half_pos hε)) tendsto_const_nhds (fun j => ?_) fun j => measureReal_le_one
+  refine tendsto_of_tendsto_of_tendsto_of_le_of_le (prop_ampub_bdd P hS th m T hT a s (fun t ht => (hs t ht).1) (fun t ht => (hs t ht).2) K hK (ε / 2) (half_pos hε)) tendsto_const_nhds (fun j => ?_) fun j => measureReal_le_one
   refine measureReal_mono (fun x hx => ?_) (measure_ne_top _ _)
   have h1 : minRisk P (u j) (Qs j) x Set.univ ≤ _ := hx
   change minRisk P (u j) (Qs j) x Set.univ ≤ _
@@ -414,12 +414,12 @@ private lemma eC_union_ge (P : Params) {α : ℝ} (hα : 0 < α) {C₁ C₂ : Se
     exact hne.ne_empty rfl
 
 /-- **`cor:localise`** (localisation without `hyp:branch`), positional form. If the restricted infima of `e` over
-`{|θ'| ≥ δ'}`, `{|m| ≤ m₀ − δ}` and `{|m| ≥ m₀ + δ}` all exceed `Ū`, then there is `η > 0` such that, with probability
+`{|θ'| ≥ δ'}`, `{|m| ≤ m₀ − δ}` and `{|m| ≥ m₀ + δ}` exceed (for each nonempty region) `Ū`, then there is `η > 0` such that, with probability
 tending to one, every `Q` with `𝓛_n(Q) ≤ min 𝓛_n + η` has `|θ'(Q)| < δ'` and `||m(Q)| − m₀| < δ`. (Applied in the
 paper at `α ≤ 1` with `m₀` the positional branch optimum; that the three inequalities hold there is numerical.) -/
 theorem cor_localise_pos (P : Params) {α : ℝ} {n d : ℕ → ℕ} {u Qs : ∀ j, Fin (d j) → ℝ} (hS : AttnSeq α n d u Qs)
     {m0 δ δ' : ℝ} (hδ : 0 < δ) (hδ' : 0 < δ')
-    (h1 : UbarFull P α < eC P α {x | δ' ≤ |x.1|}) (h2 : UbarFull P α < eC P α {x | |x.2| ≤ m0 - δ})
+    (h1 : UbarFull P α < eC P α {x | δ' ≤ |x.1|}) (h2 : {x : ℝ × ℝ | |x.2| ≤ m0 - δ}.Nonempty → UbarFull P α < eC P α {x | |x.2| ≤ m0 - δ})
     (h3 : UbarFull P α < eC P α {x | m0 + δ ≤ |x.2|}) :
     ∃ η > 0, ProbTo1 (fun j => dataLaw P.σ (n j) (d j)) fun j => {x | ∀ Q,
       risk P (u j) (Qs j) x Q ≤ minRisk P (u j) (Qs j) x Set.univ + η →
@@ -435,7 +435,7 @@ theorem cor_localise_pos (P : Params) {α : ℝ} {n d : ℕ → ℕ} {u Qs : ∀
   have hne : (C₁ ∪ (C₂ ∪ C₃)).Nonempty := hne1.mono Set.subset_union_left
   have hlt : UbarFull P α < eC P α (C₁ ∪ (C₂ ∪ C₃)) :=
     eC_union_ge P hS.hα (fun _ => h1)
-      (fun h23 => eC_union_ge P hS.hα (fun _ => h2) (fun _ => h3) h23) hne
+      (fun h23 => eC_union_ge P hS.hα h2 (fun _ => h3) h23) hne
   obtain ⟨η, hη, hp⟩ := (cor_uncond_full P hS).2 (C₁ ∪ (C₂ ∪ C₃)) hcl hne hlt
   refine ⟨η, hη, ?_⟩
   have heq : ∀ j, AvoidC P (n := n j) (u j) (Qs j) (C₁ ∪ (C₂ ∪ C₃)) η = {x : Data (n j) (d j) | ∀ Q,
@@ -455,7 +455,7 @@ theorem cor_localise_pos (P : Params) {α : ℝ} {n d : ℕ → ℕ} {u Qs : ∀
 `||θ'(Q)| − θ'₀| < δ`). Applied in the paper at `α ≥ 1.5` with `θ'₀` the semantic branch optimum. -/
 theorem cor_localise_sem (P : Params) {α : ℝ} {n d : ℕ → ℕ} {u Qs : ∀ j, Fin (d j) → ℝ} (hS : AttnSeq α n d u Qs)
     {th0 δ δ' : ℝ} (hδ : 0 < δ) (hδ' : 0 < δ')
-    (h1 : UbarFull P α < eC P α {x | δ' ≤ |x.2|}) (h2 : UbarFull P α < eC P α {x | |x.1| ≤ th0 - δ})
+    (h1 : UbarFull P α < eC P α {x | δ' ≤ |x.2|}) (h2 : {x : ℝ × ℝ | |x.1| ≤ th0 - δ}.Nonempty → UbarFull P α < eC P α {x | |x.1| ≤ th0 - δ})
     (h3 : UbarFull P α < eC P α {x | th0 + δ ≤ |x.1|}) :
     ∃ η > 0, ProbTo1 (fun j => dataLaw P.σ (n j) (d j)) fun j => {x | ∀ Q,
       risk P (u j) (Qs j) x Q ≤ minRisk P (u j) (Qs j) x Set.univ + η →
@@ -471,7 +471,7 @@ theorem cor_localise_sem (P : Params) {α : ℝ} {n d : ℕ → ℕ} {u Qs : ∀
   have hne : (C₁ ∪ (C₂ ∪ C₃)).Nonempty := hne1.mono Set.subset_union_left
   have hlt : UbarFull P α < eC P α (C₁ ∪ (C₂ ∪ C₃)) :=
     eC_union_ge P hS.hα (fun _ => h1)
-      (fun h23 => eC_union_ge P hS.hα (fun _ => h2) (fun _ => h3) h23) hne
+      (fun h23 => eC_union_ge P hS.hα h2 (fun _ => h3) h23) hne
   obtain ⟨η, hη, hp⟩ := (cor_uncond_full P hS).2 (C₁ ∪ (C₂ ∪ C₃)) hcl hne hlt
   refine ⟨η, hη, ?_⟩
   have heq : ∀ j, AvoidC P (n := n j) (u j) (Qs j) (C₁ ∪ (C₂ ∪ C₃)) η = {x : Data (n j) (d j) | ∀ Q,

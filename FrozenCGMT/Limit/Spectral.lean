@@ -3,7 +3,7 @@ Paper III, `sec:spectral`: conditioning on the spectrum (`lem:qradial`, `prop:re
 `thm:spectral`, `cor:spectral`, `prop:allcodes`, `lem:pairangle`, `lem:ranktwo`, `thm:spread`).
 
 **Status:** `thm_spectral_ii` is proved (from the conditional moment bounds of `Limit/CondMom.lean`).
-`thm_spectral_iii` is stated and proved in `Limit/SpectralIII.lean` (with `n ≥ 2`, using `Limit/Haar.lean`).
+`thm_spectral_iii` is stated and proved in `Limit/SpectralIII.lean` (for all positive dimensions, using `Limit/Haar.lean`).
 `lem_pairangle` is proved in `Limit/PairAngle.lean`. `thm_spread` (deterministic spread codes) is stated and
 proved in `Limit/Spread.lean`. `thm_spread_random` (the random-code part of `thm:spread`) is proved, from the overlap law of
 `Limit/Overlap.lean`, Markov's inequality and Borel–Cantelli. `lem_qradial` is stated and proved in
@@ -244,7 +244,7 @@ theorem thm_spectral_ii {n p k M : ℕ} {QL QR : Matrix (Fin k) (Fin k) ℝ} {SL
   simp only [condP, NS, SS, hE, Finset.sum_apply]
   exact key
 
-/- `thm:spectral` (iii) is stated and proved in `Limit/SpectralIII.lean` (it needs `n ≥ 2` and the Haar
+/- `thm:spectral` (iii) is stated and proved in `Limit/SpectralIII.lean` (using the Haar
    lemmas of `Limit/Haar.lean`). -/
 
 /-- A sequence of spectral models for a sequence of problems as in `thm:secmom`. -/
@@ -256,7 +256,6 @@ structure SpecSeq (k : ℕ) (α : ℝ) (QL QR : Matrix (Fin k) (Fin k) ℝ) (n p
   seq : SecMomSeq k α QL QR n p M SL Rf f
   p3 : ∀ j, 3 ≤ p j
   svd : ∀ j, SVDModel (n j) (p j) (P j) (U j) (Δ j) (V j)
-  Cf : ∃ Cf, ∀ j, ∀ L ∈ SL j, ∀ i, |f j L (Rf j i)| ≤ Cf * n j
 
 /- `cor:spectral` is stated and proved in `Limit/CorSpectral.lean` (it uses `thm:spectral`(i)). -/
 

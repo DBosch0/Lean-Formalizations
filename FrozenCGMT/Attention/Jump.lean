@@ -3482,15 +3482,15 @@ theorem prop_noconv_b (P : Params) (hω1 : P.ω < 1) {α : ℝ} (hα : 0 < α) (
     _ ≤ c * √(vRes K t) := mul_le_mul_of_nonneg_left (Real.sqrt_le_sqrt hv_ge) hc.le
     _ ≤ 2 * (Q - K (t + 1) t) := hDt1_ge
 
-/-- **`cor:noconv`** (`hyp:conv` fails). If every optimal `Λ` of the inner infimum at `(θ'⋆, m⋆, Q_{w⋆})` satisfies
+/-- **`cor:noconv`** (`hyp:conv` fails). If every certifying pair `(β, Λ)` at `(θ'⋆, m⋆, Q_{w⋆})` satisfies
 `Λ < σ² a_max`, then `hyp:conv` does not hold there. (The paper's numerics give `Λ⋆ ≤ 0.081 < 0.095`.) -/
 theorem cor_noconv (P : Params) (hω1 : P.ω < 1) {α : ℝ} (hα : 0 < α) (th m Qw : ℝ) (haM : 0 < aMax P)
-    (hsmall : ∀ β Λ : ℝ, 0 < Λ →
-      IsLeast ((fun L => eBracket P α th m Qw β L) '' Set.Ioi 0) (eBracket P α th m Qw β Λ) →
+    (hsmall : ∀ β Λ : ℝ, 0 ≤ β → 0 < Λ →
+      PhiFn P α th m (β, Λ, Qw) ≤ eStar P α →
         Λ < P.σ ^ 2 * aMax P) :
     ¬ HypConv P α th m Qw := by
-  rintro ⟨_, hQw, β, Λ, _, hΛ, _, hleast, _, hhat, hsel, s0, hs0, τs, as, hτs, has, hτl, hal, K, httc⟩
-  have hΛm : Λ < P.σ ^ 2 * aMax P := hsmall β Λ hΛ hleast
+  rintro ⟨hQw, β, Λ, hβ, hΛ, hcert, hhat, hsel, s0, hs0, τs, as, hτs, has, hτl, hal, K, httc⟩
+  have hΛm : Λ < P.σ ^ 2 * aMax P := hsmall β Λ hβ hΛ hcert
   have hσ2 : 0 < P.σ ^ 2 := sq_pos_of_pos P.hσ
   have hτ : 1 / (2 * P.σ ^ 2 * aMax P) < 1 / (2 * Λ) :=
     one_div_lt_one_div_of_lt (by positivity) (by linarith)

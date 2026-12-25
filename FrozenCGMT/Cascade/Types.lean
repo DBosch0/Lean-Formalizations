@@ -109,47 +109,14 @@ def dpsiF (V : Fin m → Fin k → ℝ) (μ f : Fin m → ℝ) (q : ℝ → KM k
 /-- `u` is Lipschitz, or `u(y) = ½yᵀHy` with `H ≻ 0`. -/
 def LipOrQuad (u : (Fin k → ℝ) → ℝ) : Prop := (∃ c, LipschitzWith c u) ∨ ∃ H : KM k, H.PosDef ∧ u = quadU H
 
-/-- **`lem:functionals` (a)**, for `ψ_f`: on step paths the value does not depend on the depth, the extension to `𝒬` is
-well defined, and it is `1`-Lipschitz in `∫‖·‖_F`. -/
-theorem lem_functionals_a_psi {V : Fin m → Fin k → ℝ} {μ : Fin m → ℝ} (hV : FinSet V μ) (hU : UnitV V)
-    (f : Fin m → ℝ) :
-    (∀ (r : ℕ) (q : ℕ → KM k), MonoT r q → psiF V μ f (stp r q) = psiStep V μ f r q) ∧
-    (∀ q ∈ QP k, Tendsto (fun r => psiStep V μ f r (smp r q)) atTop (𝓝 (psiF V μ f q))) ∧
-    ∀ q ∈ QP k, ∀ q' ∈ QP k, |psiF V μ f q - psiF V μ f q'| ≤ L1d q q' := by
-  sorry
+-- `lem_functionals_a_psi` (`lem:functionals` (a) for `ψ_f`) is proved in `PsiExt.lean`.
 
-/-- **`lem:functionals` (a)**, for `𝖳_in^Q`: the same with a constant depending on `(λ,u,Q)`, and continuity in
-`(Q,q)`. -/
-theorem lem_functionals_a_in {lam : ℝ} (hlam : 0 < lam) {u : (Fin k → ℝ) → ℝ} (hu : LipOrQuad u) :
-    (∀ Q : KM k, Q.PosSemidef →
-      (∀ (r : ℕ) (q : ℕ → KM k), MonoT r q → (Q - q r).PosSemidef →
-        TinQ lam u Q (stp r q) = TinStep lam u Q r q) ∧
-      (∀ q ∈ QLe Q, Tendsto (fun r => TinStep lam u Q r (smp r q)) atTop (𝓝 (TinQ lam u Q q))) ∧
-      ∃ C, ∀ q ∈ QLe Q, ∀ q' ∈ QLe Q, |TinQ lam u Q q - TinQ lam u Q q'| ≤ C * L1d q q') ∧
-    ∀ (Q : ℕ → KM k) (Q₀ : KM k) (q : ℕ → ℝ → KM k) (q₀ : ℝ → KM k), (∀ j, (Q j).PosSemidef) → Q₀.PosSemidef →
-      (∀ j, q j ∈ QLe (Q j)) → q₀ ∈ QLe Q₀ → Tendsto Q atTop (𝓝 Q₀) → Tendsto (fun j => L1d (q j) q₀) atTop (𝓝 0) →
-        Tendsto (fun j => TinQ lam u (Q j) (q j)) atTop (𝓝 (TinQ lam u Q₀ q₀)) := by
-  sorry
+-- `lem_functionals_a_in` (`lem:functionals` (a) for `𝖳_in^Q`) is proved in `TinQuadLip.lean` (Lipschitz losses in
+-- `TinExt.lean`, quadratic losses in `TinQuadLip.lean`).
 
-/-- **`lem:functionals` (b)**: averages `E⟨φ⟩_{q,f}` of bounded functions of `s` replicas `x¹,…,x^s` and their tree
-overlaps are Lipschitz in `q`, with a constant `C_s‖φ‖_∞` that does not depend on the depth. The extension to `𝒬` follows
-from this bound; it is used only through `lem_functionals_c` and `nuStar`. -/
-theorem lem_functionals_b (k : ℕ) : ∃ C : ℕ → ℝ, ∀ {m r s : ℕ} {V : Fin m → Fin k → ℝ} {μ f : Fin m → ℝ},
-    FinSet V μ → UnitV V → 1 ≤ r → ∀ (φ : (Fin s → Fin m) → (Fin s → Fin s → ℕ) → ℝ) (M : ℝ), (∀ x j, |φ x j| ≤ M) →
-    ∀ q q' : ℕ → KM k, MonoT r q → MonoT r q' →
-      let av := fun q : ℕ → KM k => repE (treeLaw (gK k)) (gibbsT (r := r) (muM μ) (Hq V f q)) s fun _ c =>
-        φ (fun i => (c i).2) fun i j => meet (c i).1 (c j).1
-      |av q - av q'| ≤ C s * M * (dl r * ∑ l ∈ range (r + 1), nF (q l - q' l)) := by
-  sorry
+-- `lem_functionals_b` (`lem:functionals` (b)) is proved in `FunctionalsB.lean`.
 
-/-- **`lem:functionals` (c)**: `d/dθ ψ_f(q + θ(q'−q))|_{θ=0⁺} = ∫₀¹⟨q'(s) − q(s), ∂ψ_f(q)(s)⟩ ds`, where
-`∂ψ_f(q) ∈ 𝒬_{⪯I}` exists, and for a step path has the values `E⟨x¹(x²)ᵀ⟩_{q,f,l}`. -/
-theorem lem_functionals_c {V : Fin m → Fin k → ℝ} {μ : Fin m → ℝ} (hV : FinSet V μ) (hU : UnitV V) (f : Fin m → ℝ) :
-    (∀ q ∈ QP k, IsDPsi V μ f q (dpsiF V μ f q)) ∧
-    (∀ (r : ℕ) (q : ℕ → KM k), MonoT r q → IsDPsi V μ f (stp r q) (stp r (dpsiStep V μ f r q))) ∧
-    ∀ q ∈ QP k, ∀ q' ∈ QP k, HasDerivWithinAt (fun θ : ℝ => psiF V μ f (q + θ • (q' - q)))
-      (ipP (q' - q) (dpsiF V μ f q)) (Set.Ici 0) 0 := by
-  sorry
+-- `lem_functionals_c` (`lem:functionals` (c)) is proved in `FunctionalsC.lean`.
 
 /-! ### Fixing the type -/
 
@@ -172,39 +139,11 @@ def nuStar (V : Fin m → Fin k → ℝ) (μ f : Fin m → ℝ) (q : ℝ → KM 
 /-- `ν` is in the relative interior of the simplex `𝒫(Λ)`. -/
 def IntType (ν : Fin m → ℝ) : Prop := ν ∈ stdSimplex ℝ (Fin m) ∧ ∀ x, 0 < ν x
 
-/-- **`lem:gtype` (a)**: `g_ν(0) = KL(ν|μ)`, `g_ν` is `1`-Lipschitz, and `(ν,q) ↦ g_ν(q)` is continuous on `𝒫(Λ) × 𝒬`. -/
-theorem lem_gtype_a {V : Fin m → Fin k → ℝ} {μ : Fin m → ℝ} (hV : FinSet V μ) (hU : UnitV V) :
-    (∀ ν ∈ stdSimplex ℝ (Fin m), gnu V μ ν 0 = ∑ x, ν x * log (ν x / μ x) ∧
-      (∀ q ∈ QP k, BddAbove (Set.range fun f : Fin m → ℝ => psiF V μ f q + ∑ x, ν x * f x)) ∧
-      ∀ q ∈ QP k, ∀ q' ∈ QP k, |gnu V μ ν q - gnu V μ ν q'| ≤ L1d q q') ∧
-    ∀ (ν : ℕ → Fin m → ℝ) (ν₀ : Fin m → ℝ) (q : ℕ → ℝ → KM k) (q₀ : ℝ → KM k),
-      (∀ j, ν j ∈ stdSimplex ℝ (Fin m)) → (∀ j, q j ∈ QP k) → q₀ ∈ QP k → Tendsto ν atTop (𝓝 ν₀) →
-      Tendsto (fun j => L1d (q j) q₀) atTop (𝓝 0) →
-        Tendsto (fun j => gnu V μ (ν j) (q j)) atTop (𝓝 (gnu V μ ν₀ q₀)) := by
-  sorry
+-- `lem_gtype_a` (`lem:gtype` (a)) is proved in `GType.lean`.
 
-/-- **`lem:gtype` (b)**: `ψ_f(q) = min_ν {g_ν(q) − Σ_x ν_x f(x)}`, and the unique minimiser is `ν*(q,f)`. -/
-theorem lem_gtype_b {V : Fin m → Fin k → ℝ} {μ : Fin m → ℝ} (hV : FinSet V μ) (hU : UnitV V) (f : Fin m → ℝ)
-    {q : ℝ → KM k} (hq : q ∈ QP k) :
-    nuStar V μ f q ∈ stdSimplex ℝ (Fin m) ∧
-    ∀ ν ∈ stdSimplex ℝ (Fin m), psiF V μ f q ≤ gnu V μ ν q - ∑ x, ν x * f x ∧
-      (psiF V μ f q = gnu V μ ν q - ∑ x, ν x * f x ↔ ν = nuStar V μ f q) := by
-  sorry
+-- `lem_gtype_b` (`lem:gtype` (b)) is proved in `GTypeB.lean`.
 
-/-- **`lem:gtype` (c)**: for `ν` in the relative interior the supremum in `g_ν(q)` is attained, uniquely up to an additive
-constant; `g_ν` has the directional derivative `∫₀¹⟨q' − q, ∂g_ν(q)⟩`; and `∂g_ν(q)` is weakly continuous in `(ν,q)`. -/
-theorem lem_gtype_c {V : Fin m → Fin k → ℝ} {μ : Fin m → ℝ} (hV : FinSet V μ) (hU : UnitV V) {ν : Fin m → ℝ}
-    (hν : IntType ν) {q : ℝ → KM k} (hq : q ∈ QP k) :
-    (∃ f, IsFstar V μ ν q f) ∧
-    (∀ f f' : Fin m → ℝ, IsFstar V μ ν q f → IsFstar V μ ν q f' → ∃ c, ∀ x, f' x = f x + c) ∧
-    (∀ q' ∈ QP k, HasDerivWithinAt (fun θ : ℝ => gnu V μ ν (q + θ • (q' - q)))
-      (ipP (q' - q) (dgnu V μ ν q)) (Set.Ici 0) 0) ∧
-    ∀ (νs : ℕ → Fin m → ℝ) (qs : ℕ → ℝ → KM k), (∀ j, νs j ∈ stdSimplex ℝ (Fin m)) → (∀ j, qs j ∈ QP k) →
-      (∃ M : ℝ, ∀ j, qs j ∈ QLe (M • (1 : KM k))) → Tendsto νs atTop (𝓝 ν) →
-      Tendsto (fun j => L1d (qs j) q) atTop (𝓝 0) →
-      ∀ h : ℝ → KM k, (∀ a b, MemLp (fun s => h s a b) 2 (volume.restrict (Set.Icc (0 : ℝ) 1))) →
-        Tendsto (fun j => ipP h (dgnu V μ (νs j) (qs j))) atTop (𝓝 (ipP h (dgnu V μ ν q))) := by
-  sorry
+-- `lem_gtype_c` (`lem:gtype` (c)) is proved in `GTypeC.lean`.
 
 /-! ### The formula at fixed type -/
 
@@ -243,14 +182,6 @@ def Pnu (α lam : ℝ) (V : Fin m → Fin k → ℝ) (μ : Fin m → ℝ) (ℓ :
 def Snu (α lam : ℝ) (V : Fin m → Fin k → ℝ) (μ : Fin m → ℝ) (ℓ : Loss k) (ν : Fin m → ℝ) : EReal :=
   ⨆ B ∈ QLe (Qty V ν), ⨅ A ∈ ℓ.𝒜, ((Pnu α lam V μ ℓ ν A B : ℝ) : EReal)
 
-/-- **`lem:usc`** (dependence on the type): `𝒮^ν(λ)` is finite, `ν ↦ 𝒮^ν(λ)` is upper semicontinuous on `𝒫(Λ)`, and for Lipschitz `u` it is
-continuous at every `ν` in the relative interior. -/
-theorem lem_usc {V : Fin m → Fin k → ℝ} {μ : Fin m → ℝ} (hV : FinSet V μ) (hU : UnitV V) {α lam : ℝ} (hα : 0 < α)
-    (hlam : 0 < lam) {ℓ : Loss k} (hℓ : ℓ.OK) :
-    (∀ ν ∈ stdSimplex ℝ (Fin m), Snu α lam V μ ℓ ν ≠ ⊤ ∧ Snu α lam V μ ℓ ν ≠ ⊥) ∧
-    UpperSemicontinuousOn (Snu α lam V μ ℓ) (stdSimplex ℝ (Fin m)) ∧
-    ∀ (u : (Fin k → ℝ) → ℝ) (QL : KM k), ℓ = .lip u QL → ∀ ν, IntType ν →
-      ContinuousWithinAt (Snu α lam V μ ℓ) (stdSimplex ℝ (Fin m)) ν := by
-  sorry
+-- `lem_usc` (`lem:usc`) is proved in `Usc.lean` (Helly's selection theorem for paths in `Helly.lean`).
 
 end FrozenCGMT.Cascade

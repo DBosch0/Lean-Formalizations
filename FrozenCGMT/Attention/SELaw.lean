@@ -209,20 +209,18 @@ theorem se_core {s : ℕ → 𝒵 → (Fin L → Fin k → ℝ) → Fin L → Fi
     simp only [hf] at this
     simp only [Dc, Fin.cases_succ]; exact this
 
-/-- **Matching with a given state-evolution array.** `S` is the covariance of one row of the iterates; `idx (t, b)` is the
-coordinate of column `b` of `Pᵗ`. -/
-theorem se_ach {s : ℕ → 𝒵 → (Fin L → Fin k → ℝ) → Fin L → Fin k → ℝ} (a : ℕ → Fin k → Fin k → ℝ) (hT : 0 < T)
+/-- The covariance recursion determines the Gram matrix even for singular iterates. -/
+theorem se_identify {s : ℕ → 𝒵 → (Fin L → Fin k → ℝ) → Fin L → Fin k → ℝ} (a : ℕ → Fin k → Fin k → ℝ)
     (hs : ∀ t < T, Measurable fun q : 𝒵 × (Fin L → Fin k → ℝ) => s t q.1 q.2)
     (hB : ∀ t < T, ∃ B, ∀ z P l b, |s t z P l b| ≤ B) {α : ℝ} (hα : 0 < α) {S : Matrix I I ℝ} (idx : Fin (T + 1) → Fin k → I)
     (hidx : ∀ i, ∃ t b, idx t b = i) (h0 : ∀ b i, S (idx 0 b) i = 0 ∧ S i (idx 0 b) = 0)
     (hrec : ∀ (t r : Fin T) b b', S (idx t.succ b) (idx r.succ b') =
       α * ∫ ω, ∑ l, sa s a t ω.1 (fun l b => ω.2 l (idx t.castSucc b)) l b * sa s a r ω.1 (fun l b => ω.2 l (idx r.castSucc b)) l b'
-        ∂(ζ.prod (Measure.pi fun _ : Fin L => multivariateGaussian 0 S))) :
-    ∃ (J : ℕ) (V : Fin J → 𝒵 × (Fin J → Fin L → ℝ) → Fin L → ℝ) (e : Fin J → ℝ) (C : Fin k → Fin J → ℝ), OrthoFam ζ V e ∧
-      (∀ φ : 𝒵 × (Fin L → Fin k → ℝ) → ℝ, Measurable φ → ∫ ω, φ (ω.1, idealF V (√α)⁻¹ C ω) ∂sampLaw ζ L J =
-        ∫ ω, φ (ω.1, fun l b => sa s a (T - 1) ω.1 (fun l b => ω.2 l (idx ⟨T - 1, by omega⟩ b)) l b + ω.2 l (idx (Fin.last T) b))
-          ∂(ζ.prod (Measure.pi fun _ : Fin L => multivariateGaussian 0 S))) ∧
-      ∑ b, ∑ j, C b j ^ 2 = ∑ b, S (idx (Fin.last T) b) (idx (Fin.last T) b) := by
+        ∂(ζ.prod (Measure.pi fun _ : Fin L => multivariateGaussian 0 S)))
+    (C : Fin (T * k) → Fin (T * k) → ℝ)
+    (h4 : ∀ (t r : Fin T) b b', ∑ j, Dc C t.succ b j * Dc C r.succ b' j =
+        α * ∫ ω, ∑ l, sa s a t ω.1 (Pf (Dc C t.castSucc) ω) l b * sa s a r ω.1 (Pf (Dc C r.castSucc) ω) l b' ∂sampLaw ζ L (T * k)) :
+    S.PosSemidef ∧ ∀ t r b b', S (idx t b) (idx r b') = ∑ j, Dc C t b j * Dc C r b' j := by
   set ν := ζ.prod (Measure.pi fun _ : Fin L => multivariateGaussian 0 S) with hν
   have hX : ∀ t, Measurable fun ω : 𝒵 × (Fin L → EuclideanSpace ℝ I) => (fun l b => ω.2 l (idx t b) : Fin L → Fin k → ℝ) := fun t => by fun_prop
   have hGm : ∀ (t : Fin T) l b, Measurable fun ω : 𝒵 × (Fin L → EuclideanSpace ℝ I) => sa s a t ω.1 (fun l b => ω.2 l (idx t.castSucc b)) l b := fun t l b =>
@@ -272,12 +270,6 @@ theorem se_ach {s : ℕ → 𝒵 → (Fin L → Fin k → ℝ) → Fin L → Fin
         ring
       rw [this]
       exact mul_nonneg hα.le (integral_nonneg fun ω => Finset.sum_nonneg fun l _ => sq_nonneg _)
-  -- the realisation
-  have hs2 : ∀ (t : Fin T) (C : Fin (T * k) → Fin (T * k) → ℝ) l b, MemLp (fun ω => sa s a t ω.1 (Pf (Dc C t.castSucc) ω) l b) 2 (sampLaw ζ L (T * k)) := fun t C l b => by
-    obtain ⟨B, hB⟩ := hB t t.2
-    refine MemLp.of_bound (Measurable.aestronglyMeasurable ?_) _ (ae_of_all _ fun ω => sa_bdd a hB _ _ _ _)
-    exact (measurable_pi_apply b).comp ((measurable_pi_apply l).comp ((measurable_sa a (hs t t.2)).comp (measurable_fst.prodMk (measurable_Pf _))))
-  obtain ⟨V, e, C, hV, h3, h4⟩ := se_core a hs hs2 hα
   have hDc0 : ∀ b j, Dc C (0 : Fin (T + 1)) b j = 0 := fun b j => rfl
   -- covariances agree
   have hcov : ∀ m : ℕ, ∀ t r : Fin (T + 1), t.val ≤ m → r.val ≤ m → ∀ b b', S (idx t b) (idx r b') = ∑ j, Dc C t b j * Dc C r b' j := by
@@ -306,6 +298,30 @@ theorem se_ach {s : ℕ → 𝒵 → (Fin L → Fin k → ℝ) → Fin L → Fin
             · exact (measurable_pi_apply b).comp ((measurable_pi_apply l).comp ((measurable_sa a (hs t t.2)).comp (measurable_fst.prodMk (by fun_prop))))
             · exact (measurable_pi_apply b').comp ((measurable_pi_apply l).comp ((measurable_sa a (hs r r.2)).comp (measurable_fst.prodMk (by fun_prop))))
           exact law_eq ζ hPSD (fun q : Bool × Fin k => idx (u q.1) q.2) (fun q => Dc C (u q.1) q.2) (fun q q' => ih _ _ (hu _) (hu _) _ _) hφ
+  refine ⟨hPSD, ?_⟩
+  exact fun t r => hcov T _ _ (by omega) (by omega)
+
+/-- **Matching with a given state-evolution array.** `S` is the covariance of one row of the iterates; `idx (t, b)` is the
+coordinate of column `b` of `Pᵗ`. -/
+theorem se_ach {s : ℕ → 𝒵 → (Fin L → Fin k → ℝ) → Fin L → Fin k → ℝ} (a : ℕ → Fin k → Fin k → ℝ) (hT : 0 < T)
+    (hs : ∀ t < T, Measurable fun q : 𝒵 × (Fin L → Fin k → ℝ) => s t q.1 q.2)
+    (hB : ∀ t < T, ∃ B, ∀ z P l b, |s t z P l b| ≤ B) {α : ℝ} (hα : 0 < α) {S : Matrix I I ℝ} (idx : Fin (T + 1) → Fin k → I)
+    (hidx : ∀ i, ∃ t b, idx t b = i) (h0 : ∀ b i, S (idx 0 b) i = 0 ∧ S i (idx 0 b) = 0)
+    (hrec : ∀ (t r : Fin T) b b', S (idx t.succ b) (idx r.succ b') =
+      α * ∫ ω, ∑ l, sa s a t ω.1 (fun l b => ω.2 l (idx t.castSucc b)) l b * sa s a r ω.1 (fun l b => ω.2 l (idx r.castSucc b)) l b'
+        ∂(ζ.prod (Measure.pi fun _ : Fin L => multivariateGaussian 0 S))) :
+    ∃ (J : ℕ) (V : Fin J → 𝒵 × (Fin J → Fin L → ℝ) → Fin L → ℝ) (e : Fin J → ℝ) (C : Fin k → Fin J → ℝ), OrthoFam ζ V e ∧
+      (∀ φ : 𝒵 × (Fin L → Fin k → ℝ) → ℝ, Measurable φ → ∫ ω, φ (ω.1, idealF V (√α)⁻¹ C ω) ∂sampLaw ζ L J =
+        ∫ ω, φ (ω.1, fun l b => sa s a (T - 1) ω.1 (fun l b => ω.2 l (idx ⟨T - 1, by omega⟩ b)) l b + ω.2 l (idx (Fin.last T) b))
+          ∂(ζ.prod (Measure.pi fun _ : Fin L => multivariateGaussian 0 S))) ∧
+      ∑ b, ∑ j, C b j ^ 2 = ∑ b, S (idx (Fin.last T) b) (idx (Fin.last T) b) := by
+  -- the realisation
+  have hs2 : ∀ (t : Fin T) (C : Fin (T * k) → Fin (T * k) → ℝ) l b, MemLp (fun ω => sa s a t ω.1 (Pf (Dc C t.castSucc) ω) l b) 2 (sampLaw ζ L (T * k)) := fun t C l b => by
+    obtain ⟨B, hB⟩ := hB t t.2
+    refine MemLp.of_bound (Measurable.aestronglyMeasurable ?_) _ (ae_of_all _ fun ω => sa_bdd a hB _ _ _ _)
+    exact (measurable_pi_apply b).comp ((measurable_pi_apply l).comp ((measurable_sa a (hs t t.2)).comp (measurable_fst.prodMk (measurable_Pf _))))
+  obtain ⟨V, e, C, hV, h3, h4⟩ := se_core a hs hs2 hα
+  obtain ⟨hPSD, hcov⟩ := se_identify (ζ := ζ) a hs hB hα idx hidx h0 hrec C h4
   -- conclusion
   obtain ⟨T', rfl⟩ : ∃ T', T = T' + 1 := ⟨T - 1, by omega⟩
   have hlast : (Fin.last T').succ = Fin.last (T' + 1) := rfl
@@ -315,12 +331,12 @@ theorem se_ach {s : ℕ → 𝒵 → (Fin L → Fin k → ℝ) → Fin L → Fin
       exact (measurable_pi_apply b).comp ((measurable_pi_apply l).comp ((measurable_sa a (hs T' (Nat.lt_succ_self _))).comp (measurable_fst.prodMk (by fun_prop))))
     let u : Bool → Fin (T' + 1 + 1) := fun q => if q then (Fin.last T').castSucc else Fin.last (T' + 1)
     have h5 := law_eq (L := L) ζ hPSD (fun q : Bool × Fin k => idx (u q.1) q.2) (fun q => Dc C (u q.1) q.2)
-      (fun q q' => hcov (T' + 1) _ _ (Nat.le_of_lt_succ (u q.1).2) (Nat.le_of_lt_succ (u q'.1).2) _ _) hψ
+      (fun q q' => hcov _ _ _ _) hψ
     refine Eq.trans (integral_congr_ae ?_) h5.symm
     filter_upwards [h3 (Fin.last T')] with ω hω
     rw [hω]; rfl
   · refine Finset.sum_congr rfl fun b _ => ?_
-    rw [hcov (T' + 1) _ _ le_rfl le_rfl]
+    rw [hcov _ _]
     exact Finset.sum_congr rfl fun j _ => pow_two _
 
 end SE

@@ -258,7 +258,7 @@ lemma xrec_add {K : ℝ} (hK : 0 ≤ K) (hP : ExpMom P) {X Y : Branch M r → �
       have hζ : 0 < zt r (r - m) := zt_pos (by omega)
       simp only [Xrec, xrec_add hK hP hX hY hu hv huv hXu hYv m (by omega)]
       set i : Fin (r + 1) := ⟨r - m, Nat.lt_succ_of_le (Nat.sub_le r m)⟩
-      set ζ := zt r (r - m)
+      set ζ := gridZ r (r - m)
       have hiX := hXm.integrable_exp_update hK hP ζ ω i (r - m)
       have hiY := hYm.integrable_exp_update hK hP ζ ω i (r - m)
       have hmX : Measurable fun z => Real.exp (ζ * Xrec P X m (Function.update ω i z)) :=

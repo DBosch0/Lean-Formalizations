@@ -115,7 +115,7 @@ lemma step_sub_le {i : ℕ} (h1 : 1 ≤ i) (hi : i ≤ r) (ω : Branch M r) :
     have hx : Xrec P L (r - i + 1) (Function.update ω j z) = Xrec P L (r - i + 1) ω := by
       refine xrec_congr _ (by omega) fun j' hj => Function.update_of_ne ?_ _ _
       intro hji; rw [hji] at hj; simp only [j] at hj; omega
-    rw [Wt, hx, xrec_depth L h1 hi, mul_sub, ← mul_assoc, mul_inv_cancel₀ hζ.ne', one_mul, exp_sub, exp_log p1,
+    rw [Wt, show gridZ r = zt r from rfl, hx, xrec_depth L h1 hi, mul_sub, ← mul_assoc, mul_inv_cancel₀ hζ.ne', one_mul, exp_sub, exp_log p1,
       div_eq_mul_inv, mul_comm]
   -- the tangent line of `exp` at `c = log (Z'/Z)`
   set c := log (Z' / Z)

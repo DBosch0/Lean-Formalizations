@@ -2,7 +2,7 @@
 Paper IV, `app:lbk`, Step 4: the comparison on an exact inner shell, uniformly over the landscapes with a common modulus, and
 Gaussian concentration for Lipschitz functions.
 
-**Status: proved** (from `lem_offshell_u`, so `SyncFact` is assumed).
+**Status: proved** (from `lem_offshell_u`).
 -/
 import FrozenCGMT.Attention.KLinAlg
 import FrozenCGMT.Gaussian.Conc
@@ -101,7 +101,7 @@ lemma linM_modulus {K : ℝ} (hK : 0 ≤ K) : Modulus (linM K) where
     exact h.mono_left nhdsWithin_le_nhds
 
 /-- **The comparison on an exact inner shell**, uniform over landscapes with modulus `K d`. -/
-theorem shell_uniform (hsync : SyncFact) {α : ℝ} (hα : 0 < α) {N p m : ℕ → ℕ} (hN : Tendsto N atTop atTop) (hp : ∀ᶠ j in atTop, 0 < p j)
+theorem shell_uniform {α : ℝ} (hα : 0 < α) {N p m : ℕ → ℕ} (hN : Tendsto N atTop atTop) (hp : ∀ᶠ j in atTop, 0 < p j)
     (hNp : Tendsto (fun j => (N j : ℝ) / p j) atTop (𝓝 α)) {Ξ : Matrix (Fin k) (Fin k) ℝ} (hΞ : Ξ.PosDef)
     {KR : Set (Matrix (Fin k) (Fin k) ℝ)} (hKR : IsCompact KR) (hKRpd : ∀ Q ∈ KR, Q.PosDef)
     {SRu : ∀ j, Set (Mat (p j) k × (Fin (m j) → ℝ))} (hcR : ∀ᶠ j in atTop, IsCompact (X := Matrix (Fin (p j)) (Fin k) ℝ × (Fin (m j) → ℝ)) (SRu j))
@@ -120,7 +120,7 @@ theorem shell_uniform (hsync : SyncFact) {α : ℝ} (hα : 0 < α) {N p m : ℕ 
   choose f hf hfb using h1
   have hφt := hφ.tendsto_atTop
   have hN0 : ∀ r, 0 < N (φ r) := fun r => (hprop r).2.2.2.2.1
-  obtain ⟨C, hC, hmain⟩ := lem_offshell_u hsync hα (n := fun r => N (φ r)) (p := fun r => p (φ r)) (m := fun r => m (φ r))
+  obtain ⟨C, hC, hmain⟩ := lem_offshell_u hα (n := fun r => N (φ r)) (p := fun r => p (φ r)) (m := fun r => m (φ r))
     (fun r => ⟨hN0 r, (hprop r).2.1⟩) (hN.comp hφt) (hNp.comp hφt) (KL := {Ξ}) isCompact_singleton hKR
     (fun Q hQ => by rw [Set.mem_singleton_iff.1 hQ]; exact hΞ) hKRpd (SL := fun r => Sh (N (φ r)) Ξ) (fun r => Sh_compact _ _) (fun r => (hprop r).2.2.2.2.2)
     (fun r => Sh_nonempty (hprop r).2.2.2.1 hΞ.posSemidef) (fun r => (hprop r).2.2.1) (fun r L hL => cg_Sh (hN0 r) hL) (fun r => hGR _)

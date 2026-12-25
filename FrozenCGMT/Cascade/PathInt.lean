@@ -195,11 +195,14 @@ lemma PDT.segment {a b : ℕ → KM k} (ha : PDT r a) (hb : PDT r b) {θ : ℝ} 
   · simpa using ha
   · exact PDT.add (ha.mono.smul (by linarith)) (hb.smul h0)
 
-/-- **Mean value theorem** along a segment of states with positive definite increments. -/
-theorem Sys.Good.mvt (h : S.Good QL QR SR) {t₀ t₁ : ℝ} (ht₀ : t₀ ∈ Set.Icc (0 : ℝ) 1) (ht₁ : t₁ ∈ Set.Icc (0 : ℝ) 1)
+/-- **Mean value theorem** along a segment of states with positive definite increments: the intermediate state lies on
+the segment. -/
+theorem Sys.Good.mvt' (h : S.Good QL QR SR) {t₀ t₁ : ℝ} (ht₀ : t₀ ∈ Set.Icc (0 : ℝ) 1) (ht₁ : t₁ ∈ Set.Icc (0 : ℝ) 1)
     {a₀ a₁ b₀ b₁ : ℕ → KM k} (ha₀ : PDT r a₀) (ha₁ : PDT r a₁) (hb₀ : PDT r b₀) (hb₁ : PDT r b₁)
     (hlast : b₁ r - b₀ r = (t₁ - t₀) • QR) :
-    ∃ s, IsState r s ∧ S.CC r (t₁, a₁, b₁) - S.CC r (t₀, a₀, b₀) = S.dval r QR s (t₁ - t₀) (a₁ - a₀) (b₁ - b₀) := by
+    ∃ θ ∈ Set.Icc (0 : ℝ) 1, IsState r ((t₀ + θ * (t₁ - t₀), a₀ + θ • (a₁ - a₀), b₀ + θ • (b₁ - b₀)) : State k) ∧
+      S.CC r (t₁, a₁, b₁) - S.CC r (t₀, a₀, b₀) =
+        S.dval r QR (t₀ + θ * (t₁ - t₀), a₀ + θ • (a₁ - a₀), b₀ + θ • (b₁ - b₀)) (t₁ - t₀) (a₁ - a₀) (b₁ - b₀) := by
   set s : ℝ → State k := fun θ => (t₀ + θ * (t₁ - t₀), a₀ + θ • (a₁ - a₀), b₀ + θ • (b₁ - b₀)) with hs
   have hst : ∀ θ ∈ Set.Icc (0 : ℝ) 1, IsState r (s θ) := fun θ hθ => by
     refine ⟨⟨?_, ?_⟩, (ha₀.segment ha₁ hθ.1 hθ.2).mono, (hb₀.segment hb₁ hθ.1 hθ.2).mono⟩
@@ -241,11 +244,21 @@ theorem Sys.Good.mvt (h : S.Good QL QR SR) {t₀ t₁ : ℝ} (ht₀ : t₀ ∈ S
       fun l _ => hlin _ _ l, ha₀.segment ha₁ hθ.1.le hθ.2.le, hb₀.segment hb₁ hθ.1.le hθ.2.le, hlast⟩
     filter_upwards [Ioo_mem_nhds hθ.1 hθ.2] with θ' hθ' using hst θ' ⟨hθ'.1.le, hθ'.2.le⟩
   obtain ⟨θ, hθ, e⟩ := exists_hasDerivAt_eq_slope (fun θ => S.CC r (s θ)) _ zero_lt_one hcont hder
-  refine ⟨s θ, hst θ ⟨hθ.1.le, hθ.2.le⟩, ?_⟩
-  rw [e]
+  refine ⟨θ, ⟨hθ.1.le, hθ.2.le⟩, hst θ ⟨hθ.1.le, hθ.2.le⟩, ?_⟩
+  have e2 : S.dval r QR (t₀ + θ * (t₁ - t₀), a₀ + θ • (a₁ - a₀), b₀ + θ • (b₁ - b₀)) (t₁ - t₀) (a₁ - a₀) (b₁ - b₀) =
+      S.dval r QR (s θ) (t₁ - t₀) (a₁ - a₀) (b₁ - b₀) := rfl
+  rw [e2, e]
   have e0 : s 0 = (t₀, a₀, b₀) := by simp [s]
   have e1 : s 1 = (t₁, a₁, b₁) := by simp [s]
   rw [e0, e1]; simp
+
+/-- `mvt'` without the position of the intermediate state. -/
+theorem Sys.Good.mvt (h : S.Good QL QR SR) {t₀ t₁ : ℝ} (ht₀ : t₀ ∈ Set.Icc (0 : ℝ) 1) (ht₁ : t₁ ∈ Set.Icc (0 : ℝ) 1)
+    {a₀ a₁ b₀ b₁ : ℕ → KM k} (ha₀ : PDT r a₀) (ha₁ : PDT r a₁) (hb₀ : PDT r b₀) (hb₁ : PDT r b₁)
+    (hlast : b₁ r - b₀ r = (t₁ - t₀) • QR) :
+    ∃ s, IsState r s ∧ S.CC r (t₁, a₁, b₁) - S.CC r (t₀, a₀, b₀) = S.dval r QR s (t₁ - t₀) (a₁ - a₀) (b₁ - b₀) := by
+  obtain ⟨θ, -, h1, h2⟩ := h.mvt' ht₀ ht₁ ha₀ ha₁ hb₀ hb₁ hlast
+  exact ⟨_, h1, h2⟩
 
 /-! ### Removing the regularisation -/
 
@@ -576,7 +589,7 @@ lemma xrec_root {M : Type*} [MeasurableSpace M] {P : ℕ → Measure M} (hP : �
   | m + 1, hm, ω => by
       have ih := xrec_root hP hL m (by omega)
       have := hP (r - m)
-      have hζ : zt r (r - m) ≠ 0 := (zt_pos (by omega)).ne'
+      have hζ : gridZ r (r - m) ≠ 0 := (zt_pos (by omega)).ne'
       simp only [Xrec, ih]
       have e : ∀ z, L (Function.update ω ⟨r - m, Nat.lt_succ_of_le (Nat.sub_le r m)⟩ z) = L ω := fun z => by
         refine hL _ _ (Function.update_of_ne ?_ _ _)
@@ -584,8 +597,9 @@ lemma xrec_root {M : Type*} [MeasurableSpace M] {P : ℕ → Measure M} (hP : �
       simp only [e]
       simp [hζ]
 
-/-- `F(0;0,0) = 𝔽_n(λ)`. -/
-lemma Sys.Good.F_zero (h : S.Good QL QR SR) : S.F r (0, 0, 0) = S.FF := by
+/-- `F(0;0,0) = 𝔽_n(λ)`, for any landscape whose leaf is Lipschitz in the marks. -/
+lemma Sys.F_zero_of_lip (S : Sys n p k) (hS : ∃ K, 0 ≤ K ∧ LipB (r := r) K (lfE S.π₀ (S.H (0, 0, 0)))) :
+    S.F r (0, 0, 0) = S.FF := by
   have hP := expMom_mkL n p k
   have := hP.prob
   have hz : ∀ l, msq ((0 : ℕ → KM k) l - prevM 0 l) = 0 := fun l => by
@@ -607,11 +621,15 @@ lemma Sys.Good.F_zero (h : S.Good QL QR SR) : S.F r (0, 0, 0) = S.FF := by
   simp only [hL]
   have hev : MeasurePreserving (Function.eval (0 : Fin (r + 1))) (brLaw (mkL n p k) r) (gam n p k) :=
     measurePreserving_eval (fun l : Fin (r + 1) => mkL n p k l) 0
-  obtain ⟨K, hK, hLip⟩ := h.lfE_lip (r := r) (s := (0, 0, 0)) ⟨le_rfl, zero_le_one⟩
+  obtain ⟨K, hK, hLip⟩ := hS
   have hc : Continuous fun z : Noise n p k → ℝ => log (∫ R, exp (-S.lam * S.Φ R (Xc z * R)) ∂S.π₀) := by
     have h1 := hLip.continuous.comp (continuous_pi fun _ : Fin (r + 1) => continuous_id (X := Noise n p k → ℝ))
     refine h1.congr fun z => ?_
     simp only [Function.comp_def, hL, id]
   rw [← hev.map_eq, integral_map hev.measurable.aemeasurable hc.aestronglyMeasurable]
+
+/-- `F(0;0,0) = 𝔽_n(λ)`. -/
+lemma Sys.Good.F_zero (h : S.Good QL QR SR) : S.F r (0, 0, 0) = S.FF :=
+  S.F_zero_of_lip (h.lfE_lip (r := r) (s := (0, 0, 0)) ⟨le_rfl, zero_le_one⟩)
 
 end FrozenCGMT.Cascade

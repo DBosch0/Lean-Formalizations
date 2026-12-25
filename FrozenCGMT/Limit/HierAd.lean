@@ -11,8 +11,7 @@ Off this finite set, `E T₀` is differentiable (`Limit/HierGen.lean`) with deri
 average of the bracket, because `√v · (√v)' = v'/2`. The fundamental theorem of calculus with countably many
 exceptional points (`integral_eq_of_hasDerivAt_off_countable_of_le`) and continuity of `E T₀` in `t` give the identity.
 
-**Departure from the paper.** The rates are assumed continuous (the paper says measurable). Continuity makes the
-profiles `C¹`; the only use of `prop:hierad` (`cor:hierad`) has continuous rates, from the Cauchy–Lipschitz argument.
+Continuity of the rates makes the profiles `C¹`, as required by the differentiation argument.
 -/
 import FrozenCGMT.Limit.HierGen
 

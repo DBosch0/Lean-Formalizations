@@ -4,19 +4,16 @@
 # Paper IV — Positional and Semantic Learning in Dot-Product Attention: Gaussian Comparison Bounds for the Empirical Risk
 
 **Status: complete.** Every rigorous claim of `paper4.tex` is stated and proved in Lean, in `FrozenCGMT/Attention/`, with no
-`sorry` and no custom axiom. `lem_offshell_u` and `thm_lbk` take Panchenko's synchronization theorem as the hypothesis
-`SyncFact`, as in the paper. `scratch/Axioms.lean` lists every claim.
+`sorry` and no custom axiom. `lem_offshell_u` and `thm_lbk` use the proved weighted comparison in `Static/Separated`. `scratch/Axioms.lean` lists every claim.
 
-**Labels.** `hyp:branch` and `hyp:conv` are hypotheses of the paper. `hyp:branch` is checked numerically there; `hyp:conv` fails
-whenever `Λ⋆ < σ² a_max` (`cor:noconv`, via `prop:noconv`(a), any schedule), which covers every computed `α`. In Lean they are the
-definitions `HypBranch` and `HypConv`, not theorems. `thm:limit` (a) assumes `HypConv` (`thm_limit_a`); (b), (c) assume
-`HypConv` and `HypBranch` at the same point (`thm_limit`).
+**Labels.** Part (a) of `thm:limit` follows from `HypConv` or finite-schedule sharpness. The value witness need not be stationary or be at the projected minimiser. Part (b) uses [Projected](../FrozenCGMT/Attention/Projected.lean) for the entire compact projected set and `ProjectedUnique` for the single-pair conclusion. Part (c) uses `HypBranch` and a matching empirical upper bound. The jump test for failure of `HypConv` must hold for every pair satisfying the value bound at the specified overlaps and variance. Computations at individual optima cannot establish this premise.
+
+**Scope of the reduction.** `lem_gram` uses sizes alone. The rotation lemmas express uniformity by joint-law invariance under measurable stabilizer rotations. Normalize a residual only on the nonzero or full-rank event. For frames use the inverse formula on the event that the input Gram matrix is invertible.
 
 **What is excluded.** The remarks (`rem:overlaps`, `rem:branches`, `rem:replica`, `rem:ridge`, `rem:linub-gordon`,
 `rem:branch-status`, `rem:general-L`, …), the sketched block extensions of the notes, and every numerical claim. The
 excluded numbers include `α_c ≈ 1.25`, the transition in `(1.15, 1.3)`, which `cor:uncond` gives only after a numerical
-evaluation of its hypotheses, the values of `δ` in `cor:localise`, and the tables. `cor:localise` is stated with its three
-inequalities `e_C > Ū` as hypotheses; that they hold at the computed `α` is numerical.
+evaluation of its hypotheses, the values of `δ` in `cor:localise`, and the tables. `cor:localise` requires the strict inequality only for nonempty regions. Verifying the numerical inequalities at the sampled α remains outside Lean.
 
 ## How the Lean statements are formulated
 
@@ -42,20 +39,17 @@ inequalities `e_C > Ū` as hypotheses; that they hold at the computed `α` is nu
 - *The Marchenko–Pastur law with ratio `γ`* (`mpRatio`). It is given by its density plus an atom `(1 − 1/γ)₊` at
   `0`.
 
-- *State evolution* (`prop:ampub`, `prop:amp`). The array `K` is any matrix satisfying the recursion (`IsSE`); by
-  induction on `t` there is exactly one. The law of `(z, P)` is `seLaw`: `z` standard on `ℝ⁴`, and, independently,
+- *State evolution* (`prop:ampub`, `prop:amp`). [SEUnique](../FrozenCGMT/Attention/SEUnique.lean) proves existence and uniqueness at every finite horizon for both `IsSE` and `IsSEk` with bounded measurable maps, including singular covariances. The law of `(z, P)` is `seLaw`: `z` standard on `ℝ⁴`, and, independently,
   the two coordinates of `(P⁰,…,P^T)` are i.i.d. `N(0, K)` (Mathlib's `multivariateGaussian`). The infinite recursion
   of `prop:amp` is `K : ℕ → ℕ → ℝ` whose restriction to every `{0,…,T}²` satisfies `IsSE`.
-- *Output maps* (`AdmOut`): jointly measurable, bounded, Lipschitz in the first argument uniformly in the second.
+- *Output maps.* The optimised set `UampSet` uses all bounded jointly measurable maps. `AdmOut` also asks for a uniform Lipschitz bound in the first argument.
   `softProx_adm` is `lem:softprox` (the smoothed maps are admissible). The Lipschitz condition is not needed:
   `prop_ampub_bdd` and `prop_ampubk_bdd` hold for measurable bounded maps, which is what the paper now states.
-- *Proximal maps* (`lem:se-fixed`, `prop:amp`). A measurable selection `hhat` of minimisers (`ProxSel`) is a
-  hypothesis; one exists since `g` is continuous and bounded. `Φ(β,Λ,Q)` is `PhiFn`, and stationarity is
+- *Proximal maps* (`lem:se-fixed`, `prop:amp`). [ProxSelect](../FrozenCGMT/Attention/ProxSelect.lean) constructs the measurable selector required by `lem_se_fixed` in `proxSel_exists`. `Φ(β,Λ,Q)` is `PhiFn`, and stationarity is
   `HasFDerivAt Φ 0`.
 - *`lem:offshell-u`.* The outer variable is a pair `(R, u)` in a compact subset of `ℝ^{p×k} × ℝ^m`, with `m ≤ Cn`,
   `|u| ≤ C√n`; `f` is continuous with modulus `ϖ` in `d + |Δu|/√n` (`ModContU`). The statement mirrors Paper II's
-  `thm_offshell` (`Static/OffShell.lean`), with normalisation by `n` instead of `N` (equivalent, `n/p → α`). The
-  paper's "in particular" for exact inner shells is not stated separately.
+  `thm_offshell` (`Static/Separated.lean`), with normalisation by `n` instead of `N` (equivalent, `n/p → α`). [ExactShell](../FrozenCGMT/Attention/ExactShell.lean) proves the exact inner-shell consequence as `exact_shell_u`.
 - *`lem:se-fixed`.* The GAMP form of the second equation holds when `κτ ≠ 1`. At `κτ = 1`, `τ_r` is infinite. The paper now
   states this condition.
 - *`k` columns* (`GenModel`). `L` tokens, `k` trainable and `k*` teacher columns, `s` fixed directions, loss
@@ -91,18 +85,18 @@ inequalities `e_C > Ū` as hypotheses; that they hold at the computed `α` is nu
 | `lem:se-fixed` (SE fixed points = stationary points of `e`) | `lem_se_fixed` (with `PhiFn`, `ProxSel`, `sHard`) | `Attention/SEFixed.lean` | Danskin; dominated convergence | **proved** |
 | `prop:amp` (achievability) | `prop_amp` (with `TwoTimeConv`, `sSched`, `Kfin`) | `Attention/SEFixed.lean` | `prop:ampub`, `lem:se-fixed` | **proved** |
 | `hyp:branch` (the infimum lies on a branch) | `HypBranch` (with `ePos`, `eSem`) | `Attention/Limit.lean` | — | hypothesis (numerical) |
-| `hyp:conv` (two-time convergence at the minimiser) | `HypConv` | `Attention/Limit.lean` | — | hypothesis (fails when `Λ⋆ < σ² a_max` by `cor:noconv`) |
+| `hyp:conv` (two-time convergence with a value bound) | `HypConv` | `Attention/Limit.lean` | — | hypothesis (see the quantified criterion in `cor:noconv`) |
 | `lem:jump` (the proximal map jumps) | `lem_jump_a`, `lem_jump_b`, `lem_jump_c`, `lem_jump_d` (with `aMax`, `minSet`, `dot2`, `perp2`) | `Attention/Jump.lean` | Rademacher's theorem; concave envelopes; explicit inverse off the diagonal; compactness localisation | **proved** (all four parts, assuming `ω < 1` for (a)–(c)) |
 | `prop:noconv` (no two-time convergence, any schedule; (b) stationary constant step) | `prop_noconv_a`, `prop_noconv_b` (with `vRes`) | `Attention/Jump.lean` | `lem:jump`; Gaussian conditioning; residual variance `v_t` | **proved** (both parts) |
 | `cor:noconv` (`hyp:conv` fails) | `cor_noconv` | `Attention/Jump.lean` | `prop:noconv`(a) | **proved** |
-| `thm:limit` (a) | `thm_limit_a` | `Attention/LimitThm.lean` | `thm:lb`, `prop:amp`, `lem:se-fixed` | **proved** (conditional on `HypConv`) |
+| `thm:limit` (a) | `thm_limit_a`, `limit_of_finite_amp` | `Attention/LimitThm.lean` | `thm:lb`, `prop:amp`, `lem:se-fixed` | **proved** (either value hypothesis) |
 | `thm:limit` (a)–(c) | `thm_limit` | `Attention/LimitThm.lean` | `thm:lb`, `prop:amp`, `lem:se-fixed`, `hyp:branch` | **proved** (conditional on `HypConv`, `HypBranch`) |
 | `cor:uncond` with the paper's `Ū = min(inf U_lin, inf U_amp)` | `cor_uncond_full` (with `UampSet`, `UbarFull`) | `Attention/Uncond.lean` | `thm:lb`, `prop:linub`, `prop:ampub` | **proved** |
 | `cor:localise` (localisation without `hyp:branch`) | `cor_localise_pos`, `cor_localise_sem` | `Attention/Uncond.lean` | `cor_uncond_full` on three closed sets | **proved** (the inequalities `e_C > Ū` are hypotheses) |
 | `def:general` (attention layers with `k` columns) | `GenModel`, `fieldsK`, `tfieldsK`, `riskK`, `ThOvK`, `GenSeq` | `Attention/General.lean` | — | definition |
 | `def:potentialk` (matrix Gordon potential) | `MenvK`, `ePotK`, `eKC` | `Attention/General.lean` | — | definition |
-| `lem:offshell-u` (outer variables that do not meet `X`) | `lem_offshell_u` (with `ModContU`, `EV1u`, `EVauxu`) | `Attention/OffShellU.lean` | Paper II `thm:offshell` with a weight on the outer distance (`thm_offshell_aniso`), `SyncFact` | **proved** (modulo synchronization) |
-| `thm:lbk` (lower bound for `k` columns) | `thm_lbk` | `Attention/LowerBoundK.lean` | `lem:offshell-u`, `SyncFact` | **proved** (modulo synchronization) |
+| `lem:offshell-u` (outer variables that do not meet `X`) | `lem_offshell_u` (with `ModContU`, `EV1u`, `EVauxu`) | `Attention/OffShellU.lean` | Paper II `thm:offshell` with a weight on the outer distance (`thm_offshell_aniso`) | **proved** |
+| `thm:lbk` (lower bound for `k` columns) | `thm_lbk` | `Attention/LowerBoundK.lean` | `lem:offshell-u` | **proved** |
 | `lem:rotinvk` (rotation-invariant matrices on independent frames) | `lem_rotinvk` | `Attention/RotInv.lean` | as `lem:rotinv` | **proved** |
 | `prop:linubk` (ridge upper bound, `k` columns) | `prop_linubk` (with `SigDelta`, `AdmDeltaK`, `UlinK`) | `Attention/LinUB.lean` | `prop:ach`, `lem:segram`; Marchenko–Pastur closed forms (`MPRatio.lean`) | **proved** |
 | `def:softproxk` | `softProxK` (with `gibbsDK`) | `Attention/General.lean` | — | definition |
@@ -133,13 +127,6 @@ All claims are proved. `lem:jump` is split in four Lean statements, `cor:uncond`
   problem is bounded pathwise with finitely many `Λ`.
 
 <a id="paper-IV-future"></a>
-## Changes to consider in the paper
+## Weighted off-shell comparison
 
-Noted while formalising Paper V (2026-12-23). The paper has not been edited.
-
-These changes rest on `lem:skew_vanish` and `cor:gordon_nosync` of Paper V. Both have a written proof in `paper5.tex`, but in Lean
-they are still stubs.
-
-- **To check: `thm:lbk` and `lem:offshell-u`.** They are proved modulo synchronization, through Paper II's `thm:offshell`. If that
-  theorem can be proved without `fact:sync`, both become unconditional. This depends on the check noted in
-  [paper2.md](paper2.md#paper-II-future).
+`thm_offshell_aniso` has a constant independent of the weight A ≥ 1. The proof fixes A before sending the dimensions to infinity. This is sufficient for the extra-variable embedding in `lem_offshell_u`, then `shell_uniform`, `local_lb`, `lbk_prob` and `thm_lbk`. Both `thm_lb` and `thm_lbk` assume a nonempty closed overlap region. Numerical classifications do not prove a unique transition.

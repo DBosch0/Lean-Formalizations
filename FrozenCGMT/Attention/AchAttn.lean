@@ -386,7 +386,7 @@ lemma gram_event (P : Params) {α : ℝ} {n d : ℕ → ℕ} {u Qs : ∀ j, Fin 
     ∃ c : ℕ → ℝ, Tendsto c atTop (𝓝 0) ∧
       ProbTo1 (fun j => dataLaw P.σ (n j) (d j)) (fun j => {x | ∀ Q, |risk P (u j) (Qs j) x Q - riskF P (u j) (Qs j) x Q| ≤ c j}) ∧
       ∀ j, MeasurableSet {x : Data (n j) (d j) | ∀ Q, |risk P (u j) (Qs j) x Q - riskF P (u j) (Qs j) x Q| ≤ c j} := by
-  obtain ⟨Cg, hCg, hgram⟩ := lem_gram P hS
+  obtain ⟨Cg, hCg, hgram⟩ := lem_gram (u := u) (Qs := Qs) P hS.sizes
   have hG : ProbTo1 (fun j => dataLaw P.σ (n j) (d j)) fun j => {x | ∀ Q, |risk P (u j) (Qs j) x Q - riskF P (u j) (Qs j) x Q| ≤ Cg * √(Real.log (n j) / d j)} := by
     have h1 : Tendsto (fun j => 1 - ((n j : ℝ) ^ 2)⁻¹) atTop (𝓝 1) := by
       have h2 : Tendsto (fun j => ((n j : ℝ) ^ 2)⁻¹) atTop (𝓝 0) := tendsto_inv_atTop_zero.comp ((tendsto_pow_atTop two_ne_zero).comp (tendsto_natCast_atTop_atTop.comp hn))

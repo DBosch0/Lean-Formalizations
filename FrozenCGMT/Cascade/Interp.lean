@@ -1,8 +1,8 @@
 /-
 Paper V, `sec:interp`: the interpolation (`lem:sumrule`, `lem:onesided`, `lem:skew_vanish`).
 
-**Status.** `lem_sumrule_a`, `lem_sumrule_b` and `lem_onesided` are proved. `lem_skew_vanish` and `lem_skew_vanish_theta` are
-stubs (`sorry`). See `docs/paper5.md`.
+**Status.** `lem_sumrule_a`, `lem_sumrule_b` and `lem_onesided` are proved. `lem_skew_vanish` is proved in `SkewVanish.lean`.
+`lem_skew_vanish_theta` is proved in `SkewTheta.lean`. See `docs/paper5.md`.
 
 Formulation.
 * `Sys.Rem s A B l` is `𝖱_l = E⟨⟨Γ_L¹² − A_l, Γ_R¹² − B_l⟩_F⟩_l` at the state `s`; `Sys.W`, `Sys.Wbr` are `W`, `W_br`.
@@ -94,6 +94,29 @@ theorem lem_sumrule_a {S : Sys n p k} {QL QR : KM k} {SR : Set (Mat p k)} (h : S
     rw [key t ht]; ring
   rw [e1] at e3
   linarith
+
+/-- The integrand of `lem:sumrule` (a) is integrable. -/
+lemma lem_sumrule_a_int {S : Sys n p k} {QL QR : KM k} {SR : Set (Mat p k)} (h : S.Good QL QR SR) (hr : 1 ≤ r)
+    {a b A B : ℝ → ℕ → KM k} (ha : LipPath r a A) (hb : LipPath r b B)
+    (hbr : ∀ t ∈ Set.Icc (0 : ℝ) 1, b t r = b 0 r + t • QR) :
+    IntegrableOn (fun t => dl r * ∑ l ∈ range (r + 1), S.Rem r (t, a t, b t) (A t) (B t) l) (Set.Ioc 0 1) := by
+  have hn : (0 : ℝ) < n := by exact_mod_cast h.hn
+  have hlam := h.hlam
+  obtain ⟨i1, e1⟩ := h.integral_path hr ha hb hbr
+  have i2 := Bfun_integrable ha hb S.lam QR
+  have key : ∀ t ∈ Set.Ioc (0 : ℝ) 1, dl r * ∑ l ∈ range (r + 1), S.Rem r (t, a t, b t) (A t) (B t) l =
+      (S.lam / 2)⁻¹ * ((S.lam * n)⁻¹ * S.dval r QR (t, a t, b t) 1 (A t) (B t) - Bfun S.lam r QR (A t) (B t)) :=
+    fun t ht => by
+    have e2 : ∀ l ∈ range (r + 1), S.Rem r (t, a t, b t) (A t) (B t) l = frob (A t l) (B t l) -
+        (frob (A t l) (S.rho r (t, a t, b t) l) + frob (B t l) (S.ell r (t, a t, b t) l) - 1 * S.LR r (t, a t, b t) l) :=
+      fun l hl => by
+        have hlr : l ≤ r := by have := Finset.mem_range.1 hl; omega
+        rw [h.Rem_expand (s := (t, a t, b t)) ⟨ht.1.le, ht.2⟩ (A t) (B t) hlr, Sys.LR, frob_comm (S.ell r _ l)]; ring
+    rw [Finset.sum_congr rfl e2, Finset.sum_sub_distrib, Sys.dval_eq, Bfun]
+    field_simp
+    ring
+  exact (((i1.const_mul _).sub i2).const_mul _).congr
+    ((ae_restrict_mem measurableSet_Ioc).mono fun t ht => (key t ht).symm)
 
 /-- **`lem:sumrule` (b)**: for monotone `a`, `b`, `e`, `0 ≤ 𝔽_n(λ) − F(0;e,0) ≤ (λ/2)⟨e_r,Q_R⟩` and
 `0 ≤ 𝖳[a,b] − 𝖳[a+e,b] ≤ (λ/2)⟨e_r,Q_R⟩`. -/
@@ -291,23 +314,7 @@ def skCond (P : ℕ → Measure M) (π₀ : Measure Sp) (H : Branch M r → Sp �
     (l : ℕ) (ω : Branch (SkMark M N k) r) : KM k :=
   Matrix.of fun i j => condPair (skLaw P N k) π₀ (skH H Sm Sg) l (fun x y => skOv Sm x y i j) ω
 
-/-- **`lem:skew_vanish`** (`eq:skew_vanish`; thermal and skew overlaps). If `‖S(R)‖_F² ≤ N C_S` and
-`Σ_l − Σ_{l−1} ⪰ μδ I_k` for `1 ≤ l ≤ r`, `μ > 0`, then
-`E⟨‖skw Γ¹²‖²⟩ ≤ δ Σ_l E⟨‖Γ¹² − S_l‖²⟩_l ≤ 5 √k C_S² [(μ N C_S)^{−1/3} + (2δ)^{1/3}]`.
-No smoothness, convexity or symmetry is assumed, and no synchronization. -/
-theorem lem_skew_vanish (hr : 1 ≤ r) (hN : 0 < N) (P : ℕ → Measure M) (hP : ∀ l, IsProbabilityMeasure (P l))
-    (π₀ : Measure Sp) [IsFiniteMeasure π₀] (hπ : π₀ ≠ 0) {H : Branch M r → Sp → ℝ}
-    (hH : Measurable (Function.uncurry H)) {Sm : M → Sp → Mat N k} (hSm : Measurable (Function.uncurry Sm))
-    {CS μ : ℝ} (hCS : 0 < CS) (hμ : 0 < μ) (hS : ∀ m R, frob (Sm m R) (Sm m R) ≤ N * CS)
-    {Sg : ℕ → KM k} (hSg : MonoT r Sg) (hinc : ∀ l < r, (Sg (l + 1) - Sg l - (μ * dl r) • (1 : KM k)).PosSemidef)
-    (hfin : RecFin (skLaw P N k) π₀ (skH H Sm Sg)) :
-    (pairB (skLaw P N k) π₀ (skH H Sm Sg) fun _ x y => frob (skewPart (skOv Sm x y)) (skewPart (skOv Sm x y))) ≤
-      (pairB (skLaw P N k) π₀ (skH H Sm Sg) fun l x y =>
-        frob (skOv Sm x y - skCond P π₀ H Sm Sg l x.1) (skOv Sm x y - skCond P π₀ H Sm Sg l x.1)) ∧
-    (pairB (skLaw P N k) π₀ (skH H Sm Sg) fun l x y =>
-        frob (skOv Sm x y - skCond P π₀ H Sm Sg l x.1) (skOv Sm x y - skCond P π₀ H Sm Sg l x.1)) ≤
-      5 * √k * CS ^ 2 * ((μ * N * CS) ^ (-(1 / 3) : ℝ) + (2 * dl r) ^ (1 / 3 : ℝ)) := by
-  sorry
+-- `lem_skew_vanish` is proved in `SkewVanish.lean` (from the abstract bounds of `Skew.lean`).
 
 end Skew
 
@@ -325,10 +332,6 @@ def thetaP (n p r : ℕ) (QR : KM k) (lam ε : ℝ) : ℝ :=
   5 * √k * trace QR ^ 2 *
     ((lam ^ 2 * ((n : ℝ) / p) * ε * p * trace QR) ^ (-(1 / 3) : ℝ) + (2 * dl r) ^ (1 / 3 : ℝ))
 
-/-- **`lem:skew_vanish`**, `eq:thetap`: on `𝔖_ε`, at every `λ` and for every landscape, `W_br ≤ W ≤ W_br + θ_p`. -/
-theorem lem_skew_vanish_theta {S : Sys n p k} {QL QR : KM k} {SR : Set (Mat p k)} (h : S.Good QL QR SR)
-    (hr : 1 ≤ r) {ε : ℝ} (hε : ε ∈ Set.Ioc (0 : ℝ) 1) {s : State k} (hs : SEps r QL QR ε s) :
-    S.Wbr r s ≤ S.W r s ∧ S.W r s ≤ S.Wbr r s + thetaP n p r QR S.lam ε := by
-  sorry
+-- `lem_skew_vanish_theta` (`eq:thetap`) is proved in `SkewTheta.lean`.
 
 end FrozenCGMT.Cascade

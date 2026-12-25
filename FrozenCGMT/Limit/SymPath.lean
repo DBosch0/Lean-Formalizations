@@ -1,8 +1,7 @@
 /-
 Paper III, `sec:matrix`: the symmetric path identity `thm:sympath` and its consequences `cor:kbounds`, `prop:cone`.
 
-**Status: complete.** `thm_sympath`, `cor_kbounds` (modulo `SyncFact`) and `prop_cone` (`k = 1`, or modulo
-`SyncFact`) are proved; the general forms `thm_sympath'`, `cor_kbounds'` take `k = 1 ∨ SyncFact`.
+**Status: complete.** The higher-rank argument uses the proved synchronization theorem.
 
 The proof follows the paper: Paper II's Steps 1–5 (nets, outer perturbation, Ghirlanda–Guerra identities,
 symmetrization) with Paper II's interpolation replaced by `thm_path`. The Ghirlanda–Guerra identities and the
@@ -1398,7 +1397,7 @@ lemma frob_le_lam {A Q : Matrix (Fin k) (Fin k) ℝ} {lam0 : ℝ} (hA : ∀ a b,
 /-- **The skew term vanishes** (`thm:sympath`, Step 4 of Paper II's `thm:mgordon` at each time, then dominated
 convergence in `t`): `E_u ∫₀¹ E⟨‖skew Γ_R^{12}‖_F⟩^u_t dt → 0`. For `k = 1` the skew part is `0`; for `k > 1` this
 uses `fact:sync`. -/
-theorem skew_vanish {k : ℕ} (hsync : k = 1 ∨ SyncFact) {QL QR : Matrix (Fin k) (Fin k) ℝ}
+theorem skew_vanish {k : ℕ} {QL QR : Matrix (Fin k) (Fin k) ℝ}
     {n p a b N : ℕ → ℕ} [∀ j, NeZero (a j)] [∀ j, NeZero (b j)]
     (hp : Tendsto p atTop atTop) (hn1 : ∀ j, (1 : ℝ) ≤ n j)
     (NL : ∀ j, Fin (a j) → Mat (n j) k) (NR : ∀ j, Fin (b j) → Mat (p j) k)
@@ -1409,7 +1408,7 @@ theorem skew_vanish {k : ℕ} (hsync : k = 1 ∨ SyncFact) {QL QR : Matrix (Fin 
     (κ : ∀ j, Fin j → ℝ) (ha_tend : Tendsto (fun j => a8 (n j)) atTop atTop) :
     Tendsto (fun j => ∫ u, (∫ t in (0 : ℝ)..1, Psk (NL j) (NR j) QR (f j) β (a8 (n j) ^ 3) Λ
       (yv (NR j) (Bθ j) (κ j) u) t) ∂(PU (N j))) atTop (𝓝 0) := by
-  rcases hsync with hk | hsync
+  by_cases hk : k = 1
   · have e : ∀ j, ∫ u, (∫ t in (0 : ℝ)..1, Psk (NL j) (NR j) QR (f j) β (a8 (n j) ^ 3) Λ
         (yv (NR j) (Bθ j) (κ j) u) t) ∂(PU (N j)) = 0 := fun j => by
       simp [Psk_eq_zero_of_k1 hk]
@@ -1513,7 +1512,7 @@ theorem skew_vanish {k : ℕ} (hsync : k = 1 ∨ SyncFact) {QL QR : Matrix (Fin 
       rw [mul_div_assoc]
       refine mul_le_mul_of_nonneg_left (hle.trans ?_) (by positivity)
       exact mul_le_mul_of_nonneg_left hr (by norm_num)
-    have hSk := mgordon_step4 hsync hQR p hp (fun j => Fin (b j)) NR (fun j => (hS j).hR)
+    have hSk := mgordon_step4 hQR p hp (fun j => Fin (b j)) NR (fun j => (hS j).hR)
       (fun j => (Fin (M j + 1) → ℝ) × (Fin (N j + 1 + 1) → ℝ))
       (fun j => (gaussPi (M j + 1)).prod (gaussPi (N j + 1 + 1))) nuU G hGm hG0 hG1 hgg
     exact hSk
@@ -1623,8 +1622,14 @@ lemma frob_Ah0_le {k : ℕ} {Λ : ℝ → Matrix (Fin k) (Fin k) ℝ} {lam0 : �
     _ = k * |lam0| := by simp
 
 set_option maxHeartbeats 1600000 in
-/-- `thm:sympath` with the hypothesis `k = 1 ∨ fact:sync` (for `k = 1` the skew term vanishes identically). -/
-theorem thm_sympath' {k : ℕ} (hsync : k = 1 ∨ SyncFact) {α : ℝ} {QL QR Ah Bh : Matrix (Fin k) (Fin k) ℝ}
+/-- **`thm:sympath`** (symmetric path identity, `k ≥ 1`). Under the hypotheses of Paper II's
+`thm:mgordon` (`ShellSeq`, `ModCont`) and a path `Λ` with `‖Λ(t)‖ ≤ λ₀`: there is `C` depending only on
+`k, α, Q_L, Q_R, λ₀` such that for `β ≥ 1`, `m = 1`, `δ ∈ (0,1)` there are `ρ_n → 0` and, for each `n`, `δ`-nets
+of `I_L`, `I_R` and a perturbation `τ_nY_u(R)`, `τ_n = n^{3/8}`, `Y_u(R)` centred Gaussian of variance `≤ 1` under
+`E_u`, with
+`|(E V₁ − E V₀^{A(0)})/n − (β/2) E_u ∫₀¹ E⟨⟨sym Γ_L¹² − Λ(t), sym Γ_R¹² − Q_R⟩_F⟩^u_t dt| ≤
+ρ_n + C(δ + ϖ(δ) + log(C/δ)/β)`. (`Âₜ` is any factor of `A(0)`; the operator-norm bound on `Λ` is entrywise.) -/
+theorem thm_sympath {k : ℕ} {α : ℝ} {QL QR Ah Bh : Matrix (Fin k) (Fin k) ℝ}
     {n p : ℕ → ℕ} {SL : ∀ j, Set (Mat (n j) k)} {SR : ∀ j, Set (Mat (p j) k)}
     (hS : ShellSeq k α QL QR Ah Bh n p SL SR) {ϖ : ℝ → ℝ} (hϖ : Modulus ϖ)
     {f : ∀ j, Mat (n j) k → Mat (p j) k → ℝ} (hf : ∀ j, ModCont ϖ (SL j) (SR j) (f j)) (lam0 : ℝ) :
@@ -1732,7 +1737,7 @@ theorem thm_sympath' {k : ℕ} (hsync : k = 1 ∨ SyncFact) {α : ℝ} {QL QR Ah
   set aj : ℕ → ℝ := fun j => a8 (n j)
   have ha_tend : Tendsto aj atTop atTop := tendsto_a8.comp (tendsto_natCast_atTop_atTop.comp hS.hn)
   have ha1 : ∀ j, 1 ≤ aj j := fun j => one_le_a8 (hn1 j)
-  have hsk := skew_vanish hsync hp_tend hn1 NL NR hSj hinj f hΛ hl hβ0 Bθ hB κ ha_tend
+  have hsk := skew_vanish hp_tend hn1 NL NR hSj hinj f hΛ hl hβ0 Bθ hB κ ha_tend
   simp_rw [hτa] at hsk
   have key : ∀ ε > 0, ∀ᶠ j in atTop, |E j| ≤ Bd + ε := by
     intro ε hε
@@ -1858,33 +1863,6 @@ theorem thm_sympath' {k : ℕ} (hsync : k = 1 ∨ SyncFact) {α : ℝ} {QL QR Ah
     show |E j| ≤ max 0 (|E j| - Bd) + Bd
     linarith [le_max_right 0 (|E j| - Bd)]
 
-/-! ### The statements -/
-
-/-- **`thm:sympath`** (symmetric path identity, `k ≥ 1`), modulo `fact:sync`. Under the hypotheses of Paper II's
-`thm:mgordon` (`ShellSeq`, `ModCont`) and a path `Λ` with `‖Λ(t)‖ ≤ λ₀`: there is `C` depending only on
-`k, α, Q_L, Q_R, λ₀` such that for `β ≥ 1`, `m = 1`, `δ ∈ (0,1)` there are `ρ_n → 0` and, for each `n`, `δ`-nets
-of `I_L`, `I_R` and a perturbation `τ_nY_u(R)`, `τ_n = n^{3/8}`, `Y_u(R)` centred Gaussian of variance `≤ 1` under
-`E_u`, with
-`|(E V₁ − E V₀^{A(0)})/n − (β/2) E_u ∫₀¹ E⟨⟨sym Γ_L¹² − Λ(t), sym Γ_R¹² − Q_R⟩_F⟩^u_t dt| ≤
-ρ_n + C(δ + ϖ(δ) + log(C/δ)/β)`. (`Âₜ` is any factor of `A(0)`; the operator-norm bound on `Λ` is entrywise.) -/
-theorem thm_sympath (hsync : SyncFact) {k : ℕ} {α : ℝ} {QL QR Ah Bh : Matrix (Fin k) (Fin k) ℝ}
-    {n p : ℕ → ℕ} {SL : ∀ j, Set (Mat (n j) k)} {SR : ∀ j, Set (Mat (p j) k)}
-    (hS : ShellSeq k α QL QR Ah Bh n p SL SR) {ϖ : ℝ → ℝ} (hϖ : Modulus ϖ)
-    {f : ∀ j, Mat (n j) k → Mat (p j) k → ℝ} (hf : ∀ j, ModCont ϖ (SL j) (SR j) (f j)) (lam0 : ℝ) :
-    ∃ C > 0, ∀ (Λ : ℝ → Matrix (Fin k) (Fin k) ℝ), PathLam Λ → (∀ t a b, |Λ t a b| ≤ lam0) →
-      ∀ (Ah0 : Matrix (Fin k) (Fin k) ℝ), Ah0 * Ah0ᵀ = Apath Λ 0 →
-      ∀ β ≥ 1, ∀ δ ∈ Ioo (0 : ℝ) 1, ∃ ρ : ℕ → ℝ, Tendsto ρ atTop (𝓝 0) ∧ ∀ j,
-        ∃ (a b : ℕ) (_ : NeZero a) (_ : NeZero b) (NL : Fin a → Mat (n j) k) (NR : Fin b → Mat (p j) k)
-          (U : Type) (_ : MeasurableSpace U) (Pu : Measure U) (Y : U → Mat (p j) k → ℝ),
-          IsNet (n j) (SL j) NL δ ∧ IsNet (p j) (SR j) NR δ ∧ IsProbabilityMeasure Pu ∧
-          (∀ R, ∃ v ≤ (1 : NNReal), Pu.map (fun u => Y u R) = ProbabilityTheory.gaussianReal 0 v) ∧
-          |(EVc Ah Bh (SL j) (SR j) (f j) 1 - EVc Ah0 Bh (SL j) (SR j) (f j) 0) / n j -
-            β / 2 * ∫ u, (∫ t in (0 : ℝ)..1, pertPairE NL NR QR (f j) β 1 ((n j : ℝ) ^ (3 / 8 : ℝ)) t
-              (Apath Λ t) (Y u) fun x y => frob (symPart (cg (n j : ℝ) (NL x.1) (NL y.1)) - Λ t)
-                (symPart (cg (p j : ℝ) (NR x.2) (NR y.2)) - QR)) ∂Pu| ≤
-            ρ j + C * (δ + ϖ δ + log (C / δ) / β) :=
-  thm_sympath' (Or.inr hsync) hS hϖ hf lam0
-
 
 /-! ### Upper bounds from the symmetric identity (`cor:kbounds`) -/
 
@@ -1982,8 +1960,11 @@ lemma avgPair_Dsym_nonpos {NL : Fin a → Mat n k} {NR : Fin b → Mat p k} {QL 
 
 end KBounds
 
-/-- `cor:kbounds` with the hypothesis `k = 1 ∨ fact:sync`. -/
-theorem cor_kbounds' {k : ℕ} (hsync : k = 1 ∨ SyncFact) {α : ℝ} {QL QR Ah Bh : Matrix (Fin k) (Fin k) ℝ}
+/-- **`cor:kbounds`** (upper bounds for `k ≥ 1`). If for all large `n`, all `β ≥ 1`, `t ∈ [0,1]`,
+all finite nets of `I_L`, `I_R`, every realisation `H` of the field and every pair `R ≠ R'` of outer net points,
+`sym(σ_Rᵀσ_{R'})/n ⪰ Λ(t)`, then `limsup (E V₁ − E V₀^{A(0)})/n ≤ 0`. (The hypothesis is asked for every net, which
+is at least as strong as the paper's.) -/
+theorem cor_kbounds {k : ℕ} {α : ℝ} {QL QR Ah Bh : Matrix (Fin k) (Fin k) ℝ}
     {n p : ℕ → ℕ} {SL : ∀ j, Set (Mat (n j) k)} {SR : ∀ j, Set (Mat (p j) k)}
     (hS : ShellSeq k α QL QR Ah Bh n p SL SR) {ϖ : ℝ → ℝ} (hϖ : Modulus ϖ)
     {f : ∀ j, Mat (n j) k → Mat (p j) k → ℝ} (hf : ∀ j, ModCont ϖ (SL j) (SR j) (f j))
@@ -1995,7 +1976,7 @@ theorem cor_kbounds' {k : ℕ} (hsync : k = 1 ∨ SyncFact) {α : ℝ} {QL QR Ah
         ((n j : ℝ)⁻¹ • symPart ((sigmaR NL β H R)ᵀ * sigmaR NL β H R') - Λ t).PosSemidef) :
     LimsupLe (fun j => (EVc Ah Bh (SL j) (SR j) (f j) 1 - EVc Ah0 Bh (SL j) (SR j) (f j) 0) / n j) 0 := by
   obtain ⟨B, hB⟩ := hΛ.bdd
-  obtain ⟨C, hC, hmain⟩ := thm_sympath' hsync hS hϖ hf B
+  obtain ⟨C, hC, hmain⟩ := thm_sympath hS hϖ hf B
   intro ε hε
   -- choose `δ` and `β`
   have hlim : Tendsto (fun δ => C * (δ + ϖ δ)) (𝓝[>] 0) (𝓝 0) := by
@@ -2041,27 +2022,10 @@ theorem cor_kbounds' {k : ℕ} (hsync : k = 1 ∨ SyncFact) {α : ℝ} {QL QR Ah
   have hδ1' : C * (δ + ϖ δ) < ε / 3 := hδ1
   linarith
 
-/-- **`cor:kbounds`** (upper bounds for `k ≥ 1`), modulo `fact:sync`. If for all large `n`, all `β ≥ 1`, `t ∈ [0,1]`,
-all finite nets of `I_L`, `I_R`, every realisation `H` of the field and every pair `R ≠ R'` of outer net points,
-`sym(σ_Rᵀσ_{R'})/n ⪰ Λ(t)`, then `limsup (E V₁ − E V₀^{A(0)})/n ≤ 0`. (The hypothesis is asked for every net, which
-is at least as strong as the paper's.) -/
-theorem cor_kbounds (hsync : SyncFact) {k : ℕ} {α : ℝ} {QL QR Ah Bh : Matrix (Fin k) (Fin k) ℝ}
-    {n p : ℕ → ℕ} {SL : ∀ j, Set (Mat (n j) k)} {SR : ∀ j, Set (Mat (p j) k)}
-    (hS : ShellSeq k α QL QR Ah Bh n p SL SR) {ϖ : ℝ → ℝ} (hϖ : Modulus ϖ)
-    {f : ∀ j, Mat (n j) k → Mat (p j) k → ℝ} (hf : ∀ j, ModCont ϖ (SL j) (SR j) (f j))
-    {Λ : ℝ → Matrix (Fin k) (Fin k) ℝ} (hΛ : PathLam Λ) (Ah0 : Matrix (Fin k) (Fin k) ℝ)
-    (hAh0 : Ah0 * Ah0ᵀ = Apath Λ 0)
-    (hpos : ∀ᶠ j in atTop, ∀ β ≥ 1, ∀ t ∈ Icc (0 : ℝ) 1, ∀ (a b : ℕ) [NeZero a] [NeZero b]
-      (NL : Fin a → Mat (n j) k) (NR : Fin b → Mat (p j) k), (∀ i, NL i ∈ SL j) → (∀ i, NR i ∈ SR j) →
-      ∀ (H : Fin a × Fin b → ℝ) (R R' : Fin b), R ≠ R' →
-        ((n j : ℝ)⁻¹ • symPart ((sigmaR NL β H R)ᵀ * sigmaR NL β H R') - Λ t).PosSemidef) :
-    LimsupLe (fun j => (EVc Ah Bh (SL j) (SR j) (f j) 1 - EVc Ah0 Bh (SL j) (SR j) (f j) 0) / n j) 0 :=
-  cor_kbounds' (Or.inr hsync) hS hϖ hf hΛ Ah0 hAh0 hpos
-
 /-- **`prop:cone`** (sign-constrained inner sets). If `I_L ⊆ K` for a closed convex cone `K` with
 `sym(AᵀB) ⪰ 0` for all `A, B ∈ K`, then, in the setting of `thm:sympath`, `limsup (E V₁ − E V₀⁰)/n ≤ 0`. For `k = 1`
-without `fact:sync`; for `k > 1` modulo it. -/
-theorem prop_cone {k : ℕ} (hsync : k = 1 ∨ SyncFact) {α : ℝ} {QL QR Ah Bh : Matrix (Fin k) (Fin k) ℝ}
+without `fact:sync`; for `k > 1` using `Static.syncFact`. -/
+theorem prop_cone {k : ℕ} {α : ℝ} {QL QR Ah Bh : Matrix (Fin k) (Fin k) ℝ}
     {n p : ℕ → ℕ} {SL : ∀ j, Set (Mat (n j) k)} {SR : ∀ j, Set (Mat (p j) k)}
     (hS : ShellSeq k α QL QR Ah Bh n p SL SR) {ϖ : ℝ → ℝ} (hϖ : Modulus ϖ)
     {f : ∀ j, Mat (n j) k → Mat (p j) k → ℝ} (hf : ∀ j, ModCont ϖ (SL j) (SR j) (f j))
@@ -2076,7 +2040,7 @@ theorem prop_cone {k : ℕ} (hsync : k = 1 ∨ SyncFact) {α : ℝ} {QL QR Ah Bh
         simpa [this] using (Matrix.PosSemidef.zero : (0 : Matrix (Fin k) (Fin k) ℝ).PosSemidef)⟩
   have hA0 : (0 : Matrix (Fin k) (Fin k) ℝ) * 0ᵀ = Apath (fun _ : ℝ => (0 : Matrix (Fin k) (Fin k) ℝ)) 0 := by
     ext a b; simp [Apath]
-  refine cor_kbounds' hsync hS hϖ hf hΛ 0 hA0 (Eventually.of_forall fun j β _ t _ a b _ _ NL NR hNL _ H R R' _ => ?_)
+  refine cor_kbounds hS hϖ hf hΛ 0 hA0 (Eventually.of_forall fun j β _ t _ a b _ _ NL NR hNL _ H R R' _ => ?_)
   have hmem : ∀ R, sigmaR NL β H R ∈ K j := fun R =>
     (hKcv j).sum_mem (fun L _ => (om_pos β H R L).le) (by simpa using om_sum β H R)
       (fun L _ => hsub j (hNL L))

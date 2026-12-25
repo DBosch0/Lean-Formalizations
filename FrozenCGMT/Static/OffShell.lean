@@ -2,7 +2,7 @@
 Paper II, `sec:offshell`: `thm:offshell` (the off-shell asymptotic Gordon inequality), the steps of its proof, and
 the remark `lem:offshell` (an exact off-shell identity).
 
-**Status: proved, no `sorry`.** Proved: `lem:offshell`, `thm:offshell` (with `fact:sync` as `hsync`), including
+**Status: proved.** The shell input is discharged in `Static/Separated`. This file covers
 Step 2 (`sqrt_sub_le`, `proj_shell`) and Step 4 (`expect_min_ge`, from `Static/MaureyPisier`). See the README, section "Paper II".
 Proved pieces of `lem:offshell`: `frob_factor_swap`, `offshell_D_eq`, `gordon_bracket_nonneg` (`Static/Shell`).
 
@@ -1267,8 +1267,20 @@ lemma ModContA.modCont {n p k : ℕ} {ϖ : ℝ → ℝ} (hϖ : Monotone ϖ) {A :
     ModCont (fun r => ϖ (A * r)) SL SR f := fun L hL L' hL' R hR R' hR' =>
   (hf L hL L' hL' R hR R' hR').trans (mul_le_mul_of_nonneg_left (hϖ (dLRA_le hA L L' R R')) (Nat.cast_nonneg _))
 
+/-- Only this estimate is needed after projection. The oscillation need not vanish at zero.
+Separating this interface avoids importing the cascade into its own dependencies. -/
+def ShellEstimate : Prop :=
+  ∀ {k : ℕ}, 0 < k → ∀ {α : ℝ} {QL QR Ah Bh : Matrix (Fin k) (Fin k) ℝ}
+    {n p : ℕ → ℕ} {SL : ∀ j, Set (Mat (n j) k)} {SR : ∀ j, Set (Mat (p j) k)},
+    ShellSeq k α QL QR Ah Bh n p SL SR →
+    ∃ C > 0, ∀ (ϖ : ℝ → ℝ), Monotone ϖ → (∀ x, 0 ≤ ϖ x) →
+      ∀ f : ∀ j, Mat (n j) k → Mat (p j) k → ℝ, (∀ j, ModCont ϖ (SL j) (SR j) (f j)) →
+      ∀ δ ∈ Set.Ioo (0 : ℝ) 1, ∀ ε > 0, ∀ᶠ j in atTop,
+        -(2 * (C * δ + ϖ δ)) - ε ≤
+          (EVc Ah Bh (SL j) (SR j) (f j) 1 - EVc Ah Bh (SL j) (SR j) (f j) 0) / n j
+
 set_option maxHeartbeats 1000000 in
-lemma offshell_fixed_Q (hsync : SyncFact) {k : ℕ} (hk : 0 < k) {α lam0 Λ Cp : ℝ}
+lemma offshell_fixed_Q (bound : ShellEstimate) {k : ℕ} (hk : 0 < k) {α lam0 Λ Cp : ℝ}
     (hα : 0 < α) (hlam0 : 0 < lam0) (hΛ : 1 ≤ Λ)
     (hCp_ge : (k : ℝ) / (2 * √lam0) ≤ Cp)
     (hproj : ∀ (m : ℕ), 0 < m → ∀ (L : Mat m k) (Q : Matrix (Fin k) (Fin k) ℝ) (δ : ℝ),
@@ -1399,12 +1411,12 @@ lemma offshell_fixed_Q (hsync : SyncFact) {k : ℕ} (hk : 0 < k) {α lam0 Λ Cp 
       neR := fun j => (hneR j i).image _
       shL := fun j _ ⟨L, hL, hEq⟩ => hEq ▸ (hprojL j L hL).1
       shR := fun j _ ⟨R, hR, hEq⟩ => hEq ▸ (hprojR j i R hR).1 }
-  -- Step 3: `mgordon_quant` for each `i : ι`
+  -- Step 3: fix the shell before choosing its mesh.
   have hstep3_i : ∀ i : ι, ∀ᶠ j in atTop,
       -(2 * ϖ (3 * Cp * (δL + A * δR))) - ε / 2 ≤
         (EVc Ah (Bh i) (TL j) (TR j i) (ftilde j i) 1 - EVc Ah (Bh i) (TL j) (TR j i) (ftilde j i) 0) / n j := by
     intro i
-    obtain ⟨Ci, hCi, hmq⟩ := mgordon_quant hsync (hSS i)
+    obtain ⟨Ci, hCi, hmq⟩ := bound hk (hSS i)
     set δ' := min (1 / 2) (min (Cp * (δL + A * δR) / A) (ε / (12 * Ci)))
     have hδ'pos : 0 < δ' := lt_min (by norm_num) (lt_min (by positivity) (by positivity))
     have hδ'lt1 : δ' < 1 := (min_le_left _ _).trans_lt (by norm_num)
@@ -1416,28 +1428,8 @@ lemma offshell_fixed_Q (hsync : SyncFact) {k : ℕ} (hk : 0 < k) {α lam0 Λ Cp 
       have h1 : 2 * Ci * δ' ≤ 2 * Ci * (ε / (12 * Ci)) := mul_le_mul_of_nonneg_left this (by positivity)
       have h2 : 2 * Ci * (ε / (12 * Ci)) = ε / 6 := by field_simp [hCi.ne']; ring
       linarith
-    set Lterm := (k : ℝ) * max (log (Ci / δ')) 0 * (1 + 1 / α)
-    set β := max 1 (6 * Lterm / ε + 1)
-    have hβ1 : 1 ≤ β := le_max_left _ _
-    have hβpos : 0 < β := by linarith
-    have hβterm : (k : ℝ) * log (Ci / δ') * (1 / β + 1 / (α * β)) ≤ ε / 6 := by
-      have h1 : 1 / β + 1 / (α * β) = (1 + 1 / α) / β := by field_simp [hα.ne', hβpos.ne']
-      rw [h1]
-      have h2 : (k : ℝ) * log (Ci / δ') * ((1 + 1 / α) / β) ≤ Lterm / β := by
-        have : (k : ℝ) * log (Ci / δ') ≤ (k : ℝ) * max (log (Ci / δ')) 0 :=
-          mul_le_mul_of_nonneg_left (le_max_left _ _) (Nat.cast_nonneg k)
-        have : (k : ℝ) * log (Ci / δ') * (1 + 1 / α) ≤ Lterm :=
-          mul_le_mul_of_nonneg_right this (by positivity)
-        have e : (k : ℝ) * log (Ci / δ') * ((1 + 1 / α) / β) = ((k : ℝ) * log (Ci / δ') * (1 + 1 / α)) / β := by ring
-        rw [e]; exact div_le_div_of_nonneg_right this hβpos.le
-      refine h2.trans ?_
-      rw [div_le_iff₀ hβpos]
-      have hβ2 : 6 * Lterm / ε ≤ β := (by linarith : 6 * Lterm / ε ≤ 6 * Lterm / ε + 1).trans (le_max_right _ _)
-      have : ε / 6 * (6 * Lterm / ε) ≤ ε / 6 * β := mul_le_mul_of_nonneg_left hβ2 (by positivity)
-      have e : ε / 6 * (6 * Lterm / ε) = Lterm := by field_simp [hε.ne']
-      linarith
     have hmq' := hmq (fun r => ϖ (A * r + 2 * Cp * (δL + A * δR))) (fun a b hab => hϖ.mono (by nlinarith))
-      (fun x => hϖ.nonneg _) (fun j => ftilde j i) (fun j => hmod_ftilde j i) β hβ1 δ' ⟨hδ'pos, hδ'lt1⟩ (ε / 6) (by positivity)
+      (fun x => hϖ.nonneg _) (fun j => ftilde j i) (fun j => hmod_ftilde j i) δ' ⟨hδ'pos, hδ'lt1⟩ (ε / 6) (by positivity)
     filter_upwards [hmq'] with j hj
     have hϖle : ϖ (A * δ' + 2 * Cp * (δL + A * δR)) ≤ ϖ (3 * Cp * (δL + A * δR)) := hϖ.mono (by linarith)
     linarith
@@ -1738,7 +1730,7 @@ lemma offshell_fixed_Q (hsync : SyncFact) {k : ℕ} (hk : 0 < k) {α lam0 Λ Cp 
 
 /-- **`thm:offshell` with a weight on the outer distance.** If `|f(x) − f(x')| ≤ n ϖ(d_L + A d_R)`, the conclusion of
 `thm:offshell` holds with a constant that depends only on `k`, `α`, `𝒦_L`, `𝒦_R`, not on `A ≥ 1` or on the problem. -/
-theorem thm_offshell_aniso (hsync : SyncFact) {k : ℕ} {α : ℝ} (hα : 0 < α)
+theorem offshell_aniso_of_estimate (bound : ShellEstimate) {k : ℕ} {α : ℝ} (hα : 0 < α)
     {KL KR : Set (Matrix (Fin k) (Fin k) ℝ)} (hKL : IsCompact KL) (hKR : IsCompact KR)
     (hKLpd : ∀ Q ∈ KL, Q.PosDef) (hKRpd : ∀ Q ∈ KR, Q.PosDef) :
     ∃ C > 0, ∀ {n p : ℕ → ℕ} (hpos : ∀ j, 0 < n j ∧ 0 < p j) (hn : Tendsto n atTop atTop)
@@ -1919,7 +1911,7 @@ theorem thm_offshell_aniso (hsync : SyncFact) {k : ℕ} {α : ℝ} (hα : 0 < α
   obtain ⟨φ, hφ_mono, hφ_prop⟩ := Filter.extraction_of_frequently_atTop hfreq_sub
   have hJne : J.Nonempty := (hφ_prop 0).2.1
   have : Nonempty {Q' // Q' ∈ J} := ⟨⟨hJne.choose, hJne.choose_spec⟩⟩
-  have hfixed := offshell_fixed_Q hsync hk hα hlam0 hΛ hCp_ge hproj
+  have hfixed := offshell_fixed_Q bound hk hα hlam0 hΛ hCp_ge hproj
     (fun r => hpos (φ r)) (hn.comp hφ_mono.tendsto_atTop) (hnp.comp hφ_mono.tendsto_atTop)
     (fun r => hcL (φ r)) (fun r => hcR (φ r))
     (fun r L hL w => hKLb' _ (hGL (φ r) L hL) w) (fun r R hR w => hKRb' _ (hGR (φ r) R hR) w)
@@ -1946,12 +1938,12 @@ theorem thm_offshell_aniso (hsync : SyncFact) {k : ℕ} {α : ℝ} (hα : 0 < α
     nlinarith [hϖ.nonneg (3 * Cp * (2 * δ + A * (δ / A)))]
   exact hbad_r (by linarith)
 
-/-- **`thm:offshell`** (with `fact:sync` as the hypothesis `hsync`). Let the index sets be compact and
+/-- **`thm:offshell`** from the shell estimate. Let the index sets be compact and
 non-empty, with Gram matrices in compact subsets `𝒦_L`, `𝒦_R` of the positive definite cone, and `f` with
 `|f(x) − f(x')| ≤ n ϖ(d(x,x'))`. There is `C` (depending on `k`, `α`, `𝒦_L`, `𝒦_R`) such that for every `δ > 0`,
 `liminf_n (E V₁ − sup_{Q ∈ 𝒦_L} E V_aux^{Q,δ})/n ≥ −C(δ + ϖ(Cδ))`; stated uniformly over the `Q` with non-empty
 slice. -/
-theorem thm_offshell (hsync : SyncFact) {k : ℕ} {α : ℝ} (hα : 0 < α) {n p : ℕ → ℕ}
+theorem offshell_of_estimate (bound : ShellEstimate) {k : ℕ} {α : ℝ} (hα : 0 < α) {n p : ℕ → ℕ}
     (hpos : ∀ j, 0 < n j ∧ 0 < p j) (hn : Tendsto n atTop atTop)
     (hnp : Tendsto (fun j => (n j : ℝ) / p j) atTop (𝓝 α))
     {KL KR : Set (Matrix (Fin k) (Fin k) ℝ)} (hKL : IsCompact KL) (hKR : IsCompact KR)
@@ -1965,7 +1957,7 @@ theorem thm_offshell (hsync : SyncFact) {k : ℕ} {α : ℝ} (hα : 0 < α) {n p
     (hf : ∀ j, ModCont ϖ (SL j) (SR j) (f j)) :
     ∃ C > 0, ∀ δ > 0, ∀ ε > 0, ∀ᶠ j in atTop, ∀ Q ∈ KL, (sliceL (SL j) Q δ).Nonempty →
       -(C * (δ + ϖ (C * δ))) - ε ≤ (EV1 (SL j) (SR j) (f j) - EVaux (SL j) (SR j) (f j) Q δ) / n j := by
-  obtain ⟨C, hC, h⟩ := thm_offshell_aniso hsync hα hKL hKR hKLpd hKRpd
+  obtain ⟨C, hC, h⟩ := offshell_aniso_of_estimate bound hα hKL hKR hKLpd hKRpd
   exact ⟨C, hC, h hpos hn hnp hcL hcR hL0 hR0 hGL hGR hϖ le_rfl fun j L hL L' hL' R hR R' hR' => by
     simpa [dLRA, dLR] using hf j L hL L' hL' R hR R' hR'⟩
 

@@ -1,7 +1,7 @@
 /-
 Paper II, `thm:mgordon`, Step 5: the quantitative final display `mgordon_quant` and `thm_mgordon`.
 
-**Status: proved** (with `fact:sync` as the hypothesis `hsync`). See the README, section "Paper II".
+**Status: proved**. See the README, section "Paper II".
 
 The pieces, in the order of the proof (`sec:mgordon-proof`):
 * Step 2 (perturbation): `exists_pert` builds, for slots `θ < T`, independent Gaussian processes `Y_θ` on the
@@ -1741,7 +1741,7 @@ Proof (`sec:mgordon-proof`): `δ`-nets of the shell sets (`net_exists`, `EVc_net
 perturbed `thm:rsb` with `m = 1`, `τ = n^{3/8}` and slots `T = j` (`exists_pert`, `chain_avg`); `lem:gg` for the
 perturbed outer measure (`gg_slot`) feeds `mgordon_step4`, which kills the skew term; the entropy and the
 perturbation give the remaining terms. -/
-theorem mgordon_quant (hsync : SyncFact) {k : ℕ} {α : ℝ} {QL QR Ah Bh : Matrix (Fin k) (Fin k) ℝ}
+theorem mgordon_quant {k : ℕ} {α : ℝ} {QL QR Ah Bh : Matrix (Fin k) (Fin k) ℝ}
     {n p : ℕ → ℕ} {SL : ∀ j, Set (Mat (n j) k)} {SR : ∀ j, Set (Mat (p j) k)}
     (hS : ShellSeq k α QL QR Ah Bh n p SL SR) :
     ∃ C > 0, ∀ (ϖ : ℝ → ℝ), Monotone ϖ → (∀ x, 0 ≤ ϖ x) →
@@ -1850,7 +1850,7 @@ theorem mgordon_quant (hsync : SyncFact) {k : ℕ} {α : ℝ} {QL QR Ah Bh : Mat
       simp only [K]; ring
     rw [e2]
     exact mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left hr (by positivity)) (abs_nonneg _)
-  have hSk := mgordon_step4 hsync hS.hQR p hp_tend (fun j => NR j) (fun j y => y.1)
+  have hSk := mgordon_step4 hS.hQR p hp_tend (fun j => NR j) (fun j y => y.1)
     (fun j y => hS.shR j y.1 (hNR j y.2)) (fun j => (Fin (N j + 1) → ℝ) × (Fin (N' j + 1) → ℝ))
     (fun j => (gaussPi (N j + 1)).prod (gaussPi (N' j + 1))) (unif01'.prod ν) G hGm hG0 hG1 hgg
   have hSk' : Tendsto (fun j => β / 2 * trace QL *
@@ -1971,16 +1971,16 @@ theorem mgordon_quant (hsync : SyncFact) {k : ℕ} {α : ℝ} {QL QR Ah Bh : Mat
 end Final
 
 
-/-- **`thm:mgordon`** (with `fact:sync` as the hypothesis `hsync`), from `mgordon_quant`:
+/-- **`thm:mgordon`**, from `mgordon_quant`:
 `liminf_n (E V₁ − E V₀)/n ≥ 0`, for every `k`, every compact non-empty index sets on the Gram shells and every
 deterministic `f` with `|f(x) − f(x')| ≤ n ϖ(d(x,x'))`. -/
-theorem thm_mgordon (hsync : SyncFact) {k : ℕ} {α : ℝ} {QL QR Ah Bh : Matrix (Fin k) (Fin k) ℝ}
+theorem thm_mgordon {k : ℕ} {α : ℝ} {QL QR Ah Bh : Matrix (Fin k) (Fin k) ℝ}
     {n p : ℕ → ℕ} {SL : ∀ j, Set (Mat (n j) k)} {SR : ∀ j, Set (Mat (p j) k)}
     (hS : ShellSeq k α QL QR Ah Bh n p SL SR) {ϖ : ℝ → ℝ} (hϖ : Modulus ϖ)
     {f : ∀ j, Mat (n j) k → Mat (p j) k → ℝ} (hf : ∀ j, ModCont ϖ (SL j) (SR j) (f j)) :
     ∀ ε > 0, ∀ᶠ j in atTop,
       -ε ≤ (EVc Ah Bh (SL j) (SR j) (f j) 1 - EVc Ah Bh (SL j) (SR j) (f j) 0) / n j := by
-  obtain ⟨C, hC, hq⟩ := mgordon_quant hsync hS
+  obtain ⟨C, hC, hq⟩ := mgordon_quant hS
   intro ε hε
   have hα := hS.hα
   -- `δ` with `2(Cδ + ϖ(δ)) < ε/3`

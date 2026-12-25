@@ -1,8 +1,8 @@
 /-
-Paper II, `app:sync`: `fact:sync` (cited, as a hypothesis), `prop:sym` = `thm:panchenko` (symmetry of
+Paper II, `app:sync`: `fact:sync`, `prop:sym` = `thm:panchenko` (symmetry of
 Ghirlanda–Guerra overlap arrays), and the verification of the hypotheses (extension of the GG identities).
 
-**Status: proved, no `sorry`** (`fact:sync` enters as the hypothesis `SyncFact`). See the README, section
+**Status: proved**, using `Static.syncFact`. See the README, section
 "Paper II".
 Proved pieces used here: `lem:near` (`Static/Near`), `lem:tourn` (`Static/Tournament`), `prop:sym` Steps 2, 4, 5
 (`Static/Sym`: `sq_asym`, `sym_core`, `sym_contra`).
@@ -12,7 +12,7 @@ Proved pieces used here: `lem:near` (`Static/Near`), `lem:tourn` (`Static/Tourna
 * "A limit in distribution of overlap arrays of configurations on `𝕊_R(Q)`" enters through the properties the proof
   uses (`OverlapArray`): measurable entries, diagonal `Q`, `𝓡_{ℓ'ℓ} = 𝓡_{ℓℓ'}ᵀ`, the `kM × kM` Gram matrices are
   positive semi-definite, and the law is invariant under transpositions of two replicas.
-* `fact:sync` (Panchenko's synchronization theorem) is **not proved**: it is the hypothesis `SyncFact`, stated for
+* `fact:sync` (Panchenko's synchronization theorem) is proved in `Static/Synchronization` for
   scalar arrays on a probability space `Ω : Type`. See "Relation to the literature" below.
 
 **Relation to the literature** (checked against `panchenko2015` = Panchenko, *The free energy in a multi-species
@@ -30,7 +30,7 @@ Sherrington–Kirkpatrick model*, Ann. Probab. 43 (2015), and `panchenko2018pott
   `R^j = Λ^j/c_j` (diagonal `1`) and `λ_j = c_j/Σ_i c_i`; then `Λ^j = c_j L'_j(Σ_i Λ^i / Σ_i c_i)`, which is
   non-decreasing and `1`-Lipschitz in `Σ_i Λ^i`. This needs `c_j > 0`, so `ScalarGG` asks for a **positive** constant
   diagonal. The `L_j` of Theorem 4 live on `[0,1]`; here they are defined on `ℝ` (extend by constants).
-* Differences that only weaken `SyncFact` (make the assumed fact safer): the structural properties of `ScalarGG`
+* Conventions in `SyncFact`: the structural properties of `ScalarGG`
   (symmetry, positive semi-definiteness, constant diagonal) are asked for every `ω`, not almost surely; the conclusion
   is stated only off the diagonal, `ℓ ≠ ℓ'`. Exchangeability is invariance of the law under transpositions of two
   replicas, which generate the finite permutations.
@@ -38,7 +38,7 @@ Sherrington–Kirkpatrick model*, Ann. Probab. 43 (2015), and `panchenko2018pott
   properties, as in Panchenko's proofs (`panchenko2018potts`, paragraph before Lemma 10: the properties "hold trivially
   before we pass to the limit and are inherited by the limiting array").
 -/
-import FrozenCGMT.Static.Near
+import FrozenCGMT.Static.Synchronization
 import FrozenCGMT.Static.Sym
 
 open MeasureTheory Finset Matrix
@@ -50,43 +50,6 @@ set_option linter.unusedVariables false
 noncomputable section
 
 namespace FrozenCGMT.Static
-
-section Scalar
-
-variable {Ω : Type} [MeasurableSpace Ω]
-
-/-- The off-diagonal entries of `r` scalar arrays among the first `s` replicas (diagonal set to `0`). -/
-def resArrs {r : ℕ} (Λ : Fin r → ℕ → ℕ → Ω → ℝ) (s : ℕ) (ω : Ω) : Fin r → Fin s → Fin s → ℝ :=
-  fun j i i' => if i = i' then 0 else Λ j i i' ω
-
-/-- The hypotheses of `fact:sync` for a family `Λ¹, …, Λʳ` of scalar arrays: measurable, symmetric, jointly
-exchangeable (transpositions of two replicas), each array with positive semi-definite finite sections and a positive
-constant diagonal (needed to rescale to Panchenko's diagonal `1`), and the GG identities for all bounded measurable test functions `φ(Λ¹_{ℓℓ'}, …, Λʳ_{ℓℓ'})` and all bounded
-measurable `Φ` of the off-diagonal entries of the first `s` replicas. -/
-structure ScalarGG (P : Measure Ω) {r : ℕ} (Λ : Fin r → ℕ → ℕ → Ω → ℝ) : Prop where
-  meas : ∀ j i i', Measurable (Λ j i i')
-  symm : ∀ j i i' ω, Λ j i i' ω = Λ j i' i ω
-  exch : ∀ a b : ℕ, P.map (fun ω j i i' => Λ j (Equiv.swap a b i) (Equiv.swap a b i') ω) =
-    P.map (fun ω j i i' => Λ j i i' ω)
-  psd : ∀ j (M : ℕ) ω, (Matrix.of fun i i' : Fin M => Λ j i i' ω).PosSemidef
-  diag : ∀ j, ∃ c, 0 < c ∧ ∀ i ω, Λ j i i ω = c
-  gg : ∀ s, 2 ≤ s → ∀ Φ : (Fin r → Fin s → Fin s → ℝ) → ℝ, Measurable Φ → (∃ C, ∀ w, |Φ w| ≤ C) →
-    ∀ φ : (Fin r → ℝ) → ℝ, Measurable φ → (∃ C, ∀ x, |φ x| ≤ C) →
-      ∫ ω, Φ (resArrs Λ s ω) * φ (fun j => Λ j 0 s ω) ∂P =
-        1 / s * (∫ ω, Φ (resArrs Λ s ω) ∂P) * (∫ ω, φ (fun j => Λ j 0 1 ω) ∂P) +
-          1 / s * ∑ ℓ ∈ Ico 1 s, ∫ ω, Φ (resArrs Λ s ω) * φ (fun j => Λ j 0 ℓ ω) ∂P
-
-end Scalar
-
-/-- **`fact:sync`** (Panchenko's synchronization theorem; cited, not proved: `panchenko2015`, Theorem 4, in the
-general form of `panchenko2018potts`, Lemma 10 (ii); see the header). For jointly exchangeable scalar arrays
-`Λ¹, …, Λʳ` with the GG identities for all joint test functions, there are non-decreasing `1`-Lipschitz `𝖫_j` with
-`Λʲ_{ℓℓ'} = 𝖫_j(Σ_i Λⁱ_{ℓℓ'})` a.s. for `ℓ ≠ ℓ'`. Used only as a hypothesis. -/
-def SyncFact : Prop :=
-  ∀ {Ω : Type} [MeasurableSpace Ω] (P : Measure Ω) [IsProbabilityMeasure P] (r : ℕ)
-    (Λ : Fin r → ℕ → ℕ → Ω → ℝ), ScalarGG P Λ →
-    ∃ Lf : Fin r → ℝ → ℝ, (∀ j, Monotone (Lf j) ∧ LipschitzWith 1 (Lf j)) ∧
-      ∀ j (ℓ ℓ' : ℕ), ℓ ≠ ℓ' → ∀ᵐ ω ∂P, Λ j ℓ ℓ' ω = Lf j (∑ i, Λ i ℓ ℓ' ω)
 
 section Matrix
 
@@ -292,7 +255,7 @@ theorem trace_ggArray (h : OverlapArray P Q 𝓡) (hgg : GGMat P 𝓡) : GGArray
 /-- **`prop:sym`, Step 2** (three applications of `fact:sync`): the diagonal entries are `1`-Lipschitz
 functions of the trace, `𝓡^{cc}_{ℓℓ'} = 𝖫_c(T_{ℓℓ'})`, and for `a ≠ b` the asymmetry is a continuous function of
 the trace, `|𝓡^{ab}_{ℓℓ'} − 𝓡^{ba}_{ℓℓ'}| = 𝒜_{ab}(T_{ℓℓ'})` a.s., `ℓ ≠ ℓ'`. -/
-theorem sym_step2 (hsync : SyncFact) (hQ : Q.PosDef) (h : OverlapArray P Q 𝓡) (hgg : GGMat P 𝓡) :
+theorem sym_step2 (hQ : Q.PosDef) (h : OverlapArray P Q 𝓡) (hgg : GGMat P 𝓡) :
     (∃ Lf : k → ℝ → ℝ, (∀ c, LipschitzWith 1 (Lf c)) ∧
       ∀ c (ℓ ℓ' : ℕ), ℓ ≠ ℓ' → ∀ᵐ ω ∂P, 𝓡 ℓ ℓ' ω c c = Lf c (TrArr 𝓡 ℓ ℓ' ω)) ∧
     ∀ a b : k, a ≠ b → ∃ Aab : ℝ → ℝ, Continuous Aab ∧
@@ -306,7 +269,7 @@ theorem sym_step2 (hsync : SyncFact) (hQ : Q.PosDef) (h : OverlapArray P Q 𝓡)
   have hdiag1 : ∀ c (ℓ ℓ' : ℕ) ω, LamArr 1 (Pi.single c 1) 𝓡 ℓ ℓ' ω = 𝓡 ℓ ℓ' ω c c := fun c ℓ ℓ' ω => by
     simp [LamArr, Pi.single_apply]
   -- first application: `𝓡^{cc} = 𝖫_c(T)`
-  obtain ⟨L1, hL1, hs1⟩ := hsync P (Fintype.card k) _
+  obtain ⟨L1, hL1, hs1⟩ := syncFact P (Fintype.card k) _
     (scalarGG_lam hQ h hgg 1 (Fintype.card k) le_rfl (fun j => Pi.single (e.symm j) 1)
       (fun j a => by by_cases h' : a = e.symm j <;> simp [h'])
       (fun j h0 => by have := congrFun h0 (e.symm j); simp at this))
@@ -330,8 +293,8 @@ theorem sym_step2 (hsync : SyncFact) (hQ : Q.PosDef) (h : OverlapArray P Q 𝓡)
   have hnS : ∀ j, lamS j ≠ 0 := fun j h0 => by
     have := congrFun h0 a
     fin_cases j <;> simp [lamS, Pi.single_apply, hab] at this
-  obtain ⟨S1, hS1, hs2⟩ := hsync P 2 _ (scalarGG_lam hQ h hgg 1 2 le_rfl lamS hbS hnS)
-  obtain ⟨S2, hS2, hs3⟩ := hsync P 2 _ (scalarGG_lam hQ h hgg 2 2 (by norm_num) lamS hbS hnS)
+  obtain ⟨S1, hS1, hs2⟩ := syncFact P 2 _ (scalarGG_lam hQ h hgg 1 2 le_rfl lamS hbS hnS)
+  obtain ⟨S2, hS2, hs3⟩ := syncFact P 2 _ (scalarGG_lam hQ h hgg 2 2 (by norm_num) lamS hbS hnS)
   have cLa : Continuous (L1 (e a)) := (hL1 _).2.continuous
   have cLb : Continuous (L1 (e b)) := (hL1 _).2.continuous
   have cS1 : Continuous (S1 0) := (hS1 0).2.continuous
@@ -528,11 +491,11 @@ lemma asym_null (h : OverlapArray P Q 𝓡) (hT : GGArray P (TrArr 𝓡)) {a b :
   have : 2 * √(κ + 1 + η') * √(4 * (κ + 1) / r + 4 * η') < δ := hbound'
   linarith
 
-/-- **`prop:sym`** (with `fact:sync` as the hypothesis `hsync`): an exchangeable overlap array on `𝕊_R(Q)`,
+/-- **`prop:sym`**: an exchangeable overlap array on `𝕊_R(Q)`,
 `Q ≻ 0`, satisfying the GG identities is symmetric off the diagonal, `𝓡_{ℓℓ'} = 𝓡_{ℓℓ'}ᵀ` a.s. for `ℓ ≠ ℓ'`. -/
-theorem prop_sym (hsync : SyncFact) (hQ : Q.PosDef) (h : OverlapArray P Q 𝓡) (hgg : GGMat P 𝓡) (ℓ ℓ' : ℕ) (hℓ : ℓ ≠ ℓ') :
+theorem prop_sym (hQ : Q.PosDef) (h : OverlapArray P Q 𝓡) (hgg : GGMat P 𝓡) (ℓ ℓ' : ℕ) (hℓ : ℓ ≠ ℓ') :
     ∀ᵐ ω ∂P, (𝓡 ℓ ℓ' ω)ᵀ = 𝓡 ℓ ℓ' ω := by
-  obtain ⟨⟨Lf, hLf, hL⟩, hasym⟩ := sym_step2 hsync hQ h hgg
+  obtain ⟨⟨Lf, hLf, hL⟩, hasym⟩ := sym_step2 hQ h hgg
   have hT := trace_ggArray h hgg
   -- off-diagonal entries of `𝓡₀₁` are symmetric a.s.
   have hab : ∀ a b : k, ∀ᵐ ω ∂P, 𝓡 0 1 ω a b = 𝓡 0 1 ω b a := fun a b => by
@@ -558,9 +521,9 @@ theorem prop_sym (hsync : SyncFact) (hQ : Q.PosDef) (h : OverlapArray P Q 𝓡) 
   exact (hω y x)
 
 /-- **`thm:panchenko`** is `prop:sym` (the paper proves the theorem by the proposition). -/
-theorem thm_panchenko (hsync : SyncFact) (hQ : Q.PosDef) (h : OverlapArray P Q 𝓡) (hgg : GGMat P 𝓡)
+theorem thm_panchenko (hQ : Q.PosDef) (h : OverlapArray P Q 𝓡) (hgg : GGMat P 𝓡)
     (ℓ ℓ' : ℕ) (hℓ : ℓ ≠ ℓ') : ∀ᵐ ω ∂P, (𝓡 ℓ ℓ' ω)ᵀ = 𝓡 ℓ ℓ' ω :=
-  prop_sym hsync hQ h hgg ℓ ℓ' hℓ
+  prop_sym hQ h hgg ℓ ℓ' hℓ
 
 /-- The monomial covariance `C_θ(Γ) = ∏_j (Γ^{∘q} λʲ, λʲ)^{n_j}` of the perturbation in `thm:mgordon`, Step 2. -/
 def covMono (q : ℕ) {r : ℕ} (lam : Fin r → k → ℝ) (ns : Fin r → ℕ) (Γ : Matrix k k ℝ) : ℝ :=

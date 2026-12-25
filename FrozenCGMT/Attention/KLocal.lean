@@ -2,7 +2,7 @@
 Paper IV, `app:lbk`: the lower bound near a point `(Θ₀, Q₀)`: with probability tending to one, every `(Θ, R)` with `Θ` near
 `Θ₀` and `RᵀR` near `Q₀` has loss at least `n (e₀ − ε)`.
 
-**Status: proved** (assuming `SyncFact`).
+**Status: proved** (from the off-shell comparison).
 -/
 import FrozenCGMT.Attention.KEvents
 

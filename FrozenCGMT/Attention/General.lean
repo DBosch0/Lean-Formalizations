@@ -4,8 +4,8 @@ Paper IV, `sec:general`: attention layers with `k` columns (`def:general`), the 
 `def:softproxk`, `prop:ampubk`).
 
 **Status: definitions.** The statements are proved, with no `sorry`: `thm_lbk` in `LowerBoundK.lean`, `lem_rotinvk` in `RotInv.lean`,
-`prop_linubk` in `LinUB.lean`, `prop_ampubk` in `AmpK.lean`, `softProxK_adm` in `SoftK.lean`. `thm_lbk` assumes Panchenko's
-synchronization theorem (`SyncFact`), as in the paper.
+`prop_linubk` in `LinUB.lean`, `prop_ampubk` in `AmpK.lean`, `softProxK_adm` in `SoftK.lean`. The lower bound uses the
+separated-net proof of the off-shell comparison.
 
 Formulation.
 * *Model* (`GenModel`): `L` tokens, `k` trainable columns, `k*` teacher columns, `s` fixed directions. The loss
