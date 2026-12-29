@@ -1,4 +1,4 @@
-[← Back to README](../README.md)
+[← Back to README](../README.md) · [Paper PDF](https://raw.githubusercontent.com/DBosch0/Papers/main/paper4/paper4.pdf) · [Scripts](https://github.com/DBosch0/Papers/tree/main/paper4/python) · [Results](https://github.com/DBosch0/Papers/tree/main/paper4/results)
 
 <a id="paper-IV"></a>
 # Paper IV — Positional and Semantic Learning in Dot-Product Attention: Gaussian Comparison Bounds for the Empirical Risk

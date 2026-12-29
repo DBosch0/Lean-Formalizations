@@ -33,7 +33,7 @@ env = r"\\begin\{(?:theorem|lemma|proposition|corollary)\}"
 labels = re.findall(env + r"\s*(?:\[.*?\])?\s*\\label\{([^}]+)\}", tex, re.S)
 require(len(labels) == len(re.findall(env, tex)), "Unlabelled statement")
 index = Path("docs/statement-index.md").read_text()
-rows = re.findall(r"\[`([^`]+)`\]\(../../papers/paper5/paper5\.tex#L(\d+)\) \| "
+rows = re.findall(r"\[`([^`]+)`\]\(https://raw\.githubusercontent\.com/DBosch0/Papers/main/paper5/paper5\.pdf#page=\d+ \"TeX line (\d+)\"\) \| "
                   r"\[`(\w+)`\]\(../(.*?)#L(\d+)\)", index)
 require(Counter(labels) == Counter(row[0] for row in rows)
         and len(set(labels)) == len(labels), "Statement index differs from Paper V")

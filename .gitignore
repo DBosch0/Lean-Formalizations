@@ -1,1 +1,4 @@
 .lake/
+
+# Unpublished claim maps
+/docs/paper[67]*.md

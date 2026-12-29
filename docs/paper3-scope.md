@@ -1,6 +1,8 @@
 # Paper III proof review
 
-See the [rewrite audit](../../notes/paper3-rewrite.md) for the current comparison and proposed corrections. The [claim map](paper3.md) covers five lettered summaries, 11 other theorems, 25 propositions, 13 lemmas, 12 corollaries and one definition in [Paper III](../../papers/paper3/paper3.tex). The map points to 116 audited declarations.
+[Paper PDF](https://raw.githubusercontent.com/DBosch0/Papers/main/paper3/paper3.pdf) · [Scripts](https://github.com/DBosch0/Papers/tree/main/paper3/python) · [Results](https://github.com/DBosch0/Papers/tree/main/paper3/results)
+
+The [claim map](paper3.md) covers five lettered summaries, 11 other theorems, 25 propositions, 13 lemmas, 12 corollaries and one definition in [Paper III](https://raw.githubusercontent.com/DBosch0/Papers/main/paper3/paper3.pdf). The map points to 116 audited declarations.
 
 ## Exact finite-size statements
 

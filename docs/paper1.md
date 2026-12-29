@@ -1,4 +1,4 @@
-[← Back to README](../README.md)
+[← Back to README](../README.md) · [Paper PDF](https://raw.githubusercontent.com/DBosch0/Papers/main/paper1/paper1_dynamics.pdf) · [Scripts](https://github.com/DBosch0/Papers/tree/main/paper1/python) · [Results](https://github.com/DBosch0/Papers/tree/main/paper1/results)
 
 <a id="paper-I"></a>
 # Paper I — A Frozen Gaussian Comparison for High-Dimensional Training Dynamics

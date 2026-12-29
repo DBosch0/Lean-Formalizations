@@ -1,5 +1,7 @@
 # Paper V review
 
+[Paper PDF](https://raw.githubusercontent.com/DBosch0/Papers/main/paper5/paper5.pdf) · [Scripts](https://github.com/DBosch0/Papers/tree/main/paper5/python) · [Results](https://github.com/DBosch0/Papers/tree/main/paper5/results)
+
 The [statement index](statement-index.md#paper-v) links the 41 labelled theorems, propositions, lemmas and corollaries to primary declarations. The [claim map](paper5.md) gives the additional proofs needed for individual parts. The cited array fact is proved by `Cascade.syncPos`. The two convexity hypotheses are definitions. They have to be verified where they are used.
 
 ## Where the assumptions matter

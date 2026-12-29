@@ -1,5 +1,7 @@
 # Papers I–V: manuscript and Lean statement audit
 
+[Papers I–V, scripts and results](https://github.com/DBosch0/Papers)
+
 This earlier review predates the [hypothesis reductions](assumption-audit.md). See the [updated verification](final-audit.md#verification).
 
 [Result-by-result index](statement-index.md) · [I](paper1.md) · [II](paper2.md) · [III](paper3.md) · [IV](paper4.md) · [V](paper5.md)
@@ -18,7 +20,7 @@ This earlier review predates the [hypothesis reductions](assumption-audit.md). S
 
 ### Exchangeability and conditioning in SGD
 
-[Theorem](../../papers/paper1/paper1_dynamics.tex#L1392) · [Lean](../FrozenCGMT/MSR/Masks.lean#L501)
+[Theorem](https://raw.githubusercontent.com/DBosch0/Papers/main/paper1/paper1_dynamics.pdf#page=32) · [Lean](../FrozenCGMT/MSR/Masks.lean#L501)
 
 The empirical estimates hold conditionally on the masks. The fixed-feature conclusion averages over them and uses feature permutation invariance and convergence in probability of both pattern frequencies to deterministic laws. Replacing empirical frequencies by limiting frequencies adds their approximation error.
 
@@ -65,8 +67,8 @@ The paper spells out measurability of derivative norms and the joint C¹ assumpt
 
 ## V. Checks and limits of the finding
 
-* The integrability conditions in [RecFin](../FrozenCGMT/Cascade/Ruelle.lean#L111) agree with the [paper's definition of finite recursion](../../papers/paper5/paper5.tex#L315). The uniform grid is appropriate here.
-* [The cube theorem](../FrozenCGMT/Cascade/CubeLimThm.lean#L801) includes the finite-temperature [expected soft minimum](../FrozenCGMT/Cascade/Setting.lean#L81), the limiting variational value, expectation, mean-square and probability convergence. This matches the [soft-minimum convention](../../papers/paper5/paper5.tex#L137).
+* The integrability conditions in [RecFin](../FrozenCGMT/Cascade/Ruelle.lean#L111) agree with the [paper's definition of finite recursion](https://raw.githubusercontent.com/DBosch0/Papers/main/paper5/paper5.pdf#page=9). The uniform grid is appropriate here.
+* [The cube theorem](../FrozenCGMT/Cascade/CubeLimThm.lean#L801) includes the finite-temperature [expected soft minimum](../FrozenCGMT/Cascade/Setting.lean#L81), the limiting variational value, expectation, mean-square and probability convergence. This matches the [soft-minimum convention](https://raw.githubusercontent.com/DBosch0/Papers/main/paper5/paper5.pdf#page=4).
 * [The AMP statement](../FrozenCGMT/Cascade/AmpSE.lean#L1082) puts the probability-one event outside the test functions. [W2Conv](../FrozenCGMT/Cascade/CubeLim.lean#L130) uses continuous tests of at most quadratic growth, an equivalent finite-dimensional characterization. A direct lemma to the project's transport distance would make this explicit. The [almost-sure bound](../FrozenCGMT/Cascade/AmpCube.lean#L611) uses one sample per increasing column size, allows arbitrary dependence across sizes and assumes the paper's independent Gaussian initialization. The expectation bound only needs proportional sizes.
 * I also checked the selected-net formulation, the [explicit stationary cap and scaled two-point results](../FrozenCGMT/Cascade/PaperClaims.lean), and the [fixed-grid test extension](../FrozenCGMT/Cascade/ReplicaExtension.lean#L53). The general convexity hypotheses remain explicit in the paper. The two-point proof and cube theorem use the proved special cases internally.
 

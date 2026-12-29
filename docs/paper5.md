@@ -1,4 +1,4 @@
-[← Back to README](../README.md)
+[← Back to README](../README.md) · [Paper PDF](https://raw.githubusercontent.com/DBosch0/Papers/main/paper5/paper5.pdf) · [Scripts](https://github.com/DBosch0/Papers/tree/main/paper5/python) · [Results](https://github.com/DBosch0/Papers/tree/main/paper5/results)
 
 <a id="paper-V"></a>
 # Paper V — Upper Bounds for Non-Convex Gaussian Min–Max Problems: Shared Cascades, Cavity, and the Hypercube

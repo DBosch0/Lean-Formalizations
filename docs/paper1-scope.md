@@ -1,10 +1,12 @@
 # Paper I proof review
 
+[Paper PDF](https://raw.githubusercontent.com/DBosch0/Papers/main/paper1/paper1_dynamics.pdf) · [Scripts](https://github.com/DBosch0/Papers/tree/main/paper1/python) · [Results](https://github.com/DBosch0/Papers/tree/main/paper1/results)
+
 The [index](statement-index.md#paper-i) links each of the 46 labelled statements to its manuscript text and a Lean entry point. [Paper1Scope.lean](../scratch/Paper1Scope.lean) prints their types together with key supporting results. Run `lake lean scratch/Paper1Scope.lean` from `lean/`. The [claim map](paper1.md) breaks the proofs into steps. A successful build verifies the Lean statements. Deciding whether the manuscript supplies their hypotheses still requires a mathematical comparison.
 
 ## Scope of the comparison
 
-The [rounding footnote](../../papers/paper1/paper1_dynamics.tex#L192) allows |n/p − α| ≤ d/p. [RoundedFamily](../FrozenCGMT/General/RoundedFamily.lean) rescales the left targets by α/(n/p). This leaves the limiting row laws unchanged and costs at most a constant times 1/n at the start. [RoundedTransfer](../FrozenCGMT/General/RoundedTransfer.lean) propagates the error to observables and values. [RoundedMain](../FrozenCGMT/General/RoundedMain.lean) proves uniform mean and variance bounds for the original order parameters and a bounded total value error. [RoundedResidual](../FrozenCGMT/General/RoundedResidual.lean) bounds the second moment of each entry multiplied by n/p − α by C/n². This gives the stated 1/n bound in L² for the two right-block terms. Older sequence corollaries that require n = αp still apply only to that case.
+The [rounding footnote](https://raw.githubusercontent.com/DBosch0/Papers/main/paper1/paper1_dynamics.pdf#page=9) allows |n/p − α| ≤ d/p. [RoundedFamily](../FrozenCGMT/General/RoundedFamily.lean) rescales the left targets by α/(n/p). This leaves the limiting row laws unchanged and costs at most a constant times 1/n at the start. [RoundedTransfer](../FrozenCGMT/General/RoundedTransfer.lean) propagates the error to observables and values. [RoundedMain](../FrozenCGMT/General/RoundedMain.lean) proves uniform mean and variance bounds for the original order parameters and a bounded total value error. [RoundedResidual](../FrozenCGMT/General/RoundedResidual.lean) bounds the second moment of each entry multiplied by n/p − α by C/n². This gives the stated 1/n bound in L² for the two right-block terms. Older sequence corollaries that require n = αp still apply only to that case.
 
 ### Frozen comparison
 

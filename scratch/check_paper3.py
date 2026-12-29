@@ -38,7 +38,7 @@ keys = [row[1].split("`")[1] for row in rows]
 require(Counter(keys) == Counter(labels) and len(set(keys)) == len(labels),
         f"Check duplicate or missing labels {set(keys) ^ set(labels)}")
 index = Path("docs/statement-index.md").read_text()
-links = re.findall(r"\[`([^`]+)`\]\(\.\./\.\./papers/paper3/paper3\.tex#L(\d+)\) \| "
+links = re.findall(r"\[`([^`]+)`\]\(https://raw\.githubusercontent\.com/DBosch0/Papers/main/paper3/paper3\.pdf#page=\d+ \"TeX line (\d+)\"\) \| "
                    r"([^|\n]+) \| \[Details\]\(paper3.md#L(\d+)\)", index)
 require(Counter(labels) == Counter(link[0] for link in links), "Paper III index differs from manuscript")
 claim_map = Path("docs/paper3.md").read_text().splitlines()

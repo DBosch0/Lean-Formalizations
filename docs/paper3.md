@@ -1,4 +1,4 @@
-[← Back to README](../README.md)
+[← Back to README](../README.md) · [Paper PDF](https://raw.githubusercontent.com/DBosch0/Papers/main/paper3/paper3.pdf) · [Scripts](https://github.com/DBosch0/Papers/tree/main/paper3/python) · [Results](https://github.com/DBosch0/Papers/tree/main/paper3/results)
 
 <a id="paper-III"></a>
 # Paper III — The Limit of Non-Convex Gaussian Min–Max Problems: First Moments, the Spectrum, and Condensation
@@ -184,7 +184,7 @@ Bai–Yin theorem, Hoeffding, Chebyshev, Prokhorov, …) are not listed.
 | `prop:jointrep` (Joint replicas at the original endpoint) | `Replica.original_pair_gaussian`, `original_weak_gaussian`, `mixed_joint`, `iterated_endpoint_gaussian` | `prop:rootcond`, `lem:frozen`, `cor:hierend` | Collision, conditional weak convergence and iterated remainder for the Gaussian ensemble, see [scope](#joint-replicas) |
 | `prop:auxrep` (Distinct blocks at the auxiliary endpoint) | `Replica.auxiliary_pair_ratio`, `Replica.raw_conditioned`, `block_formula`, `joint_formula`, `auxiliary_pair`, `hard_auxiliary_pair` | `lem:hiercode`, `thm:hiersupinf` | **proved**. Gibbs sampling and hard minimisation in [RatioAux](../FrozenCGMT/Limit/RatioAux.lean) |
 
-The earlier map covered 60 labelled claims and the definition `def:c`. The [rewrite audit](../../notes/paper3-rewrite.md) adds the following six labels, including the five lettered summaries. The two replica propositions have the scope below.
+The earlier map covered 60 labelled claims and the definition `def:c`. The revised map adds the following six labels, including the five lettered summaries. The two replica propositions have the scope below.
 
 ## Notes on the proofs
 
@@ -746,7 +746,7 @@ Neither endpoint theorem asserts a limit at intermediate interpolation times.
 
 ## Lettered results and general form in the rewrite
 
-Each row identifies the supporting declarations. The [audit](../../notes/paper3-rewrite.md) records wording issues and any additional inference needed.
+Each row identifies the supporting declarations.
 
 | Claim | Lean declarations | Basis | Scope |
 |---|---|---|---|

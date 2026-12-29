@@ -1,4 +1,4 @@
-[← Back to README](../README.md)
+[← Back to README](../README.md) · [Paper PDF](https://raw.githubusercontent.com/DBosch0/Papers/main/paper2/paper2_static.pdf) · [Scripts](https://github.com/DBosch0/Papers/tree/main/paper2/python) · [Results](https://github.com/DBosch0/Papers/tree/main/paper2/results)
 
 <a id="paper-II"></a>
 # Paper II — A Matrix Gordon Inequality for Non-Convex Min–Max Problems via Nested Gibbs Measures
