@@ -12,8 +12,8 @@ Formulation.
   root (`r = 1`, `B = (B₀, 1)`, `κ₁ = κ`). `𝒫^sh_1` is `Psh` of `Hier.lean`.
 * `liminf_n`/`limsup_n` are `Filter.liminf`/`Filter.limsup` of real sequences (the sequences are bounded, which is part
   of what is to be proved).
-* The identification of the threshold with `α_KM ≈ 0.8330786` (the minimum of `s_α` is at the RS saddle) is
-  numerical and is not stated.
+* The analytic threshold argument is in PercSaddle. The numerical value
+  is not stated.
 -/
 import FrozenCGMT.Limit.Cube
 
@@ -54,7 +54,7 @@ private lemma N01_map_neg : N01.map (fun z : ℝ => -z) = N01 := by
   have h := ProbabilityTheory.gaussianReal_map_const_mul (μ := (0 : ℝ)) (v := 1) (-1)
   simpa [N01, neg_one_mul] using h
 
-private lemma integral_N01_neg (f : ℝ → ℝ) : ∫ z, f (-z) ∂N01 = ∫ z, f z ∂N01 := by
+lemma integral_N01_neg (f : ℝ → ℝ) : ∫ z, f (-z) ∂N01 = ∫ z, f z ∂N01 := by
   have hmp : MeasurePreserving (MeasurableEquiv.neg ℝ) N01 N01 :=
     ⟨(MeasurableEquiv.neg ℝ).measurable, N01_map_neg⟩
   exact hmp.integral_comp' f
@@ -68,7 +68,7 @@ private lemma e1_eq_pos (B0 : ℝ) : e1 B0 = -∫ z, log (PhiN (√(B0 / (1 - B0
 private lemma continuous_PhiN : Continuous PhiN :=
   continuous_iff_continuousAt.2 fun x => (hasDerivAt_PhiN x).continuousAt
 
-private lemma PhiN_neg (x : ℝ) : PhiN (-x) = 1 - PhiN x := by
+lemma PhiN_neg (x : ℝ) : PhiN (-x) = 1 - PhiN x := by
   have h1 := ProbabilityTheory.integral_gaussianPDFReal_eq_one (μ := (0 : ℝ)) (v := 1) one_ne_zero
   have hint : Integrable (ProbabilityTheory.gaussianPDFReal 0 1) volume :=
     ProbabilityTheory.integrable_gaussianPDFReal 0 1
@@ -96,7 +96,7 @@ private lemma PhiN_neg (x : ℝ) : PhiN (-x) = 1 - PhiN x := by
   rw [Set.compl_Iic, ← PhiN_eq_integral, ← hIci, ← hneg, h1] at hsplit
   linarith
 
-private lemma PhiN_zero : PhiN 0 = 1 / 2 := by
+lemma PhiN_zero : PhiN 0 = 1 / 2 := by
   have h := PhiN_neg 0
   rw [neg_zero] at h
   linarith
@@ -126,14 +126,14 @@ private lemma integrable_N01_id : Integrable (fun z : ℝ => z) N01 := by
   have h2 := (ProbabilityTheory.memLp_id_gaussianReal (μ := (0 : ℝ)) (v := 1) 2).integrable one_le_two
   exact h2
 
-private lemma integrable_N01_abs : Integrable (fun z : ℝ => |z|) N01 :=
+lemma integrable_N01_abs : Integrable (fun z : ℝ => |z|) N01 :=
   integrable_N01_id.abs
 
 private lemma integrable_N01_sq : Integrable (fun z : ℝ => z ^ 2) N01 := by
   have h2 := ProbabilityTheory.memLp_id_gaussianReal (μ := (0 : ℝ)) (v := 1) 2
   simpa [Real.norm_eq_abs, sq_abs] using h2.integrable_sq
 
-private lemma integrable_log_PhiN_mul (c : ℝ) : Integrable (fun z => log (PhiN (c * z))) N01 := by
+lemma integrable_log_PhiN_mul (c : ℝ) : Integrable (fun z => log (PhiN (c * z))) N01 := by
   have hcont : Continuous (fun z => log (PhiN (c * z))) :=
     (continuous_PhiN.comp (continuous_const.mul continuous_id)).log fun z => (PhiN_pos _).ne'
   have hbd : ∀ x : ℝ, |log (PhiN x)| ≤ log 2 + |log (√(2 * π))| + (|x| + 1) ^ 2 / 2 := by
@@ -536,7 +536,7 @@ private lemma Gfz_zero {α B0 a : ℝ} (hα : 0 < α) :
   rw [Gfz, sqrt_zero]
   simp only [zero_mul, add_zero, integral_const, probReal_univ, one_smul, log_exp]
 
-private lemma integrable_log_two_cosh (c : ℝ) : Integrable (fun z : ℝ => log (2 * cosh (c * z))) N01 := by
+lemma integrable_log_two_cosh (c : ℝ) : Integrable (fun z : ℝ => log (2 * cosh (c * z))) N01 := by
   have hcont : Continuous (fun z : ℝ => log (2 * cosh (c * z))) := by
     refine Continuous.log (by fun_prop) fun z => (mul_pos two_pos (Real.cosh_pos _)).ne'
   have hdom : Integrable (fun z : ℝ => log 2 + |c| * |z|) N01 :=
@@ -833,7 +833,7 @@ def Sperc (α : ℝ) : ℝ :=
 /-! ### Helpers for `lem:frozenred`, `cor:frozencap`, and `prop:percval` -/
 
 /-- The inner perceptron supremum `Ψ(y) = sup_{L ∈ percL n} L·y`. -/
-private def PsiPerc (n : ℕ) (y : Mat n 1) : ℝ := sSup ((fun L => frob y L) '' percL n)
+def PsiPerc (n : ℕ) (y : Mat n 1) : ℝ := sSup ((fun L => frob y L) '' percL n)
 
 /-- The finite-`n` inner free energy `K_n(B₀, κ) = -(1/n) E_{h0} log E_{h1} exp(-κ Ψ(h))`. -/
 private def Kn (n : ℕ) (B0 κ : ℝ) : ℝ :=
@@ -915,11 +915,11 @@ private lemma frob_percL_le {n : ℕ} (y : Mat n 1) {L : Mat n 1} (hL : L ∈ pe
 private lemma bddAbove_frob_percL {n : ℕ} (y : Mat n 1) : BddAbove ((fun L => frob y L) '' percL n) :=
   ⟨√(n : ℝ) * √(∑ i : Fin n, (max (y i 0) 0) ^ 2), by rintro _ ⟨L, hL, rfl⟩; exact frob_percL_le y hL⟩
 
-private lemma PsiPerc_le {n : ℕ} (hn : 0 < n) (y : Mat n 1) :
+lemma PsiPerc_le {n : ℕ} (hn : 0 < n) (y : Mat n 1) :
     PsiPerc n y ≤ √(n : ℝ) * √(∑ i : Fin n, (max (y i 0) 0) ^ 2) :=
   csSup_le ((percL_nonempty hn).image _) (by rintro _ ⟨L, hL, rfl⟩; exact frob_percL_le y hL)
 
-private lemma PsiPerc_ge {n : ℕ} (hn : 0 < n) (y : Mat n 1) :
+lemma PsiPerc_ge {n : ℕ} (hn : 0 < n) (y : Mat n 1) :
     √(n : ℝ) * √(∑ i : Fin n, (max (y i 0) 0) ^ 2) - (√(n : ℝ))⁻¹ * ∑ i : Fin n, |y i 0| ≤ PsiPerc n y := by
   have hn0 : (0 : ℝ) < n := Nat.cast_pos.2 hn
   by_cases hpos : ∃ i : Fin n, 0 < y i 0

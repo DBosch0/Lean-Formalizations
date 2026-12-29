@@ -16,20 +16,18 @@ proved, with no `sorry` and no added axioms:
   identities to all test functions (`gg_extend`);
 - **`lem:gg`** (the GG identities from a small Gaussian perturbation), all steps;
 - the concrete model on finite index sets has the law of the `GaussRep` form (`gaussRep_concrete`);
-- **`thm:mgordon`**, quantitative proof via `Cascade.cor_gordon_nosync`. Alternative proof using `Static.syncFact`: nets of the shells, comparison of values
+- **`thm:mgordon`**, main proof using `Static.syncFact`: nets of the shells, comparison of values
   on sets and nets, the expected modulus of `H_t`, the Schur-product facts, the Gaussian maximal inequality, Gaussian
   concentration in the `L¹` form, the symmetrization (Steps 1–4, `Static/MGordon`), and the quantitative final display
   `mgordon_quant` with `thm_mgordon` (Step 5, `Static/MGordonQuant`);
-- `rem:rsb-mult` (c): `thm:rsb` (a) for `k = 1` on compact subsets of the shells;
+- `rem:rsb-mult` (b) and (c) for the thermal estimate and the compact-set comparison when either side has symmetric cross-Grams;
 - **`thm:offshell`**, all steps (`Static/OffShell`, `Static/MaureyPisier`): Lipschitz square root (`sqrt_sub_le`), projection onto a shell (`proj_shell`), the expected minimum of Euclidean-Lipschitz functions of a Gaussian vector (`expect_min_ge`), and the off-shell asymptotic matrix Gordon inequality `thm_offshell` (in `Static/Separated`, without synchronization), deduced from `thm_offshell_aniso`, whose constant is uniform in a weight `A ≥ 1` on the outer distance (used in Paper IV);
 - **`prop:crossing`**, **`rem:crossing-size`** and **`cor:spacing`** (`Static/Crossing`): the zero-temperature level-crossing identity `prop_crossing`, the jittered identity `prop_crossing_jitter` (together with `interp_C2`, `spacing_small_le`, `continuous_EVmm`, the size bounds `crossing_size_card`, `crossing_size_affine`, and `jitter_value_le`), and `cor_spacing`;
 - **`prop:counter`**, all steps: the reduction of the orbit model to six i.i.d. `N(0, 2)` coefficients
   (`orbit_reduction`), `rem:frozen`, the expansion `prop_counter` (with `max_cos_pert` for Step 2), the gap
   `prop_counter_gap`, and the case `k > 2` (`prop_counter_k`).
 
-Every claim of Paper II is now **proved** with no `sorry` and no added axioms. Zero stubs remain. All files are imported by `FrozenCGMT.lean`, build cleanly, and every
-theorem is verified in `scratch/Axioms.lean`. [Outline of Paper II](#paper-II-outline) lists every claim with its
-status, and [Not formalised](#paper-II-todo) lists the material that is not stated in Lean.
+The [outline](#paper-II-outline) maps the analytical claims to Lean. The [scope notes](#paper-II-todo) distinguish the proved bounds from the numerical and heuristic discussion. The root module imports the proofs and [the audit](../scratch/Axioms.lean) checks their dependencies.
 
 **How the Lean statements are formulated.**
 - *Sizes.* `n` and `p` are positive reals, not tied to the numbers of rows. A Gram shell is `OnShell c Q L : LᵀL = cQ`,
@@ -37,7 +35,7 @@ status, and [Not formalised](#paper-II-todo) lists the material that is not stat
   `α = n/p` to the factor `√α` of `Ψ_Q`.
 - *Operator norms.* `‖Q_L‖` is replaced by any `λ_L` with `Q_L ⪯ λ_L I` (`wᵀQ_Lw ≤ λ_L‖w‖²`), and `‖Σ_L‖` in
   `lem:skewdec` by any `λ_L` with `vᵀΣ_Lv ≤ λ_L‖v‖²`. Taking `λ` equal to the norm gives the paper's statements.
-- *Square roots.* `Ψ_Q` is defined with any factors `Â`, `B̂` with `ÂÂᵀ = Q_L`, `B̂B̂ᵀ = Q_R`; the symmetric square roots
+- *Square roots.* `Ψ_Q` is defined with any factors whose products with their transposes give `Q_L` and `Q_R`. The symmetric square roots
   are one choice.
 - *Second moments.* [SkewLaw](../FrozenCGMT/Static/SkewLaw.lean) proves `skewdec_law` and `skewdec_law_bound` for square-integrable matrix entries. A measure `ν` with finite support (`lem:skewdec`) is a family of points with weights
   `w : S → ℝ`, `w ≥ 0`, `Σ w = 1`.
@@ -97,13 +95,14 @@ literature that enters as a hypothesis.
 | `lem:cov` | covariances of `Z`, `Ψ_Q`, and `D` | proved |
 | `rem:frozen` | the Onsager term is constant on the shells | proved (`onsager_const`) |
 | `sec:orbit` | orbit algebra; reduction to six i.i.d. `N(0,2)` coefficients | proved (`Static/Orbit`; `orbit_reduction`) |
-| `prop:rsb` | the two-level identity, Steps 0–5 | proved |
+| `prop:rsb` | the two-level identity, Steps 0–5 | `random_interp_signed`, `random_replica_identity`, `random_shell_deriv` including the endpoints |
 | `lem:mcs` | matrix Cauchy–Schwarz on shells | proved |
 | `thm:rsb` | both displays, (a) `k = 1` | proved |
 | `thm:rsb` (b) | symmetric cross-Grams on one side | proved (`thm_rsb_b`) |
 | `thm:rsb` (c) | bound by `c_Q sup_t E⟨d_Ld_R⟩_t` | proved (`thm_rsb_c`) |
-| `cor:rsb-gap` | gap formula | proved (with a uniform bound `S` on `\|Π\|`) |
-| `rem:rsb-mult` (c) | (a) on compact subsets of the shells | proved (`thm_rsb_k1_compact`, for continuous `f`) |
+| `cor:rsb-gap` | averaged gap bounds | `random_shell_bounds`, `random_scalar`, `dd_le`, `rsb_gap_tendsto` |
+| `rem:rsb-mult` (b) | thermal concentration at m = 1/√β | `thermal_gap` with both entropy costs |
+| `rem:rsb-mult` (c) | compact subsets of shells | `symmetric_comparison` for either symmetric side, including k = 1 |
 | `rem:rsb-mult` (d) | `k = 1` Gordon bracket `≥ 0` | sign proved; the rest is classical Gordon (Paper I, `Gaussian/Gordon*`) and `lem:offshell` |
 | `rem:rsb` (a) | the skew kernel is not a covariance | proved |
 | `lem:skewdec` | exact skew decomposition and bound | proved (`skewdec_law`, `skewdec_law_bound`) |
@@ -111,11 +110,14 @@ literature that enters as a hypothesis.
 | `prop:crossing` | zero-temperature level-crossing identity | proved (`shell_crossing`, `thin_ratio`, `prop_crossing`, plus `interp_C2`, `spacing_small_le`, `continuous_EVmm`) |
 | `rem:crossing-size` | size bounds; jittered identity | proved (`crossing_size_card`, `crossing_size_affine`, `jitter_value_le`, `prop_crossing_jitter`) |
 | `cor:spacing` | spacing criterion | proved (`shell_crossing`, `random_spacing`, `spacing_criterion`) |
+| `thm:basins` | conditional bound for a finite outer partition | `Basins.partition_gap` via `Basins.partition_bound` and `Basins.shell_basin_gap` |
+| `thm:wells` | positive leading term and bounded remainder, finite-grid entropy bound | `ThreeWells.orbit_gap`, `ThreeWells.grid_orbit_gap`, `ThreeWells.coefficient_eq` |
 | `thm:panchenko` | symmetry of GG overlap arrays | proved (`panchenko_psd`, `thm_panchenko`), using `Static.syncFact` |
-| `thm:mgordon` | quantitative matrix Gordon inequality on shells | `Cascade.cor_gordon_nosync`. Alternative proof `Static.thm_mgordon` uses `Static.syncFact` |
+| `thm:mgordon` | matrix Gordon inequality on shells | `Static.thm_mgordon` uses `Static.syncFact`. The alternative `Cascade.cor_gordon_nosync` gives a rate |
+| `prop:quantitative` | matrix Gordon inequality on shells with a rate | `Cascade.cor_gordon_nosync` |
 | `prop:counter` | finite-`n` counterexample for `k ≥ 2` | proved: Step 1 (`orbit_reduction`), Step 2 (`max_cos_pert`), Steps 3–5 (`prop_counter`), the gap (`prop_counter_gap`) and the case `k > 2` (`prop_counter_k`) |
-| `thm:offshell` | off-shell asymptotic comparison | `thm_offshell` from `thm_offshell_aniso`, no synchronization |
-| `lem:offshell` (remark) | exact off-shell identity; loss of sign for `k > 1` | proved (`cov_Gtilde`, `offshell_identity`, `symPart_mul_posDef_indef`) |
+| `thm:offshell` | off-shell asymptotic comparison | `offshell_sup` from `thm_offshell_aniso` with a uniform constant |
+| `lem:offshell` (remark) | exact off-shell identity; loss of sign for `k > 1` | proved (`cov_Gtilde`, `random_offshell_deriv`, `offshell_identity`, `symPart_mul_posDef_indef`) |
 | `lem:gg` | GG identities from a constant-variance perturbation | proved, all steps (`gg_ibp`, `convex_deriv_diff_le`, `lem_gg`) |
 | `lem:near` | near-equal configurations | proved |
 | `fact:sync` | Panchenko's synchronization theorem | proved as `Static.sync_nonnegative` and `Static.syncFact` (checked against `panchenko2015`, Thm 4, and `panchenko2018potts`, Lemma 10) |
@@ -132,6 +134,8 @@ literature that enters as a hypothesis.
 | `lem:offshell`, `cor:intra` | [RandomBounds](../FrozenCGMT/Static/RandomBounds.lean) | `random_offshell`, `random_intra` and the integrated `basin_average` in [BasinAverage](../FrozenCGMT/Static/BasinAverage.lean) |
 | `prop:crossing`, `cor:spacing` | [SpacingDensity](../FrozenCGMT/Static/SpacingDensity.lean), [RandomCrossing](../FrozenCGMT/Static/RandomCrossing.lean), [SpacingCriterion](../FrozenCGMT/Static/SpacingCriterion.lean) | `conditional_tie`, `random_tie_limit`, `random_conditional_tie`, `random_crossing_interval`, `random_crossing`, `random_spacing`, `random_crossing_jitter`, `continuous_spacing`, `spacing_probability_ratio`, `random_spacing_density_limit`, `spacing_criterion`, `spacing_vanishing` |
 | `lem:gg`, `fact:sync` | [CountableGG](../FrozenCGMT/Static/CountableGG.lean), [SyncLimit](../FrozenCGMT/Static/SyncLimit.lean) | `countable_gg`, `countable_gg_rate`, `gram_limit`, `sync_diagonal`, `sync_limit` |
+
+[ReplicaIdentity](../FrozenCGMT/Static/ReplicaIdentity.lean) takes β > 0 and any nonzero m. The law of the independent landscape needs an integrable sup norm. The derivative is taken within [0,1], so it is one-sided at either endpoint. The min–max comparisons still require m > 0. [CompactSymmetry](../FrozenCGMT/Static/CompactSymmetry.lean) uses nets from inside the sets and a modulus only on their product. Each net inherits the cross-Gram symmetry.
 
 The suprema in the gap estimates are taken after the outer expectation. [ShellCrossing](../FrozenCGMT/Static/ShellCrossing.lean) proves both formulas without full rank on distinct coupled shell points. [ThinRatio](../FrozenCGMT/Static/ThinRatio.lean) takes the ratio of averaged small-spacing limits at positive density and proves the weighted limit zero at zero density. The following full-rank estimates are also retained. `spacing_density_integrable` controls both endpoints by finite sums of inverse square roots. The unconditional `random_spacing` no longer requires integrability as input. The jittered version uses independent standard Gaussian noises at the two endpoints, so the added covariance at each fixed time is η²I. It takes the improper time limit before sending η to zero.
 
@@ -170,7 +174,7 @@ The suprema in the gap estimates are taken after the outer expectation. [ShellCr
 | `prop:counter`, Step 2: for `2π`-periodic `C²` `q` with `\|q\|, \|q'\|, \|q''\| ≤ κ` and `εκ` small, `max_η [c cos η + εq(η)] = c + εq(0) + ε²q'(0)²/(2c) + O((εκ)³)`, with a unique maximiser `η* ∈ (−π/3, π/3)`, `η* = εq'(0)/c + O((εκ)²)` | `Static/Counter`: **`max_cos_pert`** | full |
 | `prop:counter`, Steps 3–5: `E V_t = n(c₁ − c₂) + 1/c₁ − (2+2t)/c₂ + O(n^{-1/2})`, uniformly in `t ∈ [0,1]` | `Static/Counter`: `zc` derivatives (`hasDerivAt_zc_comp`), `Ksum` (`K = Σ\|ω_i\|`), `qin` (inner objective in `η = θ+φ`), **`inner_step`** (Step 3, by `max_cos_pert`, uniformly in `φ`), `inner_shift`, `rt`, `wf` (`ρ̃(φ) = ρ_t(−φ,φ)`, `w(φ) = ∂_θρ_t(−φ,φ)`) and their derivatives, `Qf` (`Q = ρ̃ + εw²/(2c₁)`), **`value_expansion`** (Step 4: on `εK ≤ ε₁`, `V_t/n = c₁ − c₂ + εQ(0) − ε²Q'(0)²/(2c₂) + O((εK)³)`), `Lprox`, **`Vorb_sub_Lprox`** (`\|V_t − Lprox\| ≤ C(1+K)⁵/√n` for every coefficient vector), `continuous_Vorb`, `integrable_onePlusK_pow`, `lin6_props`, **`prop_counter`** | full, following the paper's proof: Step 4 compares the inner value in sup norm with the explicit trigonometric polynomial `c₁ − c₂cos φ + εQ(φ)` and applies `max_cos_pert` to it; Step 5 uses the pointwise bound `eq:counter-pointwise` (`K = Σ\|ω_i\|` here, the maximum in the paper; the two differ by a factor at most 6) |
 | `prop:counter`: `E V₁ − E V₀ = −2/c₂ + O(n^{-1/2})`, so `E V₁ < E V₀` for large `n` | `Static/Counter`: **`prop_counter_gap`** | full |
-| `sec:orbit`, reduction to six coefficients (`prop:counter`, Step 1): on the rotation orbits of the shells with `Q = I`, `k = 2`, `Â = B̂ = I`, and `f = n c₁cos(θ+φ) − n c₂cos φ`, `E V_t` equals `E Vorb` under six i.i.d. `N(0, 2)` coefficients. The coefficients are linear forms `Mω` in the noise with `MMᵀ = 2I` on the shells, and `√t Z + √(1−t) Ψ_Q = √n ρ_t(θ,φ)` on the orbits | `Static/Counter`: `integral_exp_lin_gaussV`, **`map_lin_gaussV`** (`MMᵀ = vI` ⇒ `M_*N(0,1)^{⊗E} = N(0,v)^{⊗F}`, by characteristic functions), `Jm`, `rot_eq_cos_sin`, `rot_mul_rot_T`, `lf`, `orbM`, `orbM_mulVec`, `frob_mul_gram`, `frob_mul_gram2`, `orbM_gram`, `Zc_orbit`, `PsiC_orbit`, **`field_orbit`**, `mmSet_range`, `Worb`, `Worb_props`, `integrable_Worb`, `EVc_orbit`, **`EVc_orbit_gauss6`**, `gram_rot`, **`orbit_reduction`** | full. `EVc_orbit_gauss6` holds for any landscape bounded on the orbits. Measurability of the min–max value comes from its continuity in the coefficients: `iInf_iSup_le_add`, `abs_iInf_iSup_sub_le`, `iInf_iSup_add_const`, `lip_iInf_iSup` (inf–sup values of uniformly bounded families, Lipschitz in a parameter) |
+| `sec:orbit`, reduction to six coefficients (`prop:counter`, Step 1): on the rotation orbits of the shells with `Q = I`, `k = 2`, `Q_L = Q_R = I`, and `f = n c₁cos(θ+φ) − n c₂cos φ`, `E V_t` equals `E Vorb` under six i.i.d. `N(0, 2)` coefficients. The coefficients are linear forms `Mω` in the noise with `MMᵀ = 2I` on the shells, and `√t Z + √(1−t) Ψ_Q = √n ρ_t(θ,φ)` on the orbits | `Static/Counter`: `integral_exp_lin_gaussV`, **`map_lin_gaussV`** (`MMᵀ = vI` ⇒ `M_*N(0,1)^{⊗E} = N(0,v)^{⊗F}`, by characteristic functions), `Jm`, `rot_eq_cos_sin`, `rot_mul_rot_T`, `lf`, `orbM`, `orbM_mulVec`, `frob_mul_gram`, `frob_mul_gram2`, `orbM_gram`, `Zc_orbit`, `PsiC_orbit`, **`field_orbit`**, `mmSet_range`, `Worb`, `Worb_props`, `integrable_Worb`, `EVc_orbit`, **`EVc_orbit_gauss6`**, `gram_rot`, **`orbit_reduction`** | full. `EVc_orbit_gauss6` holds for any landscape bounded on the orbits. Measurability of the min–max value comes from its continuity in the coefficients: `iInf_iSup_le_add`, `abs_iInf_iSup_sub_le`, `iInf_iSup_add_const`, `lip_iInf_iSup` (inf–sup values of uniformly bounded families, Lipschitz in a parameter) |
 | `prop:counter`, `k > 2`: with `Q = I_k`, fixed columns `L₁`, `R₁` appended (on the shells) and a landscape of the first two columns bounded on the orbits, `E V_t` is that of the case `k = 2` | `Static/Counter`: `embN`, `embN_injective`, `take2_appendCols`, `appendCols_mul_T`, `lf_appendCols`, `onShell_left`, `Yextra`, **`Hc_append`** (`H_t` is the `k = 2` field of the first-two-column noise plus `Yextra`), `integral_coord_gaussV`, `lf_coord_props`, `Yextra_props` (`Yextra` is integrable and centred), `abs_rhoT_le`, **`prop_counter_k`** | full. Orthogonality of the fixed columns to the first two is not used, only the shell condition for `L₀`, `R₀` |
 | `rem:rsb-mult` (d): for `k = 1` the Gordon bracket `(⟨ℓ¹,ℓ²⟩ − \|ℓ¹\|\|ℓ²\|)(⟨r¹,r²⟩ − \|r¹\|\|r²\|)` is `≥ 0` | `Static/Shell`: `gordon_bracket_nonneg` | the sign |
 
@@ -229,7 +233,7 @@ The proof of `fact:sync` uses only the hypotheses of `ScalarGG`. Import `FrozenC
 | `prop:sym`, `thm:panchenko`: `𝓡_{ℓℓ'} = 𝓡_{ℓℓ'}ᵀ` a.s. for `ℓ ≠ ℓ'` | `Static/Panchenko`: **`prop_sym`**, **`thm_panchenko`** | full, using `Static.syncFact`. Symmetry of `𝓡₀₁` is moved to every pair by exchangeability (two transpositions) |
 | `thm:mgordon`, Step 2: `C_θ(Γ) = ∏_j (Γ^{∘q}λʲ, λʲ)^{n_j}` is a positive semi-definite kernel on the configurations, with a positive constant diagonal on the shell when `Q ≻ 0` | `Static/Panchenko`: `posSemidef_prod_hpow`; `Static/MGordon`: `covMono_psd`, `covMono_diag_pos` | full |
 | `lem:gg`, Step 1: Gaussian integration by parts for Gibbs averages, `E⟨Φ Y_θ(σ₀)⟩ = ξ E⟨Φ(Σ_{ℓ<s} K_θ(σ₀,σ_ℓ) − sK_θ(σ₀,σ_s))⟩` | `Static/GGPert`: **`gg_ibp`** | full |
-| `lem:gg`: `E_u\|Δ^GG\| ≤ 22·2^{j(θ)}(1 + √v)/τ` (Steps 2–4) | `Static/GGPert`: **`lem_gg`** | full. The Lean statement also assumes that each `H(·, σ)` is integrable (`hHint`), which the paper uses implicitly to define `E𝓕` |
+| `lem:gg`: `E_u\|Δ^GG\| ≤ 22·2^{j(θ)}(1 + √v)/τ` (Steps 2–4) | `Static/GGPert`: **`lem_gg`** | full. The Lean statement assumes that each `H(·, σ)` is integrable (`hHint`), which the paper uses implicitly to define `E𝓕` |
 | `app:sync`, verification: GG identities for the monomial covariances with rational `λ` and continuous `Φ` imply `GGMat` (all bounded measurable test functions) | `Static/Panchenko`: **`gg_extend`** | full |
 
 #### The matrix Gordon inequality
@@ -262,10 +266,18 @@ The proof of `fact:sync` uses only the hypotheses of `ScalarGG`. Import `FrozenC
 
 None — all stubs (`prop_crossing`, `prop_crossing_jitter`, `thm_offshell`) have been proved with no `sorry`.
 
+### Finite partitions and three tied wells
+
+- [BasinPartition](../FrozenCGMT/Static/BasinPartition.lean) proves `partition_gap` for the two expected endpoint free energies and the min–max values. The inputs are a measurable surjective labelling of the outer points, the three weighted moments and the small-spacing bound. The labels may depend on time, the independent landscape and the Gaussian vector. The joint law uses Lebesgue measure on (0,1] times the two disorder laws. The bound accepts any upper bound on the absolute bracket, including its finite maximum.
+- `mass_eq` identifies the sums of the joint weights with the normalised basin partition sums. `spacing_spec` proves that the largest margin over all choices of a winner is the difference between the two lowest energies, with ties counted. `cov_bound` uses the operator norm of the vectorised covariance. Compactness of the weight cubes gives integrability. [BasinShell](../FrozenCGMT/Static/BasinShell.lean) bounds the resulting mixture, and `random_rsb` gives the endpoint identity and entropy error.
+- [ThreeWells](../FrozenCGMT/Static/ThreeWells.lean) proves the full-circle result `orbit_gap` and the finite-grid result `grid_orbit_gap` for Gaussian matrix noise. The latter uses congruences modulo 2π for both the centres and the inner responses. The exact-representative version `grid_gap` follows from `grid_gap_modulo`. The algebraic identity `coefficient_eq` gives the manuscript coefficient. The 2048-point simulation misses two centres. The estimates concern the total gap.
+
+- The off-shell appendix applies `thm:mgordon` at fixed mesh, which suffices without the rate. The Lean implementation in `Static/Separated` uses the quantitative comparison on the same separated nets. [OffShellSup](../FrozenCGMT/Static/OffShellSup.lean) chooses C before the dimensions, landscape and modulus. It takes the supremum of the expected auxiliary values over nonempty slices. Every admissible left point belongs to the slice centred at its Gram matrix, so the supremum has a nonempty index set.
+
 <a id="paper-II-todo"></a>
 ### Not formalised
 
-- Heuristic or numerical remarks: `rem:rsb-mult` (a)–(b), `rem:rsb` (b)–(c), `rem:regimes`, the heuristic link after
+- Heuristic or numerical discussion in `rem:rsb` (b)–(c), the measured skew growth and ratio for three wells, the heuristic link after
   `rem:crossing-size`, `rem:mgordon`, `rem:remaining`, the Laplace computation after `cor:intra`, and the numerical
   experiments (`sec:numerics`).
 

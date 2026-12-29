@@ -14,7 +14,7 @@ The [statement inventory](statement-index.md) tracks the manuscript labels. The 
 
 ### Proved — quadratic growth in propagation of chaos
 
-[Empirical law and chaos](../../paper1_dynamics.tex#L867) · [Lean joint chaos](../FrozenCGMT/W2/JointQuadratic.lean)
+[Empirical law and chaos](../../papers/paper1/paper1_dynamics.tex#L867) · [Lean joint chaos](../FrozenCGMT/W2/JointQuadratic.lean)
 
 Allow any Borel test continuous almost everywhere for the limiting product law with
 $|\varphi(z)|\le C(1+\sum_i |z_i|^2)$, including the row inputs. This includes the missing exponent 2 in the chaos corollary and combines the two test classes in the qualitative empirical theorem.
@@ -23,7 +23,7 @@ Indeed the empirical theorem applied to the continuous squared norm gives conver
 
 ### Proved — less symmetry for masked SGD
 
-[Mask assumptions and SGD](../../paper1_dynamics.tex#L1383) · [Lean](../FrozenCGMT/MSR/TaggedMasks.lean)
+[Mask assumptions and SGD](../../papers/paper1/paper1_dynamics.tex#L1383) · [Lean](../FrozenCGMT/MSR/TaggedMasks.lean)
 
 For an ordered list of $m$ fixed distinct features it suffices that their **patterns** converge jointly to the product of the limiting feature pattern law. Keep convergence of both frequency vectors in probability to deterministic laws, and independence of masks from design and inputs. This condition is also necessary when the conclusion retains the patterns.
 
@@ -31,16 +31,16 @@ Condition on all masks. Permutations within each feature pattern class preserve 
 
 ### Existing reductions and boundaries
 
-* [Fixed point existence](../../paper1_dynamics.tex#L580) already uses only measurable row data, row $C^2$, pairing, block definiteness and square integrable gradients at zero. [Conditioning](../../paper1_dynamics.tex#L333) already removes Gaussian row inputs from the listed comparisons with suitable moments. This does not remove Gaussian design or prove quantitative response estimates under only $C^2$.
+* [Fixed point existence](../../papers/paper1/paper1_dynamics.tex#L580) already uses only measurable row data, row $C^2$, pairing, block definiteness and square integrable gradients at zero. [Conditioning](../../papers/paper1/paper1_dynamics.tex#L333) already removes Gaussian row inputs from the listed comparisons with suitable moments. This does not remove Gaussian design or prove quantitative response estimates under only $C^2$.
 * For conclusions about saddle coordinates and responses one can subtract $f(0;\xi)$ row by row. Hence no growth or differentiability of this additive offset is needed there. Restore the exact offset for values, with integrability for means and square integrability for variance bounds.
-* [Long time](../../paper1_dynamics.tex#L1486) needs only gradient contraction along successive iterates for its geometric tail and law limits. Sum the step lengths $\eta\|\nabla\Phi(w_t)\|$ from time $t$ onwards. The bound is $\|\nabla\Phi(w_{T_0})\|(1-\eta\mu)^{t-T_0}/\mu$. The same coupling of two empirical times proves the law claims. Retain a curvature or uniqueness argument for strict minimality and uniqueness on the ball. A trajectory started at a saddle can be constant. The paper's Gordon criterion is a sufficient test for the stronger hypothesis.
-* Keep the split and a quantitative inverse bound in the general comparison. A flat uncoupled direction destroys uniqueness. The [merely convex flow](../../paper1_dynamics.tex#L1847) already removes strong convexity for a different limiting conclusion. It does not supply the same fixed-discretisation rates for BEN. The [ridge counterexample](../../paper1_dynamics.tex#L907) precludes arbitrary design-dependent tests.
+* [Long time](../../papers/paper1/paper1_dynamics.tex#L1486) needs only gradient contraction along successive iterates for its geometric tail and law limits. Sum the step lengths $\eta\|\nabla\Phi(w_t)\|$ from time $t$ onwards. The bound is $\|\nabla\Phi(w_{T_0})\|(1-\eta\mu)^{t-T_0}/\mu$. The same coupling of two empirical times proves the law claims. Retain a curvature or uniqueness argument for strict minimality and uniqueness on the ball. A trajectory started at a saddle can be constant. The paper's Gordon criterion is a sufficient test for the stronger hypothesis.
+* Keep the split and a quantitative inverse bound in the general comparison. A flat uncoupled direction destroys uniqueness. The [merely convex flow](../../papers/paper1/paper1_dynamics.tex#L1847) already removes strong convexity for a different limiting conclusion. It does not supply the same fixed-discretisation rates for BEN. The [ridge counterexample](../../papers/paper1/paper1_dynamics.tex#L907) precludes arbitrary design-dependent tests.
 
 ## II · Static comparison
 
 ### Proved — remove full covariance rank from the crossing and spacing formulas
 
-[Shell assumptions](../../paper2_static.tex#L383) · [Crossing](../../paper2_static.tex#L754) · [Jitter identity](../../paper2_static.tex#L793) · [Lean crossing](../FrozenCGMT/Static/ShellCrossing.lean)
+[Shell assumptions](../../papers/paper2/paper2_static.tex#L386) · [Crossing](../../papers/paper2/paper2_static.tex#L758) · [Jitter identity](../../papers/paper2/paper2_static.tex#L777) · [Lean crossing](../FrozenCGMT/Static/ShellCrossing.lean)
 
 For ordinary finite sets of distinct coupled matrices on the stated positive definite shells, **no additional nondegeneracy assumption is needed**. With extra local labels, require distinct Gaussian coefficient vectors for distinct points. This handles arbitrarily large finite nets. Here is a proof that avoids a density for the whole field.
 
@@ -54,16 +54,16 @@ Duplicated coupled indices with identical offsets can have a permanent tie. The 
 
 ### Proved — integrated basin estimates and general measures
 
-[Skew decomposition and basin corollary](../../paper2_static.tex#L691) · [Lean](../FrozenCGMT/Static/SkewLaw.lean)
+[Skew decomposition and basin corollary](../../papers/paper2/paper2_static.tex#L690) · [Lean](../FrozenCGMT/Static/SkewLaw.lean)
 
 Finite support can be replaced by finite second moments of both matrices. Every monomial after expanding the skew product contains one left and one right entry per independent replica, integrable by Cauchy–Schwarz. The covariance algebra is unchanged. Write $M$ for joint averaging over time and disorder. The same basin conclusion follows from just
 $$M\sqrt{\mathrm{Var}_\nu A_L\,\mathrm{Var}_\nu A_R}\le c/(\beta m),\qquad
 M[\|\Sigma_L\|\operatorname{tr}\Sigma_R]\le c^2kp/(\beta_*\beta m).$$
-Integrate the lemma directly. Separate average variance bounds suffice for the first product by Cauchy–Schwarz. Separate first moments do not control the second product. No automatic single-basin estimate follows for mixtures. Keep the asymptotic qualification for matrix Gordon in view of the [finite-size example](../../paper2_static.tex#L1101).
+Integrate the lemma directly. Separate average variance bounds suffice for the first product by Cauchy–Schwarz. Separate first moments do not control the second product. No automatic single-basin estimate follows for mixtures. Keep the asymptotic qualification for matrix Gordon in view of the [finite-size example](../../papers/paper2/paper2_static.tex#L1210).
 
 ### Proved — singular self-overlaps for array symmetry and synchronization
 
-[Matrix symmetry](../../paper2_static.tex#L882) · [Scalar synchronization](../../paper2_static.tex#L1913) · [Paper V positivity](../../paper5.tex#L339) · [Lean synchronization](../FrozenCGMT/Static/Synchronization.lean)
+[Matrix symmetry](../../papers/paper2/paper2_static.tex#L986) · [Scalar synchronization](../../papers/paper2/paper2_static.tex#L2049) · [Paper V positivity](../../papers/paper5/paper5.tex#L335) · [Lean synchronization](../FrozenCGMT/Static/Synchronization.lean)
 
 Positive semidefinite $Q$ suffices for the matrix symmetry theorem. Add $I_k$ to every diagonal block and leave off-diagonal blocks unchanged. This preserves exchangeability and the GG identities because the special test sees only off-diagonal blocks and the remaining test can absorb a deterministic diagonal shift. The modified array is still a limit of shell Gram arrays. For each approximant stack $R/\sqrt p$ above an independent uniformly selected one of $m$ disjoint coordinate copies of the $k$-frame $I_k$, then scale by $\sqrt{p+mk}$. Its normalised self-overlap is $Q+I_k$. For any fixed finite number of replicas the probability of a collision tends to zero as $m\to\infty$. Thus apply the existing theorem once at $Q+I_k$ and read off symmetry of the unchanged off-diagonal blocks. This avoids changing coordinates in the entrywise-power tests. It does not assert that every other shell theorem extends automatically.
 
@@ -73,7 +73,7 @@ In the scalar facts a zero diagonal forces the entire component to vanish by the
 
 ### Proved — the lifted hypercube maximum exists for every $\alpha>0$
 
-[Lift definition](../../paper3.tex#L1482) · [Critical value](../../paper3.tex#L1537) · [Lean](../FrozenCGMT/Limit/Cube.lean#L2701)
+[Lift definition](../../papers/paper3/paper3.tex#L1206) · [Critical value](../../papers/paper3/paper3.tex#L1259) · [Lean](../FrozenCGMT/Limit/Cube.lean#L2701)
 
 The positive maximizer exists without an attainment hypothesis. Put $z=\kappa\sqrt\alpha$. From $x_\kappa^2+\kappa x_\kappa=1$,
 $$\ell(\kappa)=x_\kappa/2-\log(x_\kappa)/\kappa-\log(2\Phi(z))/(\alpha\kappa).$$
@@ -83,56 +83,56 @@ The slope is strictly positive. At infinity $x_\kappa\sim1/\kappa$, so $\ell\to0
 
 ### Proved — a weaker spectral second-moment test
 
-[Concentration](../../paper3.tex#L674) · [Spectral identification](../../paper3.tex#L944)
+[Concentration](../../papers/paper3/paper3.tex#L694) · [Spectral identification](../../papers/paper3/paper3.tex#L897)
 
 In the deterministic landscape setting define $r_n(x)=\mathbb E[\exp(-nD_n^{\mathfrak S}(x))]$ with the integrand zero for zero conditional count mean. Conditional Cauchy–Schwarz gives $\mathbb P(V_1\le nx)\ge r_n(x)$. Applying **unconditional** Gaussian concentration gives
 $$\mathbb EV_1/n\le x+\sqrt{2c\,[-\log r_n(x)]/n}.$$
-Hence it suffices to have $x_j\downarrow x_q$ with $\lim_{j\to\infty}\limsup_n[-\log r_n(x_j)]/n=0$. Even a subexponentially rare set of spectra with subexponential second-moment ratio suffices. The lower bound is unchanged. Gaussian tails about the mean then give $L^1$ convergence. In fact for finite $x_q$ the lower bound on the mean follows directly from concentration and $\mathbb P(V_1\le nx)\to0$ for $x<x_q$, so a uniform linear envelope on $f$ is dispensable here if each finite problem remains well-defined with the same concentration constant. For the [ordinary criterion](../../paper3.tex#L704) a right liminf of zero suffices by part (b). These tests still require estimates. They do not certify the continuum inequality in the [numerical cube bound](../../paper3.tex#L1604).
+Hence it suffices to have $x_j\downarrow x_q$ with $\lim_{j\to\infty}\limsup_n[-\log r_n(x_j)]/n=0$. Even a subexponentially rare set of spectra with subexponential second-moment ratio suffices. The lower bound is unchanged. Gaussian tails about the mean then give $L^1$ convergence. In fact for finite $x_q$ the lower bound on the mean follows directly from concentration and $\mathbb P(V_1\le nx)\to0$ for $x<x_q$, so a uniform linear envelope on $f$ is dispensable here if each finite problem remains well-defined with the same concentration constant. For the [ordinary criterion](../../papers/paper3/paper3.tex#L724) a right liminf of zero suffices by part (b). These tests still require estimates. They do not certify the continuum inequality in the [numerical cube bound](../../papers/paper3/paper3.tex#L1307).
 
 ### Proved — exact scalar characteristic criterion
 
-[Speed bounds and characteristic](../../paper3.tex#L1824) · [Lean](../FrozenCGMT/Limit/Level.lean)
+[Speed bounds and characteristic](../../papers/paper3/paper3.tex#L1502) · [Lean](../FrozenCGMT/Limit/Level.lean)
 
 Replace positivity throughout the rectangle by
 $$F(t,0)\ge F(1,0)\quad(0\le t\le1),\qquad\text{equivalently}\qquad
 \int_t^1 w(s,0)c(s,0)\,ds\ge0.$$
-This is necessary and sufficient for the stated characteristic in the strip. Indeed $\partial_aF=-w<0$. Along $a=(1-t)Q_L$ the derivative is $w(Q_L-c)\ge0$, so $F(t,(1-t)Q_L)\le F(1,0)$. There is a unique intervening root $a(t)$ of $F(t,a)=F(1,0)$. The positive minimum of $w$ on the rectangle and the bounded time derivative give a Lipschitz root by comparing two times. The chain rule gives $a'=-c$ almost everywhere, including at the boundary by one-sided expansion. Conversely a characteristic keeps $F$ constant and monotonicity gives the criterion. In particular positivity just at $a=0$ suffices. For the upper bound alone at any fixed tilt $a$, only the full integral of $w(t,(1-t)a)[c(t,(1-t)a)-a]$ must be nonnegative. This does not settle [general inner positivity](../../paper3.tex#L1971).
+This is necessary and sufficient for the stated characteristic in the strip. Indeed $\partial_aF=-w<0$. Along $a=(1-t)Q_L$ the derivative is $w(Q_L-c)\ge0$, so $F(t,(1-t)Q_L)\le F(1,0)$. There is a unique intervening root $a(t)$ of $F(t,a)=F(1,0)$. The positive minimum of $w$ on the rectangle and the bounded time derivative give a Lipschitz root by comparing two times. The chain rule gives $a'=-c$ almost everywhere, including at the boundary by one-sided expansion. Conversely a characteristic keeps $F$ constant and monotonicity gives the criterion. In particular positivity just at $a=0$ suffices. For the upper bound alone at any fixed tilt $a$, only the full integral of $w(t,(1-t)a)[c(t,(1-t)a)-a]$ must be nonnegative. This does not settle [general inner positivity](../../papers/paper3/paper3.tex#L1601).
 
 ### Proved — adaptive entropy and the optimal bound
 
-[Adaptive corollary](../../paper3.tex#L3558) · [Lean entropy estimate](../FrozenCGMT/Limit/HierAdUp.lean#L700)
+[Adaptive corollary](../../papers/paper3/paper3.tex#L3779) · [Lean entropy estimate](../FrozenCGMT/Limit/HierAdUp.lean#L700)
 
 * The leaf error after normalisation is $\log|N_{\delta_n}|/(n\beta_n)\le\log(3/\delta_n)/\beta_n$. Require this to vanish. For fixed mesh $\beta_n\to\infty$ suffices. Keep admissibility, path measurability and the other endpoint conditions. The Lean theorem allows converging meshes with the normalised condition.
 * To discard the covariance correction at fixed tilts it suffices to have admissible pairs $(\lambda_j,\delta_j)\to(\kappa,0)$ for which the positive part of the size-limsup of the integrated covariance tends to zero. Apply the corollary for each pair first. No uniformity over all small parameters is needed.
-* At $\kappa^*$ the **conclusion** needs no covariance assumption. The [attained sup–inf](../../paper3.tex#L2273) gives for every tilt
+* At $\kappa^*$ the **conclusion** needs no covariance assumption. The [attained sup–inf](../../papers/paper3/paper3.tex#L1878) gives for every tilt
 $$\sup_B\mathsf P(A_0,\tau^2,B,\kappa^*)\ge\mathsf P(A_0,\tau^2,B^*,\kappa^*)\ge\sqrt{s_q}=\lim_n\mathbb EV_1/n.$$
-Take the infimum over tilts. This uses the spectral solution and does not prove a covariance sign or equality of the two minimax orders. The [fine-mesh note](../../notes/paper3_fine_covariance.tex) gives a proposed obstruction at the adaptive optimum. It is separate from Lean and was not independently verified in this audit. Keep the general [shared-cascade conjecture](../../paper3.tex#L2335) separate from the solved pure code.
+Take the infimum over tilts. This uses the spectral solution and does not prove a covariance sign or equality of the two minimax orders. The [fine-mesh note](../../notes/paper3_fine_covariance.tex) gives a proposed obstruction at the adaptive optimum. It is separate from Lean and was not independently verified in this audit. Keep the general [shared-cascade conjecture](../../papers/paper3/paper3.tex#L1896) separate from the solved pure code.
 
 ## IV · Attention
 
 ### Proved — remove stationarity from the value implication
 
-[Potential](../../paper4.tex#L269) · [Achievability and limit](../../paper4.tex#L640) · [Lean assumptions](../FrozenCGMT/Attention/Limit.lean#L42) · [Lean achievability](../FrozenCGMT/Attention/SEFixed.lean#L449)
+[Potential](../../papers/paper4/paper4.tex#L269) · [Achievability and limit](../../papers/paper4/paper4.tex#L640) · [Lean assumptions](../FrozenCGMT/Attention/Limit.lean#L42) · [Lean achievability](../FrozenCGMT/Attention/SEFixed.lean#L449)
 
 Keep the positive two-time limit and schedule in the achievability proposition. Let $U$ be the resulting expected proximal loss plus ridge, $Q=Q_w$ and $\Lambda=1/(2\tau)$. The proposition gives $\mathbb E\|\hat h-w\|^2=Q/\alpha$. Thus for every $\beta$
 $$\Phi(\beta,\Lambda,Q)=U+\frac{(\beta-\Lambda\sqrt{2Q/\alpha})^2}{2\Lambda}.$$
 It suffices that $\Phi(\beta,\Lambda,Q)\le e_*$ for some $\beta\ge0$ at the limiting parameters. In particular the original optimal pair at a global minimiser suffices **without assuming stationarity**. The achieved upper bound is at most $e_*$ and the lower bound forces equality. The square must vanish in the exact case. This argument does not infer a zero $Q$ derivative.
 
-A second sufficient condition is $\inf U_{\rm amp}=e_*$ over the [finite schedules](../../paper4.tex#L412). For each tolerance choose one fixed finite schedule and then send dimension to infinity. This permits unrelated schedules for different tolerances and needs no infinite trajectory. Proving that infimum equality remains open here.
+A second sufficient condition is $\inf U_{\rm amp}=e_*$ over the [finite schedules](../../papers/paper4/paper4.tex#L412). For each tolerance choose one fixed finite schedule and then send dimension to infinity. This permits unrelated schedules for different tolerances and needs no infinite trajectory. Proving that infimum equality remains open here.
 
 ### Proved — localisation to the projected minimiser set
 
-[Theorem and proof](../../paper4.tex#L663) · [Lean](../FrozenCGMT/Attention/LimitThm.lean#L151)
+[Theorem and proof](../../papers/paper4/paper4.tex#L663) · [Lean](../FrozenCGMT/Attention/LimitThm.lean#L151)
 
 Let $D$ be the projection of all global minimisers of $e$ to $(|\theta'|,|m|)$. Lower semicontinuity and the ridge coercivity used in the paper give existence and compactness directly. Outside any open neighbourhood of $D$ the constrained infimum exceeds $e_*$ by a positive gap (or the complement is empty). Apply the closed-set lower bound with half that gap. This localises every configuration below $e_*+\eta$ without either named hypothesis. To include empirical minimisers one still needs an upper bound below the excluded infimum. For the original single-point conclusion only $D$ being a singleton is needed. Uniqueness of $Q_w$ and branch equality are unnecessary. For phase identification it suffices that all projected minimisers lie on the winning branch, with any required nonzero overlap. A strict comparison of the two branch values alone does not exclude a mixed minimiser.
 
-The [jump obstruction](../../paper4.tex#L722) remains. To exclude the weaker value witness above by the same method one must exclude all candidate limiting schedules and parameters allowed by it. A sampled stationary pair below threshold cannot do that.
+The [jump obstruction](../../papers/paper4/paper4.tex#L722) remains. To exclude the weaker value witness above by the same method one must exclude all candidate limiting schedules and parameters allowed by it. A sampled stationary pair below threshold cannot do that.
 
 ## V · Cascades and product sets
 
 ### Proved — a quantitative replacement for outer convexity, including coupled landscapes
 
-[Bounds from concentration](../../paper5.tex#L695) · [Lean](../FrozenCGMT/Cascade/HighT.lean#L101)
+[Bounds from concentration](../../papers/paper5/paper5.tex#L700) · [Lean](../FrozenCGMT/Cascade/Jensen.lean#L123)
 
 Write $T(A,E)=T[A,E]$ for the paper's joint term at fixed depth. Let $J$ be the supremum of
 $$T\left(\sum_i w_i A_i,E\right)-\sum_i w_i T(A_i,E)$$
@@ -140,17 +140,13 @@ over final guesses $E\in\mathcal K_B$ and finite convex combinations in $\mathca
 $$\mathbb F_n\le\mathcal S_{n,r}+\mathrm{err}+J.$$
 In particular uniform approximation by a convex function of $A$ within $\zeta$ for each $E$ costs at most $2\zeta$, even for an outer-dependent landscape. The approximants need no continuity in $E$.
 
-To prove this choose a finite net $A_i$ fine enough to approximate every minimum of $T(A,E)+\mathcal B(A,B)$ to $\epsilon$, uniformly in both parameters by compactness. At Euler step $j$ use weights proportional to $\exp(-s[T(A_i,E)+\mathcal B(A_i,B_j)])$ and velocity $A_j=\sum_i w_{ji}A_i$. The weighted objective is within $\epsilon+(\log N_{\rm net})/s$ of its true minimum by the entropy bound. The velocity is continuous in the guess and present state, so the same Brouwer argument gives $E=\bar B$. Use the paper's Euler inequality before Jensen. Apply the definition of $J$ **once**, to the full mixture with weights $w_{ji}/N_{\rm steps}$. Affinity of the cost in $A$ gives
-$$T(\bar A,E)+\operatorname{avg}_j\mathcal B(A_j,B_j)
-\le J+\epsilon+\frac{\log N_{\rm net}}s+
-\operatorname{avg}_j\min_A[T(A,E)+\mathcal B(A,B_j)].$$
-The last average is at most the minimum at $\bar B$ by concavity in $B$. Send the step size to zero first, then $s$ to infinity, then the net error to zero. This also explains why merely omitting convexity in the original proof would leave a gap. The overlap bound is still required.
+The manuscript and Lean use a continuous mixture of near-minimisers. For each pair of parameters, choose a minimiser that remains within $\epsilon$ of the minimum in a neighbourhood. Take a finite subcover and a subordinate partition of unity. Average both the path and its functional value with the same weights. Brouwer gives a consistent endpoint $E=\bar B$. The average over all Euler steps is then one convex combination at that fixed endpoint. Apply the bound $J$ once, compare each step with the same competitor and use affinity of the cost in $B$. Let the mesh tend to zero before sending $\epsilon$ to zero. The overlap bound is still required.
 
 ### Proved — fixed-type convexity only near the variational infimum
 
-[All-temperature theorem](../../paper5.tex#L1095) · [Fixed-type hypothesis](../../paper5.tex#L1145) · [Product corollary](../../paper5.tex#L1194) · [Lean](../FrozenCGMT/Cascade/ProductCor.lean#L67)
+[All-temperature theorem](../../papers/paper5/paper5.tex#L1103) · [Fixed-type hypothesis](../../papers/paper5/paper5.tex#L1153) · [Product corollary](../../papers/paper5/paper5.tex#L1202) · [Lean](../FrozenCGMT/Cascade/NearType.lean#L23)
 
-For a fixed temperature and continuous type cost $G$ (possibly zero), set $L=\inf_\nu(\mathcal S^\nu+G(\nu)/\alpha)$. It suffices to find interior types $\nu_j$ approaching this **value** and witnesses $(A_j,B_j)$ of the theorem's stationary upper bound at those types with
+For a fixed temperature and continuous type cost $G$ (possibly zero), set $L=\inf_\nu(\mathcal S^\nu+G(\nu)/\alpha)$. It suffices to find interior types $\nu_j$ approaching this **value** and witnesses $(A_j,B_j)$ of the theorem's stationary upper bound at those types with finite defects
 $$d_j=\mathcal P^{\nu_j}(A_j,B_j)-\inf_A\mathcal P^{\nu_j}(A,B_j)\longrightarrow0.$$
 Indeed the lower bound is unconditional. For each fixed $j$, round the type at growing size, use that single type in the partition sum, and apply the upper witness. The resulting limsup is at most $\mathcal S^{\nu_j}+G(\nu_j)/\alpha+d_j$. Now let $j$ grow. One arbitrary stationary point need not be an upper witness. A sufficient condition independent of witness selection is a uniform bound on the defect for all admissible stationary pairs at these types. The existing upper semicontinuity argument supplies interior near-minimising types but does not control their defects.
 
@@ -158,6 +154,6 @@ For the ground state alone it suffices to have the defect tend to zero along an 
 
 ### Proved — weaker positivity and high-temperature regularity
 
-* [Transport](../../paper5.tex#L627) needs only one admissible sequence along which its displayed error vanishes and the limsup of $\lambda$ times the integrated expected kernel is nonpositive. For instance take the Gordon schedule $r=p$, $\lambda=\beta=p^{1/12}$, $\eta=p^{-1/12}$, $\varepsilon=p^{-1/6}$. The averaged positive part of the kernel being $o(p^{-1/12})$ suffices. Pointwise matrix positivity for every field, temperature and net is stronger. Even pointwise, it suffices to check the Frobenius pairing against $(R-R')^\top(R-R')/(2p)$, since this is precisely $Q_R-\operatorname{sym}\Gamma_R^{12}$.
-* For [high-temperature product limit (a)](../../paper5.tex#L869), convex $C^{1,1}$ losses with $K$-Lipschitz gradient and the same gradient constraint suffice. Convolve with a smooth probability kernel supported on a ball of radius $h$. Convexity, the Lipschitz gradient bound and the gradient matrix constraint are preserved, the latter by Jensen on each directional derivative squared. The uniform loss error is at most $h\sqrt{\operatorname{tr}Q_L}$. Every normalised type free energy and the full free energy change by at most that amount. Passing to the existing continuous type limits along rounded types makes these limits uniformly Cauchy as $h\downarrow0$. A triangle inequality gives (a) with the same temperature range. This proof does not extend the concentration theorem to arbitrary temperatures.
+* [Transport](../../papers/paper5/paper5.tex#L623) needs only one admissible sequence along which its displayed error vanishes and the limsup of $\lambda$ times the integrated expected kernel is nonpositive. For instance take the Gordon schedule $r=p$, $\lambda=\beta=p^{1/12}$, $\eta=p^{-1/12}$, $\varepsilon=p^{-1/6}$. The averaged positive part of the kernel being $o(p^{-1/12})$ suffices. Pointwise matrix positivity for every field, temperature and net is stronger. Even pointwise, it suffices to check the Frobenius pairing against $(R-R')^\top(R-R')/(2p)$, since this is precisely $Q_R-\operatorname{sym}\Gamma_R^{12}$.
+* For [high-temperature product limit (a)](../../papers/paper5/paper5.tex#L869), convex $C^{1,1}$ losses with $K$-Lipschitz gradient and the same gradient constraint suffice. Convolve with a smooth probability kernel supported on a ball of radius $h$. Convexity, the Lipschitz gradient bound and the gradient matrix constraint are preserved, the latter by Jensen on each directional derivative squared. The uniform loss error is at most $h\sqrt{\operatorname{tr}Q_L}$. Every normalised type free energy and the full free energy change by at most that amount. Passing to the existing continuous type limits along rounded types makes these limits uniformly Cauchy as $h\downarrow0$. A triangle inequality gives (a) with the same temperature range. This proof does not extend the concentration theorem to arbitrary temperatures.
 * Full support of the reference measure is a convention for positive temperature if one first restricts the alphabet to its support. Keep it for identifying the ground state on the original alphabet. A zero-weight spin can minimise the energy while contributing nothing to the partition sum.

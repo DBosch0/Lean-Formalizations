@@ -18,7 +18,7 @@ This earlier review predates the [hypothesis reductions](assumption-audit.md). S
 
 ### Exchangeability and conditioning in SGD
 
-[Theorem](../../paper1_dynamics.tex#L1392) · [Lean](../FrozenCGMT/MSR/Masks.lean#L501)
+[Theorem](../../papers/paper1/paper1_dynamics.tex#L1392) · [Lean](../FrozenCGMT/MSR/Masks.lean#L501)
 
 The empirical estimates hold conditionally on the masks. The fixed-feature conclusion averages over them and uses feature permutation invariance and convergence in probability of both pattern frequencies to deterministic laws. Replacing empirical frequencies by limiting frequencies adds their approximation error.
 
@@ -65,8 +65,8 @@ The paper spells out measurability of derivative norms and the joint C¹ assumpt
 
 ## V. Checks and limits of the finding
 
-* The integrability conditions in [RecFin](../FrozenCGMT/Cascade/Ruelle.lean#L111) agree with the [paper's definition of finite recursion](../../paper5.tex#L315). The uniform grid is appropriate here.
-* [The cube theorem](../FrozenCGMT/Cascade/CubeLimThm.lean#L801) includes the finite-temperature [expected soft minimum](../FrozenCGMT/Cascade/Setting.lean#L81), the limiting variational value, expectation, mean-square and probability convergence. This matches the [soft-minimum convention](../../paper5.tex#L137).
+* The integrability conditions in [RecFin](../FrozenCGMT/Cascade/Ruelle.lean#L111) agree with the [paper's definition of finite recursion](../../papers/paper5/paper5.tex#L315). The uniform grid is appropriate here.
+* [The cube theorem](../FrozenCGMT/Cascade/CubeLimThm.lean#L801) includes the finite-temperature [expected soft minimum](../FrozenCGMT/Cascade/Setting.lean#L81), the limiting variational value, expectation, mean-square and probability convergence. This matches the [soft-minimum convention](../../papers/paper5/paper5.tex#L137).
 * [The AMP statement](../FrozenCGMT/Cascade/AmpSE.lean#L1082) puts the probability-one event outside the test functions. [W2Conv](../FrozenCGMT/Cascade/CubeLim.lean#L130) uses continuous tests of at most quadratic growth, an equivalent finite-dimensional characterization. A direct lemma to the project's transport distance would make this explicit. The [almost-sure bound](../FrozenCGMT/Cascade/AmpCube.lean#L611) uses one sample per increasing column size, allows arbitrary dependence across sizes and assumes the paper's independent Gaussian initialization. The expectation bound only needs proportional sizes.
 * I also checked the selected-net formulation, the [explicit stationary cap and scaled two-point results](../FrozenCGMT/Cascade/PaperClaims.lean), and the [fixed-grid test extension](../FrozenCGMT/Cascade/ReplicaExtension.lean#L53). The general convexity hypotheses remain explicit in the paper. The two-point proof and cube theorem use the proved special cases internally.
 

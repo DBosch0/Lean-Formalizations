@@ -267,7 +267,7 @@ private lemma exp_sub_lam_mul_inv_sqrt_le {lam : ℝ} (hlam : |lam| ≤ 1 / 4) :
   rw [h2] at hlog
   nlinarith
 
-private lemma chisq_two_sided_tail (d : ℕ) {ε : ℝ} (hε0 : 0 < ε) (hε1 : ε ≤ 1) :
+lemma chisq_two_sided_tail (d : ℕ) {ε : ℝ} (hε0 : 0 < ε) (hε1 : ε ≤ 1) :
     (FrozenCGMT.Gauss.gaussPi d).real {y : Fin d → ℝ | ε * d < |∑ k : Fin d, y k ^ 2 - d|} ≤
       2 * rexp (-(d : ℝ) * ε ^ 2 / 16) := by
   have hsub : {y : Fin d → ℝ | ε * d < |∑ k : Fin d, y k ^ 2 - d|} ⊆
@@ -450,7 +450,7 @@ private lemma measurePreserving_zipPi (ν : Measure ℝ) [IsProbabilityMeasure �
       Measure.prod_prod, ← Measure.map_apply (by fun_prop) (MeasurableSet.univ_pi fun k : Fin d => hs k.succ),
       ← ih, Measure.pi_pi, Fin.prod_univ_succ]
 
-private lemma measurePreserving_diffMap {σ : ℝ} (hσ : 0 < σ) (d : ℕ) :
+lemma measurePreserving_diffMap {σ : ℝ} (hσ : 0 < σ) (d : ℕ) :
     MeasurePreserving (fun x : Matrix (Fin 2) (Fin d) ℝ => fun k : Fin d => (x 0 k - x 1 k) / (√2 * σ))
       (Measure.pi fun _ : Fin 2 => Measure.pi fun _ : Fin d => gaussianReal 0 (Real.toNNReal (σ ^ 2)))
       (FrozenCGMT.Gauss.gaussPi d) := by

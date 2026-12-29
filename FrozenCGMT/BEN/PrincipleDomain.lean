@@ -128,14 +128,53 @@ lemma int_lagSrc_dom (hhL : ∀ i, MemLp (hL i) 2 (μT T)) (hhR : ∀ j, MemLp (
     integrable_finsetSum _ fun j _ => (hhR j).integrable_mul ((hw j).add (hz.adm.ρ j))
   exact ((((((((i1.add i2).sub i3).add i4).add i5).sub i6).add i7).add iL).add iR)
 
+/-- A supporting slope can depend on time. At a flat part of the primal loss,
+the same dual value may occur at two different primal arguments. -/
+structure SupportFlow (X : ι → κ → ℝ) (ψ' : ℝ → ι → ℝ → ℝ) (r' : ℝ → ℝ)
+    (hL : ι → ℝ → ℝ) (hR : κ → ℝ → ℝ) (T : ℝ) (z : Path ι κ) : Prop where
+  adm : z.Adm T
+  dual : ∀ t ∈ Ioc 0 T, ∀ i, ψ' t i (z.v2 i t) = (∑ j, X i j * z.w j t) + hL i t
+  grad : ∀ t ∈ Ioc 0 T, ∀ j, z.a j t = -(∑ i, X i j * z.v2 i t) - r' (z.w j t) - hR j t
+  v12 : z.v1 = z.v2
+  ρw : ∀ j t, z.ρ j t = -z.w j t
+
+
+variable {slope : ℝ → ι → ℝ → ℝ} {base : ℝ → ι → Set ℝ}
+
+private theorem support_value (hT : 0 < T) {z : Path ι κ} (hz : SupportFlow X slope r' hL hR T z) :
+    actSrc X ψ r hL hR T z = 0 := by
+  have e : ∀ t, lagSrc X ψ r hL hR z t =
+      (-1 / 2) * ∑ j, (z.a j t * prim (z.a j) t + prim (z.a j) t * z.a j t) := fun t => by
+    have h1 : ∑ i, z.v2 i t * ∑ j, X i j * z.ρ j t = -∑ i, z.v2 i t * ∑ j, X i j * z.w j t := by
+      rw [← Finset.sum_neg_distrib]
+      refine Finset.sum_congr rfl fun i _ => ?_
+      rw [← mul_neg, ← Finset.sum_neg_distrib]
+      congr 1
+      exact Finset.sum_congr rfl fun j _ => by rw [hz.ρw]; ring
+    have h2 : ∑ j, r (-z.ρ j t) = ∑ j, r (z.w j t) :=
+      Finset.sum_congr rfl fun j _ => by rw [hz.ρw, neg_neg]
+    have hs1 : ∑ i, hL i t * (z.v1 i t - z.v2 i t) = 0 := by
+      simp [hz.v12]
+    have hs2 : ∑ j, hR j t * (z.w j t + z.ρ j t) = 0 := by
+      simp [hz.ρw]
+    simp only [lagSrc, lag, h1, h2, hs1, hs2, hz.v12, add_zero]
+    rw [Finset.mul_sum]
+    have h3 : ∑ j, z.ρ j t * z.a j t =
+        ∑ j, (-1 / 2) * (z.a j t * prim (z.a j) t + prim (z.a j) t * z.a j t) :=
+      Finset.sum_congr rfl fun j _ => by rw [hz.ρw, Path.w]; ring
+    rw [h3]; simp
+  simp only [actSrc, e]
+  rw [intervalIntegral.integral_const_mul, sum_ibp hT hz.adm.a hz.adm.a]
+  simp only [Path.w, sq]; ring
+
 /-- **Exact Bregman identity for the min direction** (restricted domain, `L²` sources). -/
-theorem ben_min_bregman_dom (hhL : ∀ i, MemLp (hL i) 2 (μT T)) (hhR : ∀ j, MemLp (hR j) 2 (μT T))
-    (hT : 0 < T) {z : Path ι κ} (hz : FlowSrc X ψ' r' hL hR T z)
+theorem ben_min_bregman_dom_support (hhL : ∀ i, MemLp (hL i) 2 (μT T)) (hhR : ∀ j, MemLp (hR j) 2 (μT T))
+    (hT : 0 < T) {z : Path ι κ} (hz : SupportFlow X slope r' hL hR T z)
     (hzd : z.AdmDom DL DR ψ r T) {z' : Path ι κ} (hz' : z'.AdmDom DL DR ψ r T) :
-    Integrable (fun t => ∑ i, breg (ψ i) (ψ' i) (z.v2 i t) (z'.v2 i t) +
+    Integrable (fun t => ∑ i, breg (ψ i) (slope t i) (z.v2 i t) (z'.v2 i t) +
         ∑ j, breg r r' (z.w j t) (z'.w j t)) (μT T) ∧
     actSrc X ψ r hL hR T (z'.mix z) - actSrc X ψ r hL hR T z =
-      (∫ t in (0 : ℝ)..T, (∑ i, breg (ψ i) (ψ' i) (z.v2 i t) (z'.v2 i t) +
+      (∫ t in (0 : ℝ)..T, (∑ i, breg (ψ i) (slope t i) (z.v2 i t) (z'.v2 i t) +
         ∑ j, breg r r' (z.w j t) (z'.w j t))) +
       1 / 2 * ∑ j, (z'.w j T - z.w j T) ^ 2 := by
   have hd : ∀ j, MemLp (fun t => z'.a j t - z.a j t) 2 (μT T) := fun j => (hz'.adm.a j).sub (hz.adm.a j)
@@ -145,7 +184,7 @@ theorem ben_min_bregman_dom (hhL : ∀ i, MemLp (hL i) 2 (μT T)) (hhR : ∀ j, 
       rw [uIcc_of_le ht.1, uIcc_of_le hT.le]; exact Icc_subset_Icc_right ht.2
     exact intervalIntegral.integral_sub ((ii_memLp hT (hz'.adm.a j)).mono_set hsub)
       ((ii_memLp hT (hz.adm.a j)).mono_set hsub)
-  set bfun : ℝ → ℝ := fun t => ∑ i, breg (ψ i) (ψ' i) (z.v2 i t) (z'.v2 i t) +
+  set bfun : ℝ → ℝ := fun t => ∑ i, breg (ψ i) (slope t i) (z.v2 i t) (z'.v2 i t) +
     ∑ j, breg r r' (z.w j t) (z'.w j t)
   set ib : ℝ → ℝ := fun t => ∑ j, (z.a j t * prim (fun t => z'.a j t - z.a j t) t +
     prim (z.a j) t * (z'.a j t - z.a j t))
@@ -158,7 +197,7 @@ theorem ben_min_bregman_dom (hhL : ∀ i, MemLp (hL i) 2 (μT T)) (hhR : ∀ j, 
     intro t ht
     have b1 : ∑ i, z'.v2 i t * ∑ j, X i j * z.ρ j t - ∑ i, z.v2 i t * ∑ j, X i j * z.ρ j t -
         ∑ i, hL i t * (z'.v2 i t - z.v2 i t) =
-        -∑ i, ψ' i (z.v2 i t) * (z'.v2 i t - z.v2 i t) := by
+        -∑ i, slope t i (z.v2 i t) * (z'.v2 i t - z.v2 i t) := by
       rw [← Finset.sum_sub_distrib, ← Finset.sum_sub_distrib, ← Finset.sum_neg_distrib]
       refine Finset.sum_congr rfl fun i _ => ?_
       have hρ : ∑ j, X i j * z.ρ j t = -∑ j, X i j * z.w j t := by
@@ -184,8 +223,8 @@ theorem ben_min_bregman_dom (hhL : ∀ i, MemLp (hL i) 2 (μT T)) (hhR : ∀ j, 
         ∑ j, hR j t * (z'.w j t - z.w j t) := by
       rw [← Finset.sum_sub_distrib]
       exact Finset.sum_congr rfl fun j _ => by ring
-    have hbr1 : ∑ i, breg (ψ i) (ψ' i) (z.v2 i t) (z'.v2 i t) =
-        ∑ i, ψ i (z'.v2 i t) - ∑ i, ψ i (z.v2 i t) - ∑ i, ψ' i (z.v2 i t) * (z'.v2 i t - z.v2 i t) := by
+    have hbr1 : ∑ i, breg (ψ i) (slope t i) (z.v2 i t) (z'.v2 i t) =
+        ∑ i, ψ i (z'.v2 i t) - ∑ i, ψ i (z.v2 i t) - ∑ i, slope t i (z.v2 i t) * (z'.v2 i t - z.v2 i t) := by
       simp only [breg, Finset.sum_sub_distrib]
     have hbr2 : ∑ j, breg r r' (z.w j t) (z'.w j t) =
         ∑ j, r (z'.w j t) - ∑ j, r (z.w j t) - ∑ j, r' (z.w j t) * (z'.w j t - z.w j t) := by
@@ -219,15 +258,15 @@ theorem ben_min_bregman_dom (hhL : ∀ i, MemLp (hL i) 2 (μT T)) (hhR : ∀ j, 
   linarith
 
 /-- **Exact Bregman identity for the max direction** (restricted domain, `L²` sources). -/
-theorem ben_max_bregman_dom (hhL : ∀ i, MemLp (hL i) 2 (μT T)) (hhR : ∀ j, MemLp (hR j) 2 (μT T))
-    (hT : 0 < T) {z : Path ι κ} (hz : FlowSrc X ψ' r' hL hR T z)
+theorem ben_max_bregman_dom_support (hhL : ∀ i, MemLp (hL i) 2 (μT T)) (hhR : ∀ j, MemLp (hR j) 2 (μT T))
+    (hT : 0 < T) {z : Path ι κ} (hz : SupportFlow X slope r' hL hR T z)
     (hzd : z.AdmDom DL DR ψ r T) {z' : Path ι κ} (hz' : z'.AdmDom DL DR ψ r T) :
-    Integrable (fun t => ∑ i, breg (ψ i) (ψ' i) (z.v1 i t) (z'.v1 i t) +
+    Integrable (fun t => ∑ i, breg (ψ i) (slope t i) (z.v1 i t) (z'.v1 i t) +
         ∑ j, breg r r' (-z.ρ j t) (-z'.ρ j t)) (μT T) ∧
     actSrc X ψ r hL hR T z - actSrc X ψ r hL hR T (z.mix z') =
-      ∫ t in (0 : ℝ)..T, (∑ i, breg (ψ i) (ψ' i) (z.v1 i t) (z'.v1 i t) +
+      ∫ t in (0 : ℝ)..T, (∑ i, breg (ψ i) (slope t i) (z.v1 i t) (z'.v1 i t) +
         ∑ j, breg r r' (-z.ρ j t) (-z'.ρ j t)) := by
-  set bfun : ℝ → ℝ := fun t => ∑ i, breg (ψ i) (ψ' i) (z.v1 i t) (z'.v1 i t) +
+  set bfun : ℝ → ℝ := fun t => ∑ i, breg (ψ i) (slope t i) (z.v1 i t) (z'.v1 i t) +
     ∑ j, breg r r' (-z.ρ j t) (-z'.ρ j t)
   have ilag := int_lagSrc_dom (X := X) hhL hhR hT hzd
   have ilag' := int_lagSrc_dom (X := X) hhL hhR hT (hzd.mix hz')
@@ -235,7 +274,7 @@ theorem ben_max_bregman_dom (hhL : ∀ i, MemLp (hL i) 2 (μT T)) (hhR : ∀ j, 
     intro t ht
     have b1 : ∑ i, z'.v1 i t * ∑ j, X i j * z.w j t - ∑ i, z.v1 i t * ∑ j, X i j * z.w j t +
         ∑ i, hL i t * (z'.v1 i t - z.v1 i t) =
-        ∑ i, ψ' i (z.v1 i t) * (z'.v1 i t - z.v1 i t) := by
+        ∑ i, slope t i (z.v1 i t) * (z'.v1 i t - z.v1 i t) := by
       rw [← Finset.sum_sub_distrib, ← Finset.sum_add_distrib]
       refine Finset.sum_congr rfl fun i _ => ?_
       rw [hz.v12, hz.dual t ht i]; ring
@@ -256,8 +295,8 @@ theorem ben_max_bregman_dom (hhL : ∀ i, MemLp (hL i) 2 (μT T)) (hhR : ∀ j, 
         ∑ j, hR j t * (z'.ρ j t - z.ρ j t) := by
       rw [← Finset.sum_sub_distrib]
       exact Finset.sum_congr rfl fun j _ => by ring
-    have hbr1 : ∑ i, breg (ψ i) (ψ' i) (z.v1 i t) (z'.v1 i t) =
-        ∑ i, ψ i (z'.v1 i t) - ∑ i, ψ i (z.v1 i t) - ∑ i, ψ' i (z.v1 i t) * (z'.v1 i t - z.v1 i t) := by
+    have hbr1 : ∑ i, breg (ψ i) (slope t i) (z.v1 i t) (z'.v1 i t) =
+        ∑ i, ψ i (z'.v1 i t) - ∑ i, ψ i (z.v1 i t) - ∑ i, slope t i (z.v1 i t) * (z'.v1 i t - z.v1 i t) := by
       simp only [breg, Finset.sum_sub_distrib]
     have hbr2 : ∑ j, breg r r' (-z.ρ j t) (-z'.ρ j t) =
         ∑ j, r (-z'.ρ j t) - ∑ j, r (-z.ρ j t) + ∑ j, r' (z.w j t) * (z'.ρ j t - z.ρ j t) := by
@@ -289,15 +328,15 @@ theorem ben_max_bregman_dom (hhL : ∀ i, MemLp (hL i) 2 (μT T)) (hhR : ∀ j, 
 
 /-- **`prop:ben-principle` (a) with restricted-domain `ψ*` and `L²(0, T)` sources**:
 `z` is a saddle point of `actSrc` on `AdmDom` with value `0`. -/
-theorem ben_saddle_dom_src (hψ : ∀ i, ConvexOnDom (D₀L i) (DL i) (ψ i) (ψ' i))
+theorem ben_saddle_dom_src_support (hψ : ∀ t i, ConvexOnDom (base t i) (DL i) (ψ i) (slope t i))
     (hr : ConvexOnDom D₀R DR r r')
     (hhL : ∀ i, MemLp (hL i) 2 (μT T)) (hhR : ∀ j, MemLp (hR j) 2 (μT T))
-    (hT : 0 < T) {z : Path ι κ} (hz : FlowSrc X ψ' r' hL hR T z) (hzd : z.AdmDom DL DR ψ r T)
-    (hzL : ∀ i, ∀ᵐ t ∂(μT T), z.v2 i t ∈ D₀L i) (hzR : ∀ j, ∀ᵐ t ∂(μT T), z.w j t ∈ D₀R) :
+    (hT : 0 < T) {z : Path ι κ} (hz : SupportFlow X slope r' hL hR T z) (hzd : z.AdmDom DL DR ψ r T)
+    (hzL : ∀ i, ∀ᵐ t ∂(μT T), z.v2 i t ∈ base t i) (hzR : ∀ j, ∀ᵐ t ∂(μT T), z.w j t ∈ D₀R) :
     IsSaddleDom X DL DR ψ r hL hR T z ∧ actSrc X ψ r hL hR T z = 0 := by
-  refine ⟨⟨hzd, fun z' hz' => ⟨?_, ?_⟩⟩, ben_value_src hT hz⟩
-  · have ⟨_, hmin⟩ := ben_min_bregman_dom (DL := DL) (DR := DR) hhL hhR hT hz hzd hz'
-    have hnn_ae : ∀ᵐ t ∂(μT T), 0 ≤ ∑ i, breg (ψ i) (ψ' i) (z.v2 i t) (z'.v2 i t) +
+  refine ⟨⟨hzd, fun z' hz' => ⟨?_, ?_⟩⟩, support_value hT hz⟩
+  · have ⟨_, hmin⟩ := ben_min_bregman_dom_support (DL := DL) (DR := DR) hhL hhR hT hz hzd hz'
+    have hnn_ae : ∀ᵐ t ∂(μT T), 0 ≤ ∑ i, breg (ψ i) (slope t i) (z.v2 i t) (z'.v2 i t) +
         ∑ j, breg r r' (z.w j t) (z'.w j t) := by
       have hL1 := ae_all_iff.2 hzL
       have hL2 := ae_all_iff.2 hz'.mem_v2
@@ -305,16 +344,16 @@ theorem ben_saddle_dom_src (hψ : ∀ i, ConvexOnDom (D₀L i) (DL i) (ψ i) (ψ
       have hR2 := ae_all_iff.2 hz'.mem_w
       filter_upwards [hL1, hL2, hR1, hR2] with t ha1 ha2 hb1 hb2
       exact add_nonneg
-        (Finset.sum_nonneg fun i _ => (hψ i).breg_nonneg _ (ha1 i) _ (ha2 i))
+        (Finset.sum_nonneg fun i _ => (hψ t i).breg_nonneg _ (ha1 i) _ (ha2 i))
         (Finset.sum_nonneg fun j _ => hr.breg_nonneg _ (hb1 j) _ (hb2 j))
-    have hnn : 0 ≤ ∫ t in (0 : ℝ)..T, (∑ i, breg (ψ i) (ψ' i) (z.v2 i t) (z'.v2 i t) +
+    have hnn : 0 ≤ ∫ t in (0 : ℝ)..T, (∑ i, breg (ψ i) (slope t i) (z.v2 i t) (z'.v2 i t) +
         ∑ j, breg r r' (z.w j t) (z'.w j t)) := by
       rw [intervalIntegral.integral_of_le hT.le]
       exact integral_nonneg_of_ae hnn_ae
     have hbd : 0 ≤ ∑ j, (z'.w j T - z.w j T) ^ 2 := Finset.sum_nonneg fun _ _ => sq_nonneg _
     linarith
-  · have ⟨_, hmax⟩ := ben_max_bregman_dom (DL := DL) (DR := DR) hhL hhR hT hz hzd hz'
-    have hnn_ae : ∀ᵐ t ∂(μT T), 0 ≤ ∑ i, breg (ψ i) (ψ' i) (z.v1 i t) (z'.v1 i t) +
+  · have ⟨_, hmax⟩ := ben_max_bregman_dom_support (DL := DL) (DR := DR) hhL hhR hT hz hzd hz'
+    have hnn_ae : ∀ᵐ t ∂(μT T), 0 ≤ ∑ i, breg (ψ i) (slope t i) (z.v1 i t) (z'.v1 i t) +
         ∑ j, breg r r' (-z.ρ j t) (-z'.ρ j t) := by
       have hL1 := ae_all_iff.2 hzL
       have hL2 := ae_all_iff.2 hz'.mem_v1
@@ -322,9 +361,9 @@ theorem ben_saddle_dom_src (hψ : ∀ i, ConvexOnDom (D₀L i) (DL i) (ψ i) (ψ
       have hR2 := ae_all_iff.2 hz'.mem_ρ
       filter_upwards [hL1, hL2, hR1, hR2] with t ha1 ha2 hb1 hb2
       exact add_nonneg
-        (Finset.sum_nonneg fun i _ => by rw [hz.v12]; exact (hψ i).breg_nonneg _ (ha1 i) _ (ha2 i))
+        (Finset.sum_nonneg fun i _ => by rw [hz.v12]; exact (hψ t i).breg_nonneg _ (ha1 i) _ (ha2 i))
         (Finset.sum_nonneg fun j _ => by rw [hz.ρw, neg_neg]; exact hr.breg_nonneg _ (hb1 j) _ (hb2 j))
-    have hnn : 0 ≤ ∫ t in (0 : ℝ)..T, (∑ i, breg (ψ i) (ψ' i) (z.v1 i t) (z'.v1 i t) +
+    have hnn : 0 ≤ ∫ t in (0 : ℝ)..T, (∑ i, breg (ψ i) (slope t i) (z.v1 i t) (z'.v1 i t) +
         ∑ j, breg r r' (-z.ρ j t) (-z'.ρ j t)) := by
       rw [intervalIntegral.integral_of_le hT.le]
       exact integral_nonneg_of_ae hnn_ae
@@ -332,16 +371,16 @@ theorem ben_saddle_dom_src (hψ : ∀ i, ConvexOnDom (D₀L i) (DL i) (ψ i) (ψ
 
 /-- **`prop:ben-principle` (a), uniqueness under strict convexity on a restricted domain**
 (with `L²(0, T)` sources). -/
-theorem ben_unique_dom_src (hψ : ∀ i, StrictConvOnDom (D₀L i) (DL i) (ψ i) (ψ' i))
+theorem ben_unique_dom_src_support (hψ : ∀ t i, StrictConvOnDom (base t i) (DL i) (ψ i) (slope t i))
     (hr : StrictConvOnDom D₀R DR r r')
     (hhL : ∀ i, MemLp (hL i) 2 (μT T)) (hhR : ∀ j, MemLp (hR j) 2 (μT T))
-    (hT : 0 < T) {z : Path ι κ} (hz : FlowSrc X ψ' r' hL hR T z) (hzd : z.AdmDom DL DR ψ r T)
-    (hzL : ∀ i, ∀ᵐ t ∂(μT T), z.v2 i t ∈ D₀L i) (hzR : ∀ j, ∀ᵐ t ∂(μT T), z.w j t ∈ D₀R)
+    (hT : 0 < T) {z : Path ι κ} (hz : SupportFlow X slope r' hL hR T z) (hzd : z.AdmDom DL DR ψ r T)
+    (hzL : ∀ i, ∀ᵐ t ∂(μT T), z.v2 i t ∈ base t i) (hzR : ∀ j, ∀ᵐ t ∂(μT T), z.w j t ∈ D₀R)
     {z' : Path ι κ} (hz' : IsSaddleDom X DL DR ψ r hL hR T z') :
     (∀ j, z'.w j =ᵐ[μT T] z.w j) ∧ (∀ i, z'.v2 i =ᵐ[μT T] z.v2 i) ∧
     (∀ i, z'.v1 i =ᵐ[μT T] z.v1 i) ∧ (∀ j, z'.ρ j =ᵐ[μT T] z.ρ j) := by
-  have ⟨imin, hmin⟩ := ben_min_bregman_dom (DL := DL) (DR := DR) hhL hhR hT hz hzd hz'.1
-  have ⟨imax, hmax⟩ := ben_max_bregman_dom (DL := DL) (DR := DR) hhL hhR hT hz hzd hz'.1
+  have ⟨imin, hmin⟩ := ben_min_bregman_dom_support (DL := DL) (DR := DR) hhL hhR hT hz hzd hz'.1
+  have ⟨imax, hmax⟩ := ben_max_bregman_dom_support (DL := DL) (DR := DR) hhL hhR hT hz hzd hz'.1
   have h3 := (hz'.2 z hzd).1
   have h4 := (hz'.2 z hzd).2
   have hbd : 0 ≤ ∑ j, (z'.w j T - z.w j T) ^ 2 := Finset.sum_nonneg fun _ _ => sq_nonneg _
@@ -351,31 +390,31 @@ theorem ben_unique_dom_src (hψ : ∀ i, StrictConvOnDom (D₀L i) (DL i) (ψ i)
   have hL2_v1 := ae_all_iff.2 hz'.1.mem_v1
   have hR2_w := ae_all_iff.2 hz'.1.mem_w
   have hR2_ρ := ae_all_iff.2 hz'.1.mem_ρ
-  have hnn_min : ∀ᵐ t ∂(μT T), 0 ≤ ∑ i, breg (ψ i) (ψ' i) (z.v2 i t) (z'.v2 i t) +
+  have hnn_min : ∀ᵐ t ∂(μT T), 0 ≤ ∑ i, breg (ψ i) (slope t i) (z.v2 i t) (z'.v2 i t) +
       ∑ j, breg r r' (z.w j t) (z'.w j t) := by
     filter_upwards [hL1, hL2_v2, hR1, hR2_w] with t ha1 ha2 hb1 hb2
     exact add_nonneg
-      (Finset.sum_nonneg fun i _ => (hψ i).breg_nonneg _ (ha1 i) _ (ha2 i))
+      (Finset.sum_nonneg fun i _ => (hψ t i).breg_nonneg _ (ha1 i) _ (ha2 i))
       (Finset.sum_nonneg fun j _ => hr.breg_nonneg _ (hb1 j) _ (hb2 j))
-  have hnn_max : ∀ᵐ t ∂(μT T), 0 ≤ ∑ i, breg (ψ i) (ψ' i) (z.v1 i t) (z'.v1 i t) +
+  have hnn_max : ∀ᵐ t ∂(μT T), 0 ≤ ∑ i, breg (ψ i) (slope t i) (z.v1 i t) (z'.v1 i t) +
       ∑ j, breg r r' (-z.ρ j t) (-z'.ρ j t) := by
     filter_upwards [hL1, hL2_v1, hR1, hR2_ρ] with t ha1 ha2 hb1 hb2
     exact add_nonneg
-      (Finset.sum_nonneg fun i _ => by rw [hz.v12]; exact (hψ i).breg_nonneg _ (ha1 i) _ (ha2 i))
+      (Finset.sum_nonneg fun i _ => by rw [hz.v12]; exact (hψ t i).breg_nonneg _ (ha1 i) _ (ha2 i))
       (Finset.sum_nonneg fun j _ => by rw [hz.ρw, neg_neg]; exact hr.breg_nonneg _ (hb1 j) _ (hb2 j))
-  have hnn_min_int : 0 ≤ ∫ t in (0 : ℝ)..T, (∑ i, breg (ψ i) (ψ' i) (z.v2 i t) (z'.v2 i t) +
+  have hnn_min_int : 0 ≤ ∫ t in (0 : ℝ)..T, (∑ i, breg (ψ i) (slope t i) (z.v2 i t) (z'.v2 i t) +
       ∑ j, breg r r' (z.w j t) (z'.w j t)) := by
     rw [intervalIntegral.integral_of_le hT.le]
     exact integral_nonneg_of_ae hnn_min
-  have hnn_max_int : 0 ≤ ∫ t in (0 : ℝ)..T, (∑ i, breg (ψ i) (ψ' i) (z.v1 i t) (z'.v1 i t) +
+  have hnn_max_int : 0 ≤ ∫ t in (0 : ℝ)..T, (∑ i, breg (ψ i) (slope t i) (z.v1 i t) (z'.v1 i t) +
       ∑ j, breg r r' (-z.ρ j t) (-z'.ρ j t)) := by
     rw [intervalIntegral.integral_of_le hT.le]
     exact integral_nonneg_of_ae hnn_max
-  have hint_min : ∫ t, (∑ i, breg (ψ i) (ψ' i) (z.v2 i t) (z'.v2 i t) +
+  have hint_min : ∫ t, (∑ i, breg (ψ i) (slope t i) (z.v2 i t) (z'.v2 i t) +
       ∑ j, breg r r' (z.w j t) (z'.w j t)) ∂(μT T) = 0 := by
     rw [← intervalIntegral.integral_of_le hT.le]
     exact le_antisymm (by linarith) hnn_min_int
-  have hint_max : ∫ t, (∑ i, breg (ψ i) (ψ' i) (z.v1 i t) (z'.v1 i t) +
+  have hint_max : ∫ t, (∑ i, breg (ψ i) (slope t i) (z.v1 i t) (z'.v1 i t) +
       ∑ j, breg r r' (-z.ρ j t) (-z'.ρ j t)) ∂(μT T) = 0 := by
     rw [← intervalIntegral.integral_of_le hT.le]
     exact le_antisymm (by linarith) hnn_max_int
@@ -383,52 +422,98 @@ theorem ben_unique_dom_src (hψ : ∀ i, StrictConvOnDom (D₀L i) (DL i) (ψ i)
   have hae_max := (integral_eq_zero_iff_of_nonneg_ae hnn_max imax).1 hint_max
   refine ⟨fun j => ?_, fun i => ?_, fun i => ?_, fun j => ?_⟩
   · filter_upwards [hae_min, hL1, hL2_v2, hR1, hR2_w] with t ht ha1 ha2 hb1 hb2
-    have hs1 : 0 ≤ ∑ i, breg (ψ i) (ψ' i) (z.v2 i t) (z'.v2 i t) :=
-      Finset.sum_nonneg fun i _ => (hψ i).breg_nonneg _ (ha1 i) _ (ha2 i)
+    have hs1 : 0 ≤ ∑ i, breg (ψ i) (slope t i) (z.v2 i t) (z'.v2 i t) :=
+      Finset.sum_nonneg fun i _ => (hψ t i).breg_nonneg _ (ha1 i) _ (ha2 i)
     have hs2 : 0 ≤ ∑ j, breg r r' (z.w j t) (z'.w j t) :=
       Finset.sum_nonneg fun j _ => hr.breg_nonneg _ (hb1 j) _ (hb2 j)
     have h0 : ∑ j, breg r r' (z.w j t) (z'.w j t) = 0 := by
-      have : ∑ i, breg (ψ i) (ψ' i) (z.v2 i t) (z'.v2 i t) + ∑ j, breg r r' (z.w j t) (z'.w j t) = 0 := ht
+      have : ∑ i, breg (ψ i) (slope t i) (z.v2 i t) (z'.v2 i t) + ∑ j, breg r r' (z.w j t) (z'.w j t) = 0 := ht
       linarith
     have hj := (Finset.sum_eq_zero_iff_of_nonneg fun j _ => hr.breg_nonneg _ (hb1 j) _ (hb2 j)).1
       h0 j (Finset.mem_univ j)
     exact (hr.strict _ (hb1 j) _ (hb2 j) hj).symm
   · filter_upwards [hae_min, hL1, hL2_v2, hR1, hR2_w] with t ht ha1 ha2 hb1 hb2
-    have hs1 : 0 ≤ ∑ i, breg (ψ i) (ψ' i) (z.v2 i t) (z'.v2 i t) :=
-      Finset.sum_nonneg fun i _ => (hψ i).breg_nonneg _ (ha1 i) _ (ha2 i)
+    have hs1 : 0 ≤ ∑ i, breg (ψ i) (slope t i) (z.v2 i t) (z'.v2 i t) :=
+      Finset.sum_nonneg fun i _ => (hψ t i).breg_nonneg _ (ha1 i) _ (ha2 i)
     have hs2 : 0 ≤ ∑ j, breg r r' (z.w j t) (z'.w j t) :=
       Finset.sum_nonneg fun j _ => hr.breg_nonneg _ (hb1 j) _ (hb2 j)
-    have h0 : ∑ i, breg (ψ i) (ψ' i) (z.v2 i t) (z'.v2 i t) = 0 := by
-      have : ∑ i, breg (ψ i) (ψ' i) (z.v2 i t) (z'.v2 i t) + ∑ j, breg r r' (z.w j t) (z'.w j t) = 0 := ht
+    have h0 : ∑ i, breg (ψ i) (slope t i) (z.v2 i t) (z'.v2 i t) = 0 := by
+      have : ∑ i, breg (ψ i) (slope t i) (z.v2 i t) (z'.v2 i t) + ∑ j, breg r r' (z.w j t) (z'.w j t) = 0 := ht
       linarith
-    have hi := (Finset.sum_eq_zero_iff_of_nonneg fun i _ => (hψ i).breg_nonneg _ (ha1 i) _ (ha2 i)).1
+    have hi := (Finset.sum_eq_zero_iff_of_nonneg fun i _ => (hψ t i).breg_nonneg _ (ha1 i) _ (ha2 i)).1
       h0 i (Finset.mem_univ i)
-    exact ((hψ i).strict _ (ha1 i) _ (ha2 i) hi).symm
+    exact ((hψ t i).strict _ (ha1 i) _ (ha2 i) hi).symm
   · filter_upwards [hae_max, hL1, hL2_v1, hR1, hR2_ρ] with t ht ha1 ha2 hb1 hb2
-    have hs1 : 0 ≤ ∑ i, breg (ψ i) (ψ' i) (z.v1 i t) (z'.v1 i t) :=
-      Finset.sum_nonneg fun i _ => by rw [hz.v12]; exact (hψ i).breg_nonneg _ (ha1 i) _ (ha2 i)
+    have hs1 : 0 ≤ ∑ i, breg (ψ i) (slope t i) (z.v1 i t) (z'.v1 i t) :=
+      Finset.sum_nonneg fun i _ => by rw [hz.v12]; exact (hψ t i).breg_nonneg _ (ha1 i) _ (ha2 i)
     have hs2 : 0 ≤ ∑ j, breg r r' (-z.ρ j t) (-z'.ρ j t) :=
       Finset.sum_nonneg fun j _ => by rw [hz.ρw, neg_neg]; exact hr.breg_nonneg _ (hb1 j) _ (hb2 j)
-    have h0 : ∑ i, breg (ψ i) (ψ' i) (z.v1 i t) (z'.v1 i t) = 0 := by
-      have : ∑ i, breg (ψ i) (ψ' i) (z.v1 i t) (z'.v1 i t) + ∑ j, breg r r' (-z.ρ j t) (-z'.ρ j t) = 0 := ht
+    have h0 : ∑ i, breg (ψ i) (slope t i) (z.v1 i t) (z'.v1 i t) = 0 := by
+      have : ∑ i, breg (ψ i) (slope t i) (z.v1 i t) (z'.v1 i t) + ∑ j, breg r r' (-z.ρ j t) (-z'.ρ j t) = 0 := ht
       linarith
     have hi := (Finset.sum_eq_zero_iff_of_nonneg fun i _ => by
-      rw [hz.v12]; exact (hψ i).breg_nonneg _ (ha1 i) _ (ha2 i)).1 h0 i (Finset.mem_univ i)
+      rw [hz.v12]; exact (hψ t i).breg_nonneg _ (ha1 i) _ (ha2 i)).1 h0 i (Finset.mem_univ i)
     rw [hz.v12] at hi ⊢
-    exact ((hψ i).strict _ (ha1 i) _ (ha2 i) hi).symm
+    exact ((hψ t i).strict _ (ha1 i) _ (ha2 i) hi).symm
   · filter_upwards [hae_max, hL1, hL2_v1, hR1, hR2_ρ] with t ht ha1 ha2 hb1 hb2
-    have hs1 : 0 ≤ ∑ i, breg (ψ i) (ψ' i) (z.v1 i t) (z'.v1 i t) :=
-      Finset.sum_nonneg fun i _ => by rw [hz.v12]; exact (hψ i).breg_nonneg _ (ha1 i) _ (ha2 i)
+    have hs1 : 0 ≤ ∑ i, breg (ψ i) (slope t i) (z.v1 i t) (z'.v1 i t) :=
+      Finset.sum_nonneg fun i _ => by rw [hz.v12]; exact (hψ t i).breg_nonneg _ (ha1 i) _ (ha2 i)
     have hs2 : 0 ≤ ∑ j, breg r r' (-z.ρ j t) (-z'.ρ j t) :=
       Finset.sum_nonneg fun j _ => by rw [hz.ρw, neg_neg]; exact hr.breg_nonneg _ (hb1 j) _ (hb2 j)
     have h0 : ∑ j, breg r r' (-z.ρ j t) (-z'.ρ j t) = 0 := by
-      have : ∑ i, breg (ψ i) (ψ' i) (z.v1 i t) (z'.v1 i t) + ∑ j, breg r r' (-z.ρ j t) (-z'.ρ j t) = 0 := ht
+      have : ∑ i, breg (ψ i) (slope t i) (z.v1 i t) (z'.v1 i t) + ∑ j, breg r r' (-z.ρ j t) (-z'.ρ j t) = 0 := ht
       linarith
     have hj := (Finset.sum_eq_zero_iff_of_nonneg fun j _ => by
       rw [hz.ρw, neg_neg]; exact hr.breg_nonneg _ (hb1 j) _ (hb2 j)).1 h0 j (Finset.mem_univ j)
     rw [hz.ρw, neg_neg] at hj
     have hneg := hr.strict _ (hb1 j) _ (hb2 j) hj
     rw [hz.ρw]; linarith
+
+/- Time-independent supporting slopes recover the original statements. -/
+theorem ben_min_bregman_dom (hhL : ∀ i, MemLp (hL i) 2 (μT T)) (hhR : ∀ j, MemLp (hR j) 2 (μT T))
+    (hT : 0 < T) {z : Path ι κ} (hz : FlowSrc X ψ' r' hL hR T z)
+    (hzd : z.AdmDom DL DR ψ r T) {z' : Path ι κ} (hz' : z'.AdmDom DL DR ψ r T) :
+    Integrable (fun t => ∑ i, breg (ψ i) (ψ' i) (z.v2 i t) (z'.v2 i t) +
+        ∑ j, breg r r' (z.w j t) (z'.w j t)) (μT T) ∧
+    actSrc X ψ r hL hR T (z'.mix z) - actSrc X ψ r hL hR T z =
+      (∫ t in (0 : ℝ)..T, (∑ i, breg (ψ i) (ψ' i) (z.v2 i t) (z'.v2 i t) +
+        ∑ j, breg r r' (z.w j t) (z'.w j t))) +
+      1 / 2 * ∑ j, (z'.w j T - z.w j T) ^ 2 := by
+  exact ben_min_bregman_dom_support (slope := fun _ => ψ') hhL hhR hT
+    ⟨hz.adm, hz.dual, hz.grad, hz.v12, hz.ρw⟩ hzd hz'
+
+theorem ben_max_bregman_dom (hhL : ∀ i, MemLp (hL i) 2 (μT T)) (hhR : ∀ j, MemLp (hR j) 2 (μT T))
+    (hT : 0 < T) {z : Path ι κ} (hz : FlowSrc X ψ' r' hL hR T z)
+    (hzd : z.AdmDom DL DR ψ r T) {z' : Path ι κ} (hz' : z'.AdmDom DL DR ψ r T) :
+    Integrable (fun t => ∑ i, breg (ψ i) (ψ' i) (z.v1 i t) (z'.v1 i t) +
+        ∑ j, breg r r' (-z.ρ j t) (-z'.ρ j t)) (μT T) ∧
+    actSrc X ψ r hL hR T z - actSrc X ψ r hL hR T (z.mix z') =
+      ∫ t in (0 : ℝ)..T, (∑ i, breg (ψ i) (ψ' i) (z.v1 i t) (z'.v1 i t) +
+        ∑ j, breg r r' (-z.ρ j t) (-z'.ρ j t)) := by
+  exact ben_max_bregman_dom_support (slope := fun _ => ψ') hhL hhR hT
+    ⟨hz.adm, hz.dual, hz.grad, hz.v12, hz.ρw⟩ hzd hz'
+
+theorem ben_saddle_dom_src (hψ : ∀ i, ConvexOnDom (D₀L i) (DL i) (ψ i) (ψ' i))
+    (hr : ConvexOnDom D₀R DR r r')
+    (hhL : ∀ i, MemLp (hL i) 2 (μT T)) (hhR : ∀ j, MemLp (hR j) 2 (μT T))
+    (hT : 0 < T) {z : Path ι κ} (hz : FlowSrc X ψ' r' hL hR T z) (hzd : z.AdmDom DL DR ψ r T)
+    (hzL : ∀ i, ∀ᵐ t ∂(μT T), z.v2 i t ∈ D₀L i) (hzR : ∀ j, ∀ᵐ t ∂(μT T), z.w j t ∈ D₀R) :
+    IsSaddleDom X DL DR ψ r hL hR T z ∧ actSrc X ψ r hL hR T z = 0 := by
+  exact ben_saddle_dom_src_support (slope := fun _ => ψ') (base := fun _ => D₀L)
+    (fun _ => hψ) hr hhL hhR hT
+    ⟨hz.adm, hz.dual, hz.grad, hz.v12, hz.ρw⟩ hzd hzL hzR
+
+theorem ben_unique_dom_src (hψ : ∀ i, StrictConvOnDom (D₀L i) (DL i) (ψ i) (ψ' i))
+    (hr : StrictConvOnDom D₀R DR r r')
+    (hhL : ∀ i, MemLp (hL i) 2 (μT T)) (hhR : ∀ j, MemLp (hR j) 2 (μT T))
+    (hT : 0 < T) {z : Path ι κ} (hz : FlowSrc X ψ' r' hL hR T z) (hzd : z.AdmDom DL DR ψ r T)
+    (hzL : ∀ i, ∀ᵐ t ∂(μT T), z.v2 i t ∈ D₀L i) (hzR : ∀ j, ∀ᵐ t ∂(μT T), z.w j t ∈ D₀R)
+    {z' : Path ι κ} (hz' : IsSaddleDom X DL DR ψ r hL hR T z') :
+    (∀ j, z'.w j =ᵐ[μT T] z.w j) ∧ (∀ i, z'.v2 i =ᵐ[μT T] z.v2 i) ∧
+    (∀ i, z'.v1 i =ᵐ[μT T] z.v1 i) ∧ (∀ j, z'.ρ j =ᵐ[μT T] z.ρ j) := by
+  exact ben_unique_dom_src_support (slope := fun _ => ψ') (base := fun _ => D₀L)
+    (fun _ => hψ) hr hhL hhR hT
+    ⟨hz.adm, hz.dual, hz.grad, hz.v12, hz.ρw⟩ hzd hzL hzR hz'
 
 end FrozenCGMT.BENP
 

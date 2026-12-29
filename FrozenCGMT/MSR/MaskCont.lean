@@ -10,6 +10,7 @@
 -/
 import FrozenCGMT.MSR.Masks
 import FrozenCGMT.W2.Triangle
+import FrozenCGMT.W2.Test
 
 open Matrix Finset RealInnerProductSpace FrozenCGMT.Gauss MeasureTheory WithLp ProbabilityTheory Filter Topology
 
@@ -261,6 +262,25 @@ theorem dmft_cont (Z : SGDPop.Grow D.α ι κ) (hM : 0 < M) {πL πR : Measure (
   rw [← ENNReal.ofReal_add (hε k).le he0.le]
   exact (ENNReal.ofReal_le_ofReal (by linarith)).trans he
 
+/-- The continuity set is evaluated under the limiting law, even if the mask
+frequencies vary. The second moment controls the tail of an unbounded test. -/
+theorem masks_quad_ae (Z : SGDPop.Grow D.α ι κ) (hM : 0 < M)
+    {πL πR : Measure (Pat M)} [IsProbabilityMeasure πL] [IsProbabilityMeasure πR]
+    {N : ∀ n, Measure ((ι n → Pat M) × (κ n → Pat M))} [∀ n, IsProbabilityMeasure (N n)]
+    (hN : Freqs πL πR N) {f : EuclideanSpace ℝ (SGDPop.TI M) → ℝ}
+    (hf : Measurable f) (ha : ∀ᵐ x ∂(D.sgd πL πR).dmft, ContinuousAt f x)
+    {C : ℝ} (hC : 0 ≤ C) (hb : ∀ x, |f x| ≤ C * (1 + ‖x‖ ^ 2)) :
+    W2.ConvP (fun n => SGDPop.Ps (ι n) (κ n) (D.law (N n)))
+      (fun n ω => empM fun j : κ n => (D.sgd πL πR).trv ω j) (D.sgd πL πR).dmft f := by
+  have H := masks_weak Z hM hN
+  have hc : Continuous (fun x : EuclideanSpace ℝ (SGDPop.TI M) => 1 + ‖x‖ ^ 2) := by fun_prop
+  exact W2.convP_quad_ae (fun _ _ => empM_prob _)
+    (fun g B hg hB => H.1 g B hg.measurable hB (ae_of_all _ fun _ => hg.continuousAt))
+    hc (fun x => by positivity) ((integrable_const _).add (D.sgd πL πR).integrable_sq_dmft)
+    (fun _ _ => integrable_empM _ _)
+    (H.2 _ 1 hc zero_le_one (fun x => by rw [one_mul, abs_of_nonneg (by positivity)]))
+    hf ha hC hb
+
 /-- A subsequence along which the empirical laws converge. -/
 lemma exists_subseq {σ : ℕ → Type*} [∀ n, Fintype (σ n)] [∀ n, Nonempty (σ n)] (s : ∀ n, σ n → Pat M) :
     ∃ (v : Pat M → ℝ) (φ : ℕ → ℕ), v ∈ stdSimplex ℝ (Pat M) ∧ StrictMono φ ∧
@@ -313,6 +333,58 @@ theorem any_masks_w2 (Z : SGDPop.Grow D.α ι κ) (hM : 0 < M) (s : ∀ n, ι n 
   rw [W2.W2_comm] at hk
   refine (W2.W2_triangle _ (D.sgd (mkπ v) (mkπ v')).dmft _).trans ((add_le_add hB hk).trans (le_of_eq ?_))
   rw [← ENNReal.ofReal_add (by positivity) (by positivity), add_halves]
+
+
+private lemma dmft_second (S : SGDPop M) : ∫⁻ x, ‖x‖ₑ ^ 2 ∂S.dmft ≠ ⊤ := by
+  have hi := S.integrable_sq_dmft.hasFiniteIntegral
+  rw [hasFiniteIntegral_iff_eNorm] at hi
+  refine ne_of_lt (lt_of_eq_of_lt (lintegral_congr fun x => ?_) hi)
+  rw [Real.eNorm_eq_ofReal (by positivity), ENNReal.ofReal_pow (norm_nonneg _), ofReal_norm]
+
+/-- Conditional comparison to the moving empirical-pattern prediction.
+Continuity is only required almost everywhere at cluster laws. -/
+theorem any_masks_quad_ae (Z : SGDPop.Grow D.α ι κ) (hM : 0 < M)
+    (s : ∀ n, ι n → Pat M) (c : ∀ n, κ n → Pat M)
+    {f : EuclideanSpace ℝ (SGDPop.TI M) → ℝ} (hf : Measurable f)
+    (ha : ∀ (m : ℕ → ℕ), Tendsto m atTop atTop →
+      ∀ (πL πR : Measure (Pat M)) [IsProbabilityMeasure πL] [IsProbabilityMeasure πR],
+      Tendsto (fun k => l1 (emp (s (m k))) πL) atTop (𝓝 0) →
+      Tendsto (fun k => l1 (emp (c (m k))) πR) atTop (𝓝 0) →
+      ∀ᵐ x ∂(D.sgd πL πR).dmft, ContinuousAt f x)
+    {C : ℝ} (hC : 0 ≤ C) (hb : ∀ x, |f x| ≤ C * (1 + ‖x‖ ^ 2))
+    {ε : ℝ} (hε : 0 < ε) :
+    Tendsto (fun n => SGDPop.Ps (ι n) (κ n) (D.law (Measure.dirac (s n, c n)))
+      {ω | ε ≤ |(∫ x, f x ∂(empM fun j : κ n => (D.sgd (emp (s n)) (emp (c n))).trv ω j)) -
+        ∫ x, f x ∂(D.sgd (emp (s n)) (emp (c n))).dmft|}) atTop (𝓝 0) := by
+  refine tendsto_of_subseq_tendsto fun ns hns => ?_
+  obtain ⟨v, φ, hv, hφ, hvl⟩ := exists_subseq fun k => s (ns k)
+  obtain ⟨v', φ', hv', hφ', hvl'⟩ := exists_subseq fun k => c (ns (φ k))
+  have := mkπ_prob hv
+  have := mkπ_prob hv'
+  set m : ℕ → ℕ := fun k => ns (φ (φ' k)) with hm
+  have hmt : Tendsto m atTop atTop := hns.comp (hφ.tendsto_atTop.comp hφ'.tendsto_atTop)
+  have hvl2 : Tendsto (fun k => l1 (emp (s (m k))) (mkπ v)) atTop (𝓝 0) := hvl.comp hφ'.tendsto_atTop
+  have hvl2' : Tendsto (fun k => l1 (emp (c (m k))) (mkπ v')) atTop (𝓝 0) := hvl'
+  refine ⟨fun k => φ (φ' k), ?_⟩
+  have Z' := grow_sub Z hmt
+  have hF : Freqs (ι := fun k => ι (m k)) (κ := fun k => κ (m k)) (mkπ v) (mkπ v')
+      fun k => Measure.dirac (s (m k), c (m k)) :=
+    freqs_det (ι := fun k => ι (m k)) (κ := fun k => κ (m k)) (fun k => s (m k)) (fun k => c (m k)) hvl2 hvl2'
+  have hc := ha m hmt _ _ hvl2 hvl2'
+  have h1 := masks_quad_ae Z' hM hF hf hc hC hb _ (half_pos hε)
+  have h2 := W2.tendsto_integral_of_W2_ae (fun _ => inferInstance)
+    (dmft_second _) (fun _ => dmft_second _) (dmft_cont Z hM hvl2 hvl2') hf hc hC hb
+  refine tendsto_of_tendsto_of_tendsto_of_le_of_le' tendsto_const_nhds h1
+    (Eventually.of_forall fun _ => bot_le) ?_
+  filter_upwards [h2.eventually (Metric.ball_mem_nhds _ (half_pos hε))] with k hk
+  rw [Real.dist_eq] at hk
+  refine measure_mono fun ω hω => ?_
+  have ht : (fun j : κ (m k) => (D.sgd (emp (s (m k))) (emp (c (m k)))).trv ω j) =
+      fun j => (D.sgd (mkπ v) (mkπ v')).trv ω j := funext fun j => D.trv_congr ω j
+  simp only [Function.comp_apply, Set.mem_ofPred_eq] at hω ⊢
+  rw [ht] at hω
+  exact (show ∀ a b c : ℝ, ε ≤ |a - b| → |b - c| < ε / 2 → ε / 2 ≤ |a - c| from
+    fun a b c h₁ h₂ => by linarith [abs_sub_le a c b, abs_sub_comm b c]) _ _ _ hω hk
 
 end Seq
 

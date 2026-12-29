@@ -3,9 +3,9 @@
 <a id="paper-III"></a>
 # Paper III — The Limit of Non-Convex Gaussian Min–Max Problems: First Moments, the Spectrum, and Condensation
 
-**Status.** The main proofs are in `Limit/`. The revised comparison uses `Cascade/SymPathNS` and `Cascade/NoSyncCor`. Lean proves the [edge estimates](#edge-estimates) directly for the Gaussian law and uses them in `prop_rootcond_b_gaussian` and the [joint replica results](#joint-replicas). At the auxiliary endpoint the proof averages over the Gaussian roots and the random code without spectral assumptions for both Gibbs sampling and hard minimisation.
+**Status.** The main proofs are in `Limit/`. The revised comparison uses `Cascade/SymPathNS` and `Cascade/NoSyncCor`. Lean proves the [edge estimates](#edge-estimates) directly for the Gaussian law and uses them in `prop_rootcond_b_gaussian` and the [joint replica results](#joint-replicas). At the auxiliary endpoint with outer scale √(n/p) the proof averages over the Gaussian roots and the random code without spectral assumptions for both Gibbs sampling and hard minimisation.
 
-All files are imported by `FrozenCGMT.lean`, and `scratch/Axioms.lean` lists every claim. The table below gives the file of each.
+The [statement review](paper3-scope.md) explains the exact finite-size normalisation and the boundary derivatives. The earlier fixed-scale results remain available. The axiom audit checks the Lean proofs. It cannot establish that their types express the full paper claims.
 
 Statements were transcribed from `paper3.tex` (the paper version, not `notes/paper3_notes.tex`). The Lean names
 follow the paper's labels (`thm:hierid` ↦ `thm_hierid`). Where one label holds several statements, the Lean name has
@@ -115,7 +115,7 @@ Bai–Yin theorem, Hoeffding, Chebyshev, Prokhorov, …) are not listed.
 | **`Limit/Setting.lean`** (sec:setting) | | | |
 | `lem:process` (The inner fields form a Gaussian process indexed by R) | `lem_process`, `process_rows_gaussian` | — | **proved** |
 | **`Limit/MP.lean`** (sec:remclass, sec:spectral) | | | |
-| `lem:mp` (A Marchenko–Pastur identity) | `lem_mp` | — | **proved** |
+| `lem:mp` (A Marchenko–Pastur identity; the paper states it for `W = XᵀX/ρ`, mean 1, with tilt `t_s = αθ_*`) | `lem_mp` | — | **proved** |
 | `lem:mpinv` (Inverse Stieltjes parametrisation) | `lem_mpinv` | — | **proved** |
 | `lem:rootrep` (Root representation of the quenched rate) | `lem_rootrep` | `lem:mpinv` | **proved** |
 | `thm:twophase` (Two-phase form of the quenched rate) | `thm_twophase` | `lem:mp`, `lem:rootrep` | **proved** |
@@ -124,22 +124,22 @@ Bai–Yin theorem, Hoeffding, Chebyshev, Prokhorov, …) are not listed.
 | `prop:fm` (A shared first-moment bound) | `prop_fm_finite`, `prop_fm` | `lem:process` | **proved** |
 | `prop:rotinv` (Inner positivity for rotation-invariant landscapes; every k) | `prop_rotinv_finite`, `prop_rotinv` | `lem:process`, `prop:fm` | **proved** |
 | `lem:radial` (Quenched radial large deviations) | `lem_radial` | `lem:process`, `thm:secmom`, `prop:fixedcode` (pair bound) | proved (`Limit/Radial.lean`) |
-| `prop:remclass` (First-moment limit for random codes with invariant landscapes) | `prop_remclass` | `lem:process`, `lem:radial`, `prop:rotinv` | proved (`Limit/RemClass.lean`) |
+| `prop:remclass` (First-moment limit for random codes with invariant inner functions; general form `prop:remclassgen`(i),(ii)) | `prop_remclass` | `lem:process`, `lem:radial`, `prop:rotinv` | proved (`Limit/RemClass.lean`) |
 | **`Limit/SecMom.lean`** (sec:secmom) | | | |
 | `thm:secmom` (First and second moment with concentration) | `thm_secmom` | — | **proved** |
 | `cor:secmom` (Identification under a two-replica condition) | `cor_secmom` | `thm:secmom`, `prop:fm` | **proved** |
 | `cor:secmompos` (Inner positivity under a two-replica condition) | `cor_secmompos` | `cor:secmom`, `prop:fm` | **proved** |
 | `cor:restricted` (Restricted second moment) | `cor_restricted_finite`, `cor_restricted` | `thm:secmom`, `cor:secmom` | **proved** |
-| `prop:fixedcode` (Fixed spherical codes) | `prop_fixedcode_a`, `prop_fixedcode_b` | `cor:secmom` | **proved** (b: `Limit/Overlap.lean`) |
+| `prop:fixedcode` (Fixed spherical codes) | `prop_fixedcode_a`, `prop_fixedcode_b_sizes`, `prop_fixedcode_b` | `cor:secmom` | **proved** (arbitrary sizes in `Limit/Paper3Scope.lean`) |
 | **`Limit/Spectral.lean`** (sec:spectral) | | | |
-| `lem:qradial` (Quenched radial large deviations, all regimes) | `lem_qradial` | `lem:radial`, `prop:code`, `lem:mp` | **proved** (`Limit/QRadial.lean`) |
-| `prop:remclassq` (Random codes with invariant landscapes, all regimes) | `prop_remclassq` | `prop:remclass`, `lem:qradial`, `lem:radial` | **proved** (`Limit/RemClassQ.lean`) |
-| `prop:finiterank` (Finite-rank landscapes) | `prop_finiterank` (origin value indexed by size) | `prop:remclassq`, `prop:remclass` | **proved** (`Limit/FiniteRank.lean`) |
+| `lem:qradial` (Quenched radial large deviations, all regimes) | `qradial_ratio`, `lem_qradial` | `lem:radial`, `prop:code`, `lem:mp` | **proved**. Both tails and the local lower bound in [RatioRadial](../FrozenCGMT/Limit/RatioRadial.lean) |
+| `prop:remclassq` (Random codes with invariant inner functions, all regimes; general form `prop:remclassgen`(iii)) | `prop_remclassq`, `pure_spectral_rate` | `prop:remclass`, `lem:qradial`, `lem:radial` | **proved** (`Limit/RemClassQ.lean`, `Limit/Paper3Scope.lean`) |
+| `prop:finiterank` (Finite-rank inner functions) | `prop_finiterank` (origin value indexed by size) | `prop:remclassq`, `prop:remclass` | **proved** (`Limit/FiniteRank.lean`) |
 | `thm:spectral` (Spectral first and second moment) | `thm_spectral_i` (**proved**, `Limit/SpectralI.lean`, bound with `n + p`, `c₀ = 1/96`), `thm_spectral_ii` (**proved**), `thm_spectral_iii`, `spectral_product`, `spectral_polar` (`Limit/SpectralIII.lean`), `measurable_svd`, `gaussian_svd` | `thm:secmom`; (i): coset concentration (`Limit/HaarConc.lean`); (iii): Haar measure (`Limit/Haar.lean`) | **proved** |
 | `cor:spectral` (Spectral identification) | `cor_spectral` | `thm:spectral`(i)–(ii), Gaussian concentration (`thm:secmom`(i)), operator-norm tail | **proved** (`Limit/CorSpectral.lean`) |
 | `prop:allcodes` (All spherical codes, every rate) | `prop_allcodes_a`, `prop_allcodes_cube`, `prop_allcodes_b` | `lem:qradial`, `thm:secmom` (the paper: `thm:spectral`, `cor:spectral`) | **proved** (`Limit/AllCodes.lean`) |
 | `lem:pairangle` (Pairs at a fixed angle, given the spectrum) | `lem_pairangle` | — | **proved** (`Limit/PairAngle.lean`) |
-| `lem:ranktwo` (Pairs given the spectrum) | `lem_ranktwo`, `ranktwo_extended` | `lem:qradial`, `lem:pairangle` | **proved** (`Limit/RankTwo.lean`, `Limit/RankExtended.lean`) |
+| `lem:ranktwo` (Pairs given the spectrum) | `ranktwo_ratio`, `ranktwo_ratio_extended`, `lem_ranktwo`, `ranktwo_extended` | `lem:qradial`, `lem:pairangle` | **proved**. Strict pairs and the extended rate in [RatioPair](../FrozenCGMT/Limit/RatioPair.lean) |
 | `thm:spread` (Spread codes, every rate) | `thm_spread` (**proved**, `Limit/Spread.lean`), `thm_spread_random` (**proved**) | `prop:allcodes`(a), `lem:qradial`, `cor:restricted`, `thm:secmom`, the proof of `lem:pairangle` (in the Gaussian model, `pairX`) | **proved** |
 | **`Limit/Edge.lean`** (end of sec:spectral) | | | |
 | `thm:edgeub` (Upper bound by edge conditioning) | `thm_edgeub` | `thm:hiersupinf` limit clause (`thm_hiersupinf_lim`, from `prop:allcodes`(b)) | **proved** (`Limit/Planted.lean`; statement only, not the edge route) |
@@ -157,12 +157,12 @@ Bai–Yin theorem, Hoeffding, Chebyshev, Prokhorov, …) are not listed.
 | `prop:percval` (The one-level value for the perceptron) | `prop_percval` | `lem:frozenred`, `prop:frozenkm`, `cor:frozencap` | **proved** |
 | **`Limit/Transport.lean`** (sec:transport) | | | |
 | `lem:interp` (Gaussian interpolation along an affine family) | `lem_interp` | — | **proved** |
-| `prop:deriv` (Derivatives of the nested free energy) | `prop_deriv` | `lem:interp` | **proved** |
+| `prop:deriv` (Derivatives of the nested free energy) | `prop_deriv_closed`, `prop_deriv_C1`, `prop_deriv` | `lem:interp` | **proved**. Continuous derivatives on the closed domain in [ClosedDeriv](../FrozenCGMT/Limit/ClosedDeriv.lean) |
 | `cor:monotone` (Monotonicity in A) | `cor_monotone`, `cor_monotone_compact` | `prop:deriv` | **proved** |
 | `thm:path` (Path identity) | `thm_path` | `prop:deriv` | **proved** |
 | `def:c` (Weighted cross-overlap) | `wta`, `cta`, `def_c_wellposed` | — | **proved** |
 | `cor:bounds` (Upper and lower bounds from the speed) | `cor_bounds` | — | **proved** |
-| `thm:char` (Characteristic representation; k=1) | `characteristic_iff`, `boundary_tail`, `char_boundary` and `thm_char` | `prop:deriv`, `def:c`, `cor:monotone` | **proved** |
+| `thm:char` (Characteristic representation; k=1) | `characteristic_ac_iff`, `characteristic_iff`, `boundary_tail`, `char_boundary` and `thm_char` | `prop:deriv`, `def:c`, `cor:monotone` | **proved** |
 | `prop:fourpoint` (A four-point example) | `prop_fourpoint` | `def:c` | **proved** |
 | `prop:inner` (The L-side enrichment carries an inner term) | `prop_inner`, `prop_inner_feasible` | — | **proved** |
 | `thm:sympath` | `thm_sympath_nosync` | shared cascade | **proved** |
@@ -180,11 +180,11 @@ Bai–Yin theorem, Hoeffding, Chebyshev, Prokhorov, …) are not listed.
 | `prop:hierad` (Adaptive identity) | `prop_hierad`, `prop_hierad_random` | `thm:hierid` | **proved** (`Limit/HierLandscape.lean`; continuous rates) |
 | `lem:frozen` (Frozen soft minimum) | `lem_frozen_a` (`Limit/HierSupInf.lean`), `lem_frozen_b` (`Limit/HierLim.lean`) | `thm:hiersupinf`, `lem:rootrep`, `lem:qradial`, `prop:allcodes` | **proved** |
 | `cor:hierad` (Self-consistent path and adaptive upper bound) | `cor_hierad_exists`, `Adaptive.exists_path`, `cor_hierad`, `adaptive_entropy`, `adaptive_vanishing`, `adaptive_infimum`, `adaptive_sequence`, `adaptive_optimum` | `prop:hierad`, `lem:frozen`, `lem:hiercode` | **proved** (`Limit/AdaptivePath.lean`, `Limit/HierAdUp.lean`) |
-| `prop:rootcond` (The root is the condensate) | `prop_rootcond_a` (**proved**), `prop_rootcond_b_gaussian` (`Limit/EdgeEndpoints.lean`) | `lem:qradial`, `lem:mpinv`, `cor:hierend`, `thm:hiersupinf` | **proved** (one-word statement) |
+| `prop:rootcond` (The root is the condensate) | `rootcond_ratio`, `prop_rootcond_a` (**proved**), `prop_rootcond_b_gaussian` (`Limit/EdgeEndpoints.lean`) | `lem:qradial`, `lem:mpinv`, `cor:hierend`, `thm:hiersupinf` | **proved**. Exact conditioning band in [RatioRoot](../FrozenCGMT/Limit/RatioRoot.lean) |
 | `prop:jointrep` (Joint replicas at the original endpoint) | `Replica.original_pair_gaussian`, `original_weak_gaussian`, `mixed_joint`, `iterated_endpoint_gaussian` | `prop:rootcond`, `lem:frozen`, `cor:hierend` | Collision, conditional weak convergence and iterated remainder for the Gaussian ensemble, see [scope](#joint-replicas) |
-| `prop:auxrep` (Distinct blocks at the auxiliary endpoint) | `Replica.raw_conditioned`, `block_formula`, `joint_formula`, `auxiliary_pair`, `hard_auxiliary_pair` | `lem:hiercode`, `thm:hiersupinf` | Joint limit over both roots and code, see [scope](#joint-replicas) |
+| `prop:auxrep` (Distinct blocks at the auxiliary endpoint) | `Replica.auxiliary_pair_ratio`, `Replica.raw_conditioned`, `block_formula`, `joint_formula`, `auxiliary_pair`, `hard_auxiliary_pair` | `lem:hiercode`, `thm:hiersupinf` | **proved**. Gibbs sampling and hard minimisation in [RatioAux](../FrozenCGMT/Limit/RatioAux.lean) |
 
-The map covers 60 labelled claims and the definition `def:c`. The two replica propositions have the scope below.
+The earlier map covered 60 labelled claims and the definition `def:c`. The [rewrite audit](../../notes/paper3-rewrite.md) adds the following six labels, including the five lettered summaries. The two replica propositions have the scope below.
 
 ## Notes on the proofs
 
@@ -386,9 +386,9 @@ Proved in `Limit/RemClass.lean`, following the paper's proof, with these departu
 
 ### Proof of `lem:radial` (2026-12-20)
 
-Proved in `Limit/Radial.lean`, without the spectral limits that the paper's proof uses. The paper's proof tilts the
-spectrum of `XᵀX` given `X`, and needs Bai–Yin edge convergence and the Marchenko–Pastur law in probability; neither
-is in the library. The paper now records the Lean route as `rem:radialcode` (also in the notes).
+Proved in `Limit/Radial.lean`, without spectral limits. Since 2026-12-29 the paper cites Guionnet–Maïda (2005),
+Proposition 5.1, instead of giving a proof. That route tilts the spectrum of `XᵀX` given `X`, and needs Bai–Yin edge convergence and the Marchenko–Pastur law in probability; neither
+is in the library. The Lean route is written out as `rem:radialcode` in `notes/paper3_notes.tex` only.
 - *`r = 1`* (`lem_radial_one`). Chebyshev: `P(| |h|²/n − 1| > ε) ≤ C₄/(nε²)` (`cheb_hc`). Fubini over
   `gam ⊗ shellUnif` and Markov for slice masses (`prod_slice_markov`) give `q_X ≥ ½` with probability tending to one.
 - *`r ≠ 1`* (`lem_radial_ne`). A random code of rate `I(r) + ε/2`, and `F = min_i | |XR_i| − √(rn)|`:
@@ -742,3 +742,38 @@ Neither endpoint theorem asserts a limit at intermediate interpolation times.
 ### Weaker tests
 
 `cor_secmom` and `cor_secmompos` use a right liminf. `spectral_ratio_bound` gives the averaged spectral test in `cor_spectral` without a uniform landscape envelope. [Level](../FrozenCGMT/Limit/Level.lean) proves necessity and sufficiency of the boundary inequalities and identifies the weighted tail integrals. The adaptive entropy condition is now log(3/δ)/β → 0. [AdaptiveOpt](../FrozenCGMT/Limit/AdaptiveOpt.lean) gives a sequence criterion and the comparison at the spectral optimum without a covariance sign proof.
+
+
+## Lettered results and general form in the rewrite
+
+Each row identifies the supporting declarations. The [audit](../../notes/paper3-rewrite.md) records wording issues and any additional inference needed.
+
+| Claim | Lean declarations | Basis | Scope |
+|---|---|---|---|
+| `thm:mainA` | `thm_secmom`, `cor_secmom` | Two moments | Expectation and probability. The absolute first moment follows by integrating the tails. |
+| `thm:mainB` | `cor_spectral`, `spectral_product`, `qradial_ratio`, `prop_allcodes_a`, `thm_spread`, `thm_spread_random` | Spectral counts and spread | The threshold identification requires the count argument in the audit. Part (c) inherits α > 1. |
+| `thm:mainC` | `thm_twophase`, `thm_edgeub` | Two-phase minimum and upper bound | The alternative proof by shrinking bands is outside Lean. |
+| `thm:mainD` | `thm_cubelm`, `prop_cubelift`, `cube1rsb_optimum`, `prop_cubesm` | Hypercube | Critical energy is −ℱ/α. The overlap hypothesis is universal. |
+| `thm:mainE` | `cor_kbounds_nosync_hull`, `lem_hiercode_closed`, `thm_hiersupinf_closed`, `thm_hiersupinf_lim` | Cone and pure-code identities | The optimisation uses B₀ < 1 and A₁ − A₀ ≥ 0. |
+| `prop:remclassgen` | `prop_remclass`, `prop_remclassq_gen` | Angular lower and upper rates | Parts (i)–(ii) and (iii), respectively. No angular limit required. |
+
+### Zero-margin perceptron
+
+These two arguments in the text around `prop:frozenkm` are unnumbered. The declarations below belong to `FrozenCGMT.Limit.Perc`. The [audit script](../scratch/check_paper3.py) checks their axiom reports separately from the numbered statements.
+
+#### Removing the cap
+
+* [PercTrunc](../FrozenCGMT/Limit/PercTrunc.lean) proves `truncation` for every positive pair of dimensions and every natural cap M. The expected absolute difference of the normalised minima is at most E[(Z₊² − M)₊] for standard normal Z. We fix all rows except one, choose a minimiser for the remaining rows and integrate the deleted row first. This avoids choosing a measurable minimiser. The bound tends to zero by `tail_zero`.
+* [PercLimit](../FrozenCGMT/Limit/PercLimit.lean) proves the error bound p log 2/(nβ) in `soft_error`. Given convergence in L¹ of the bounded free energies, `ground_limit` proves convergence in L¹ of the capped minima and then of the full minimum. The limits run in the order dimension, inverse temperature β = b + 1, then cap M, with b and M natural numbers.
+* [PercValue](../FrozenCGMT/Limit/PercValue.lean) proves `value_limit` for the maximum on the nonnegative sphere. When all fields are negative this maximum can be negative. A bound uniform in the signs makes the difference from the square root of the full minimum vanish in probability.
+* [PercPressure](../FrozenCGMT/Limit/PercPressure.lean) combines these steps in `bounded_to_value`. The sole free energy input is convergence in probability to a deterministic value at each fixed M and b along the given sequence with n/p → α > 0. Boundedness gives L¹ convergence at fixed M and b. The conclusion gives convergence of the full loss in L¹ and of V₁/n in probability to the square root of its limit. The bounded-potential theorem and its variational formula (OpenAI, 2026) are external. Equality with the one-level value above capacity remains open.
+
+#### Existence and uniqueness
+
+We prove the zero-margin result of Nakajima (Theorem 1) by a different argument. Write t = √q̂ and u = 1/(1−q). A `Saddle` has 0 < q < 1 and t > 0. It satisfies q = E tanh²(tZ) and the derivative in q of the weighted row term equals −t²/2.
+
+* [PercRow](../FrozenCGMT/Limit/PercRow.lean) proves `row_convex` for R(u) = E log Φ(√(u−1) Z) on u ≥ 1. Symmetry pairs Φ(x) with Φ(−x). Their product times π is the integral over 0 ≤ y ≤ 1 of exp(−(1+y²)x²/2)/(1+y²). Taking the logarithm gives convexity in x². The continuous slope tends to −1/4 by `slope_limit`.
+* [PercSpin](../FrozenCGMT/Limit/PercSpin.lean) proves strict convexity of E log(2 cosh(tZ)). Its derivative is t r(t), where r(t) = E sech²(tZ) decreases strictly from 1 to 0 on the positive half-line. The derivative tends to √(2/π). At r(t) = 1−q, `dual_strict` and `entropy_eq` identify the unique dual maximiser and the entropy.
+* [PercSaddle](../FrozenCGMT/Limit/PercSaddle.lean) proves `Saddle.minimum` by testing a competing u′ at t′ = t u′/u. The tangent bounds for the spin and row terms cancel the change in the quadratic penalty, with strict inequality for u′ ≠ u. This covers q′ = 0 as well. Hence `Saddle.unique` gives both coordinates and `Saddle.value` evaluates the extended-real infimum.
+* [PercExist](../FrozenCGMT/Limit/PercExist.lean) proves `existsUnique_saddle` for 0 < α < 4/π. Along the spin equation, (t r(t))²/2 + α R′(1/r(t)) starts negative and tends to 1/π − α/4. We use the continuous extension of the slope at u = 1. An interior zero gives the saddle.
+* `Saddle.threshold` assumes a saddle with zero entropy and uses `prop_frozenkm` and `cor_frozencap` to prove that both one-level values vanish up to that density and are positive above it. Identifying this zero with the quoted Krauth–Mézard capacity and certifying the numerical values remain outside this proof.

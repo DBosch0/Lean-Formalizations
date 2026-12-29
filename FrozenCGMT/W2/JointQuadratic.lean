@@ -71,7 +71,7 @@ private lemma pi_sq {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
 variable {EL ER : Type*} [NormedAddCommGroup EL] [InnerProductSpace ℝ EL] [FiniteDimensional ℝ EL]
   [MeasurableSpace EL] [BorelSpace EL] [NormedAddCommGroup ER] [InnerProductSpace ℝ ER]
   [FiniteDimensional ℝ ER] [MeasurableSpace ER] [BorelSpace ER]
-private lemma pi2_sq (μ : Measure EL) [IsProbabilityMeasure μ] (ν : Measure ER) [IsProbabilityMeasure ν]
+lemma pi2_sq (μ : Measure EL) [IsProbabilityMeasure μ] (ν : Measure ER) [IsProbabilityMeasure ν]
     (hμ : Integrable (fun x => ‖x‖ ^ 2) μ) (hν : Integrable (fun x => ‖x‖ ^ 2) ν) (m m' : ℕ) :
     ∫ x, ‖x‖ ^ 2 ∂pi2Law μ ν m m' =
       (∑ _j : Fin m, ∫ x, ‖x‖ ^ 2 ∂μ) + ∑ _j : Fin m', ∫ x, ‖x‖ ^ 2 ∂ν := by

@@ -38,18 +38,18 @@ variable {ι κ : Type*} [Fintype ι] [Fintype κ]
 
 /-! ### The first variation on Galerkin paths -/
 
-theorem dAct_cpath {X : ι → κ → ℝ} {ψ : ℝ → ℝ} (hψ : Continuous (iteratedDeriv 1 ψ)) {r' : ℝ → ℝ}
+theorem dAct_cpath_rows {X : ι → κ → ℝ} {ψ : ι → ℝ → ℝ} (hψ : ∀ i, Continuous (iteratedDeriv 1 (ψ i))) {r' : ℝ → ℝ}
     (hr : Continuous r') {gR : EB → EB} {T : ℝ} (hT : 0 < T) (hR : RPair T gR r') (ξ : ι → ℝ) {yL : ι → EB}
     {yR : κ → EB} (ηL : ι → EB) (ηR : κ → EB) :
-    dAct X (fun i v => iteratedDeriv 1 ψ v + ξ i) r' T (cpath T yL yR) (cpath T ηL ηR) =
-      (∑ i, ⟪(∑ j, X i j • yR j) + gL ψ T (ξ i) (yL i), Jd sL (ηL i)⟫) +
+    dAct X (fun i v => iteratedDeriv 1 (ψ i) v + ξ i) r' T (cpath T yL yR) (cpath T ηL ηR) =
+      (∑ i, ⟪(∑ j, X i j • yR j) + gL (ψ i) T (ξ i) (yL i), Jd sL (ηL i)⟫) +
         ∑ j, ⟪(∑ i, X i j • yL i) + gR (yR j), Jd sR (ηR j)⟫ := by
   have cs := fun c : Fin Kg → ℝ => continuous_ser T c
   have cw := fun c : Fin Kg → ℝ => continuous_wpath hT c
   -- the two sums of row equations
-  set RL := ∑ i, ⟪(∑ j, X i j • yR j) + gL ψ T (ξ i) (yL i), Jd sL (ηL i)⟫
+  set RL := ∑ i, ⟪(∑ j, X i j • yR j) + gL (ψ i) T (ξ i) (yL i), Jd sL (ηL i)⟫
   set RR := ∑ j, ⟪(∑ i, X i j • yL i) + gR (yR j), Jd sR (ηR j)⟫
-  have hL : ∑ i, ∑ j, X i j * ⟪yR j, Jd sL (ηL i)⟫ + ∑ i, ⟪gL ψ T (ξ i) (yL i), Jd sL (ηL i)⟫ = RL := by
+  have hL : ∑ i, ∑ j, X i j * ⟪yR j, Jd sL (ηL i)⟫ + ∑ i, ⟪gL (ψ i) T (ξ i) (yL i), Jd sL (ηL i)⟫ = RL := by
     rw [← Finset.sum_add_distrib]
     refine Finset.sum_congr rfl fun i _ => ?_
     simp [inner_add_left, sum_inner, real_inner_smul_left]
@@ -82,19 +82,19 @@ theorem dAct_cpath {X : ι → κ → ℝ} {ψ : ℝ → ℝ} (hψ : Continuous 
     rw [inner_blocks, Lc_JR, Rc_JR, dotProduct_neg]
     ring
   -- the rows
-  set fl : ι → ℝ → ℝ := fun i t => (iteratedDeriv 1 ψ (ser T (Rc (yL i)) t) + ξ i) * ser T (Rc (ηL i)) t +
-        (iteratedDeriv 1 ψ (ser T (Lc (yL i)) t) + ξ i) * ser T (Lc (ηL i)) t
+  set fl : ι → ℝ → ℝ := fun i t => (iteratedDeriv 1 (ψ i) (ser T (Rc (yL i)) t) + ξ i) * ser T (Rc (ηL i)) t +
+        (iteratedDeriv 1 (ψ i) (ser T (Lc (yL i)) t) + ξ i) * ser T (Lc (ηL i)) t
   set fr : κ → ℝ → ℝ := fun j t => r' (wpath T (Ac T (yR j)) t) * wpath T (Ac T (ηR j)) t -
       r' (-ser T (Rc (yR j)) t) * ser T (Rc (ηR j)) t +
       (ser T (Rc (yR j)) t * ser T (Ac T (ηR j)) t - ser T (Rc (ηR j)) t * ser T (Ac T (yR j)) t)
   have cfl : ∀ i, Continuous (fl i) := fun i =>
-    (((hψ.comp (cs _)).add continuous_const).mul (cs _)).add (((hψ.comp (cs _)).add continuous_const).mul (cs _))
+    ((((hψ i).comp (cs _)).add continuous_const).mul (cs _)).add ((((hψ i).comp (cs _)).add continuous_const).mul (cs _))
   have cfr : ∀ j, Continuous (fr j) := fun j =>
     (((hr.comp (cw _)).mul (cw _)).sub ((hr.comp (cs _).neg).mul (cs _))).add
       (((cs _).mul (cs _)).sub ((cs _).mul (cs _)))
-  have r1 : ∑ i, ⟪gL ψ T (ξ i) (yL i), Jd sL (ηL i)⟫ = ∫ t in (0:ℝ)..T, ∑ i, fl i t := by
+  have r1 : ∑ i, ⟪gL (ψ i) T (ξ i) (yL i), Jd sL (ηL i)⟫ = ∫ t in (0:ℝ)..T, ∑ i, fl i t := by
     rw [intervalIntegral.integral_finsetSum (f := fl) fun i _ => (cfl i).intervalIntegrable _ _]
-    exact Finset.sum_congr rfl fun i _ => gL_pair hψ hT _ _ _
+    exact Finset.sum_congr rfl fun i _ => gL_pair (hψ i) hT _ _ _
   have r2 : ∑ j, ⟪gR (yR j), Jd sR (ηR j)⟫ = (∫ t in (0:ℝ)..T, ∑ j, fr j t) +
       ∑ j, wpath T (Ac T (yR j)) T * wpath T (Ac T (ηR j)) T := by
     rw [intervalIntegral.integral_finsetSum (f := fr) fun i _ => (cfr i).intervalIntegrable _ _,
@@ -111,7 +111,7 @@ theorem dAct_cpath {X : ι → κ → ℝ} {ψ : ℝ → ℝ} (hψ : Continuous 
   have b4 : Continuous B4 := cont_bil X (fun i => cs _) fun j => cs _
   have sl : Continuous fun t => ∑ i, fl i t := continuous_finsetSum _ fun i _ => cfl i
   have sr : Continuous fun t => ∑ j, fr j t := continuous_finsetSum _ fun j _ => cfr j
-  have e : ∀ t, dlag0 X (fun i v => iteratedDeriv 1 ψ v + ξ i) r' (cpath T yL yR) (cpath T ηL ηR) t +
+  have e : ∀ t, dlag0 X (fun i v => iteratedDeriv 1 (ψ i) v + ξ i) r' (cpath T yL yR) (cpath T ηL ηR) t +
       dcpl (cpath T yL yR) (cpath T ηL ηR) t =
       ((B1 t + B2 t) - (B3 t + B4 t)) + (∑ i, fl i t + ∑ j, fr j t) := by
     intro t
@@ -131,6 +131,14 @@ theorem dAct_cpath {X : ι → κ → ℝ} {ψ : ℝ → ℝ} (hψ : Continuous 
   rw [c1', c2', c3', c4']
   simp only [cpath_w]
   linarith
+
+theorem dAct_cpath {X : ι → κ → ℝ} {ψ : ℝ → ℝ} (hψ : Continuous (iteratedDeriv 1 ψ)) {r' : ℝ → ℝ}
+    (hr : Continuous r') {gR : EB → EB} {T : ℝ} (hT : 0 < T) (hR : RPair T gR r') (ξ : ι → ℝ) {yL : ι → EB}
+    {yR : κ → EB} (ηL : ι → EB) (ηR : κ → EB) :
+    dAct X (fun i v => iteratedDeriv 1 ψ v + ξ i) r' T (cpath T yL yR) (cpath T ηL ηR) =
+      (∑ i, ⟪(∑ j, X i j • yR j) + gL ψ T (ξ i) (yL i), Jd sL (ηL i)⟫) +
+        ∑ j, ⟪(∑ i, X i j • yL i) + gR (yR j), Jd sR (ηR j)⟫ :=
+  dAct_cpath_rows (ψ := fun _ => ψ) (fun _ => hψ) hr hT hR ξ ηL ηR
 
 
 /-! ### The source functionals -/
@@ -267,19 +275,19 @@ theorem dAct_flowSrc {X : ι → κ → ℝ} {ψ' : ι → ℝ → ℝ} {r' : �
 
 /-! ### `lem:galerkin` with sources -/
 
-theorem galerkin_rate_path_src {μ L s T : ℝ} (hμ : 0 < μ) (hL : 0 < L) (hs : 0 ≤ s) (hT : 0 < T) (hK : 1 ≤ Kg)
+theorem galerkin_rate_path_src_rows {μ L s T : ℝ} (hμ : 0 < μ) (hL : 0 < L) (hs : 0 ≤ s) (hT : 0 < T) (hK : 1 ≤ Kg)
     {X : ι → κ → ℝ} (hX : ∀ (u : ι → ℝ) (x : κ → ℝ), bil X u x ^ 2 ≤ s ^ 2 * (∑ i, u i ^ 2) * ∑ j, x j ^ 2)
-    {ψ : ℝ → ℝ} {r' : ℝ → ℝ} (ξ : ι → ℝ) (hψ : ML (iteratedDeriv 1 ψ) μ L) (hr : ML r' μ L)
+    {ψ : ι → ℝ → ℝ} {r' : ℝ → ℝ} (ξ : ι → ℝ) (hψ : ∀ i, ML (iteratedDeriv 1 (ψ i)) μ L) (hr : ML r' μ L)
     {gR : EB → EB} (hR : RPair T gR r') {hsL : ι → ℝ → ℝ} {hRs : κ → ℝ → ℝ} (chL : ∀ i, Continuous (hsL i))
     (chR : ∀ j, Continuous (hRs j)) {yL : ι → EB} {yR : κ → EB}
-    (hcL : ∀ i, (∑ j, X i j • yR j) + gL ψ T (ξ i) (yL i) + bLs T (hsL i) (chL i) = 0)
+    (hcL : ∀ i, (∑ j, X i j • yR j) + gL (ψ i) T (ξ i) (yL i) + bLs T (hsL i) (chL i) = 0)
     (hcR : ∀ j, (∑ i, X i j • yL i) + gR (yR j) + bRs hT (hRs j) (chR j) = 0) {z d : Path ι κ}
-    (hz : FlowSrc X (fun i v => iteratedDeriv 1 ψ v + ξ i) r' hsL hRs T z) (hd : Smooth z d) :
+    (hz : FlowSrc X (fun i v => iteratedDeriv 1 (ψ i) v + ξ i) r' hsL hRs T z) (hd : Smooth z d) :
     (∫ t in (0:ℝ)..T, ((cpath T yL yR).sub z).sq t) ≤ (2 * ((L + s) ^ 2 / μ ^ 2) + 2) * Dapp Kg T d ∧
       ∑ j, ((cpath T yL yR).w j T - z.w j T) ^ 2 ≤ (L + s) ^ 2 / (2 * μ) * Dapp Kg T d := by
-  set ψ' : ι → ℝ → ℝ := fun i v => iteratedDeriv 1 ψ v + ξ i
+  set ψ' : ι → ℝ → ℝ := fun i v => iteratedDeriv 1 (ψ i) v + ξ i
   have hψ' : ∀ i, ML (ψ' i) μ L := fun i =>
-    ⟨fun a b => by simpa [ψ'] using hψ.mono a b, fun a b => by simpa [ψ'] using hψ.lip a b⟩
+    ⟨fun a b => by simpa [ψ'] using (hψ i).mono a b, fun a b => by simpa [ψ'] using (hψ i).lip a b⟩
   set zK := cpath T yL yR
   set zh := cpath T (hatL (Kg := Kg) T z) (hatR T z)
   have aK : zK.Adm T := cpath_adm hT _ _
@@ -288,7 +296,7 @@ theorem galerkin_rate_path_src {μ L s T : ℝ} (hμ : 0 < μ) (hL : 0 < L) (hs 
   have orth : dAct X ψ' r' T zK (zK.sub zh) = dAct X ψ' r' T z (zK.sub zh) := by
     rw [dAct_flowSrc hT hz (fun i => memLp_cont hT (chL i).continuousOn)
       (fun j => memLp_cont hT (chR j).continuousOn) (aK.sub ah), hsub,
-      dAct_cpath hψ.cont hr.cont hT hR ξ, src_cpath hT chL chR]
+      dAct_cpath_rows (fun i => (hψ i).cont) hr.cont hT hR ξ, src_cpath hT chL chR]
     congr 1
     · refine Finset.sum_congr rfl fun i _ => ?_
       rw [eq_neg_of_add_eq_zero_left (hcL i), inner_bLs]
@@ -365,5 +373,18 @@ theorem galerkin_rate_path_src {μ L s T : ℝ} (hμ : 0 < μ) (hL : 0 < L) (hs 
     exact intervalIntegral.integral_add (ii_of hT (i2.const_mul 2)) (ii_of hT (i3.const_mul 2))
   have hi' := hi.trans_eq hadd
   linarith
+
+theorem galerkin_rate_path_src {μ L s T : ℝ} (hμ : 0 < μ) (hL : 0 < L) (hs : 0 ≤ s) (hT : 0 < T) (hK : 1 ≤ Kg)
+    {X : ι → κ → ℝ} (hX : ∀ (u : ι → ℝ) (x : κ → ℝ), bil X u x ^ 2 ≤ s ^ 2 * (∑ i, u i ^ 2) * ∑ j, x j ^ 2)
+    {ψ : ℝ → ℝ} {r' : ℝ → ℝ} (ξ : ι → ℝ) (hψ : ML (iteratedDeriv 1 ψ) μ L) (hr : ML r' μ L)
+    {gR : EB → EB} (hR : RPair T gR r') {hsL : ι → ℝ → ℝ} {hRs : κ → ℝ → ℝ} (chL : ∀ i, Continuous (hsL i))
+    (chR : ∀ j, Continuous (hRs j)) {yL : ι → EB} {yR : κ → EB}
+    (hcL : ∀ i, (∑ j, X i j • yR j) + gL ψ T (ξ i) (yL i) + bLs T (hsL i) (chL i) = 0)
+    (hcR : ∀ j, (∑ i, X i j • yL i) + gR (yR j) + bRs hT (hRs j) (chR j) = 0) {z d : Path ι κ}
+    (hz : FlowSrc X (fun i v => iteratedDeriv 1 ψ v + ξ i) r' hsL hRs T z) (hd : Smooth z d) :
+    (∫ t in (0:ℝ)..T, ((cpath T yL yR).sub z).sq t) ≤ (2 * ((L + s) ^ 2 / μ ^ 2) + 2) * Dapp Kg T d ∧
+      ∑ j, ((cpath T yL yR).w j T - z.w j T) ^ 2 ≤ (L + s) ^ 2 / (2 * μ) * Dapp Kg T d :=
+  galerkin_rate_path_src_rows (ψ := fun _ => ψ) hμ hL hs hT hK hX ξ (fun _ => hψ) hr hR
+    chL chR hcL hcR hz hd
 
 end FrozenCGMT.BENRow

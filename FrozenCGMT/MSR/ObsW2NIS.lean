@@ -99,9 +99,10 @@ lemma conv_sq : ConvP Pr (fun n ω => empM fun i => (y n ω i).2) (J.map Prod.sn
   · rw [integral_empM' _ (cont_nsq _).measurable, integral_empM' _ hc.measurable]
   · rw [integral_map measurable_snd.aemeasurable (cont_nsq _).aestronglyMeasurable]
 
-/-- **Continuous test functions of quadratic growth, in probability.** -/
-theorem quad {j : Ξ → E} (hj : Continuous j) (h4 : Integrable (fun x => ‖j x‖ ^ 4) P)
-    {f : E × EuclideanSpace ℝ K → ℝ} {C : ℝ} (hf : Continuous f) (hC : 0 ≤ C)
+/-- **Almost everywhere continuous tests of quadratic growth, in probability.** -/
+theorem quad_ae {j : Ξ → E} (hj : Continuous j) (h4 : Integrable (fun x => ‖j x‖ ^ 4) P)
+    {f : E × EuclideanSpace ℝ K → ℝ} {C : ℝ} (hf : Measurable f)
+    (hca : ∀ᵐ x ∂(J.map (RowConv.rd j)), ContinuousAt f x) (hC : 0 ≤ C)
     (hfw : ∀ q, |f q| ≤ C * (1 + ‖q.1‖ ^ 2 + ‖q.2‖ ^ 2)) :
     ConvP Pr (fun n ω => empM fun i => RowConv.rd j (y n ω i)) (J.map (RowConv.rd j)) f := by
   have := R.prob_rd hj
@@ -111,8 +112,8 @@ theorem quad {j : Ξ → E} (hj : Continuous j) (h4 : Integrable (fun x => ‖j 
     exact (Measure.isProbabilityMeasure_map_iff measurable_fst.aemeasurable).2 inferInstance
   have e1 := R.rd_fst hj
   have e2 := RowConv.rd_snd (J := J) hj
-  refine quad_pair (fun n ω i => RowConv.rd j (y n ω i)) (fun g M hg hM => R.weak hj hg.measurable hM
-    (ae_of_all _ fun x => hg.continuousAt)) ?_ ?_ ?_ ?_ hf hC hfw
+  refine quad_pair_ae (fun n ω i => RowConv.rd j (y n ω i)) (fun g M hg hM => R.weak hj hg.measurable hM
+    (ae_of_all _ fun x => hg.continuousAt)) ?_ ?_ ?_ ?_ hf hca hC hfw
   · rw [e1]; exact int_sqj h4 hj
   · rw [e2]; exact R.sq
   · rw [e1]
@@ -122,6 +123,12 @@ theorem quad {j : Ξ → E} (hj : Continuous j) (h4 : Integrable (fun x => ‖j 
     refine (R.lln _ (memLp_sqj h4 hj) t ht).congr fun n => ?_
     simp only [integral_empM, eI, RowConv.rd]
   · rw [e2]; exact R.conv_sq
+
+theorem quad {j : Ξ → E} (hj : Continuous j) (h4 : Integrable (fun x => ‖j x‖ ^ 4) P)
+    {f : E × EuclideanSpace ℝ K → ℝ} {C : ℝ} (hf : Continuous f) (hC : 0 ≤ C)
+    (hfw : ∀ q, |f q| ≤ C * (1 + ‖q.1‖ ^ 2 + ‖q.2‖ ^ 2)) :
+    ConvP Pr (fun n ω => empM fun i => RowConv.rd j (y n ω i)) (J.map (RowConv.rd j)) f :=
+  R.quad_ae hj h4 hf.measurable (ae_of_all _ fun _ => hf.continuousAt) hC hfw
 
 lemma meas_avg {j : Ξ → E} (hj : Continuous j) {f : E × EuclideanSpace ℝ K → ℝ} (hfm : Measurable f) (n : ℕ) :
     Measurable fun ω => ∫ q, f q ∂(empM fun i => RowConv.rd j (y n ω i)) := by
@@ -144,9 +151,10 @@ theorem weak_L1 {j : Ξ → E} (hj : Continuous j) {f : E × EuclideanSpace ℝ 
     rw [← sq_abs, integral_empM' _ hfm]
     exact pow_le_pow_left₀ (abs_nonneg _) (abs_avg_le fun i => hM _) 2
 
-/-- **Continuous test functions of quadratic growth, in `L¹`.** -/
-theorem quad_L1 {j : Ξ → E} (hj : Continuous j) (h4 : Integrable (fun x => ‖j x‖ ^ 4) P)
-    {f : E × EuclideanSpace ℝ K → ℝ} {C : ℝ} (hf : Continuous f) (hC : 0 ≤ C)
+/-- **Almost everywhere continuous tests of quadratic growth, in `L¹`.** -/
+theorem quad_L1_ae {j : Ξ → E} (hj : Continuous j) (h4 : Integrable (fun x => ‖j x‖ ^ 4) P)
+    {f : E × EuclideanSpace ℝ K → ℝ} {C : ℝ} (hf : Measurable f)
+    (hca : ∀ᵐ x ∂(J.map (RowConv.rd j)), ContinuousAt f x) (hC : 0 ≤ C)
     (hfw : ∀ q, |f q| ≤ C * (1 + ‖q.1‖ ^ 2 + ‖q.2‖ ^ 2)) :
     Tendsto (fun n => ∫ ω, |∫ q, f q ∂(empM fun i => RowConv.rd j (y n ω i)) - ∫ q, f q ∂(J.map (RowConv.rd j))| ∂(Pr n))
       atTop (𝓝 0) := by
@@ -168,7 +176,7 @@ theorem quad_L1 {j : Ξ → E} (hj : Continuous j) (h4 : Integrable (fun x => �
     have hpt : ∀ ω, (∫ q, f q ∂(empM fun i => RowConv.rd j (y n ω i))) ^ 2 ≤
         3 * C ^ 2 * (1 + A ω ^ 2 + B ω ^ 2) := fun ω => by
       have hab : |∫ q, f q ∂(empM fun i => RowConv.rd j (y n ω i))| ≤ C * (1 + A ω + B ω) := by
-        rw [integral_empM' _ hf.measurable]
+        rw [integral_empM' _ hf]
         have hn : (0 : ℝ) < Fintype.card (σ n) := Nat.cast_pos.2 Fintype.card_pos
         have h1 : |(Fintype.card (σ n) : ℝ)⁻¹ * ∑ i, f (RowConv.rd j (y n ω i))| ≤
             (Fintype.card (σ n) : ℝ)⁻¹ * ∑ i, C * (1 + ‖j (y n ω i).1‖ ^ 2 + ‖(y n ω i).2‖ ^ 2) := by
@@ -188,14 +196,21 @@ theorem quad_L1 {j : Ξ → E} (hj : Continuous j) (h4 : Integrable (fun x => �
     have iD : Integrable (fun ω => 3 * C ^ 2 * (1 + A ω ^ 2 + B ω ^ 2)) (Pr n) :=
       (i1A.add i2).const_mul (3 * C ^ 2)
     have hi : Integrable (fun ω => (∫ q, f q ∂(empM fun i => RowConv.rd j (y n ω i))) ^ 2) (Pr n) :=
-      iD.mono' ((R.meas_avg hj hf.measurable n).pow_const 2).aestronglyMeasurable
+      iD.mono' ((R.meas_avg hj hf n).pow_const 2).aestronglyMeasurable
         (ae_of_all _ fun ω => by rw [Real.norm_eq_abs, abs_of_nonneg (sq_nonneg _)]; exact hpt ω)
     refine ⟨hi, (integral_mono hi iD hpt).trans ?_⟩
     rw [integral_const_mul, integral_add i1A i2, integral_add (integrable_const 1) i1, integral_const]
     simp only [probReal_univ, one_smul, Hq]
     nlinarith [sq_nonneg C]
-  exact convL1_of_sq R.pr (R.meas_avg hj hf.measurable) (fun n => (hdom n).1) (fun n => (hdom n).2)
-    (R.quad hj h4 hf hC hfw)
+  exact convL1_of_sq R.pr (R.meas_avg hj hf) (fun n => (hdom n).1) (fun n => (hdom n).2)
+    (R.quad_ae hj h4 hf hca hC hfw)
+
+theorem quad_L1 {j : Ξ → E} (hj : Continuous j) (h4 : Integrable (fun x => ‖j x‖ ^ 4) P)
+    {f : E × EuclideanSpace ℝ K → ℝ} {C : ℝ} (hf : Continuous f) (hC : 0 ≤ C)
+    (hfw : ∀ q, |f q| ≤ C * (1 + ‖q.1‖ ^ 2 + ‖q.2‖ ^ 2)) :
+    Tendsto (fun n => ∫ ω, |∫ q, f q ∂(empM fun i => RowConv.rd j (y n ω i)) - ∫ q, f q ∂(J.map (RowConv.rd j))| ∂(Pr n))
+      atTop (𝓝 0) :=
+  R.quad_L1_ae hj h4 hf.measurable (ae_of_all _ fun _ => hf.continuousAt) hC hfw
 
 /-- **`W₂` convergence in probability** for proper `E`. -/
 theorem w2 [ProperSpace E] {j : Ξ → E} (hj : Continuous j) (h4 : Integrable (fun x => ‖j x‖ ^ 4) P)

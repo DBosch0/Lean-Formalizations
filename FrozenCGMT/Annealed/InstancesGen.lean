@@ -120,13 +120,11 @@ def ObsSmoothAnnGen (S : PopSol Q FL FR PL PR) (H : PopHyp Q FL FR PL PR)
 
 /-- **`thm:obs`** at the population fixed point, for arbitrary non-Gaussian row-input laws with finite
 polynomial moments (no Poincaré inequality required). -/
-theorem PopSol.obs_paper_gen (S : PopSol Q FL FR PL PR) (H : PopHyp Q FL FR PL PR)
-    (mL : ∀ k : ℕ, Integrable (fun ξ => ‖ξ‖ ^ k) PL)
-    (mR : ∀ k : ℕ, Integrable (fun ς => ‖ς‖ ^ k) PR)
-    {Cξ : ℝ} (hL : RowC1 FL Cξ) (hR : RowC1 FR Cξ) (Qn : ∀ n, Consts (a n) (b n))
+theorem PopSol.obs_paper_moments (S : PopSol Q FL FR PL PR) (H : PopHyp Q FL FR PL PR)
+    (hm : RowMom (FL.withT S.tL) (FR.withT S.tR) PL PR (fun ξ => ‖ξ‖ ^ 2) (fun ς => ‖ς‖ ^ 2))
+    (Qn : ∀ n, Consts (a n) (b n))
     (hs : ∀ n, SameScalars (Qn n) Q) (x : EL) (y : ER) :
     ObsAnnGen S H Qn hs x y := by
-  have hm := rowMom_of_mom PL PR (hL.withT S.tL) (hR.withT S.tR) mL mR
   refine ⟨cObsA PL PR (S.seqFam H Qn hs x y 0), fun n o ho M₁ M₂ h1 h2 ⟨c, m, hc, hg⟩ h4 h2' s hs' => ?_⟩
   rw [← cObsA_congr (seqFam_same S H Qn hs x y n) PL PR]
   set F := S.seqFam H Qn hs x y n with hF
@@ -147,6 +145,17 @@ theorem PopSol.obs_paper_gen (S : PopSol Q FL FR PL PR) (H : PopHyp Q FL FR PL P
       exact pow_le_pow_left₀ (norm_nonneg _) (hg p.1 _).2.2 2
   exact obs_ann PL PR F ((S.transfer (Qn n) (hs n)).popFP (H.transfer (hs n)) _ _)
     hm.g4L hm.g4R ho h1 h2 iΦ i4 h4 i2 h2' hs'
+
+/-- **`thm:obs`** at the population fixed point, for arbitrary non-Gaussian row-input laws with finite
+polynomial moments (no Poincaré inequality required). -/
+theorem PopSol.obs_paper_gen (S : PopSol Q FL FR PL PR) (H : PopHyp Q FL FR PL PR)
+    (mL : ∀ k : ℕ, Integrable (fun ξ => ‖ξ‖ ^ k) PL)
+    (mR : ∀ k : ℕ, Integrable (fun ς => ‖ς‖ ^ k) PR)
+    {Cξ : ℝ} (hL : RowC1 FL Cξ) (hR : RowC1 FR Cξ) (Qn : ∀ n, Consts (a n) (b n))
+    (hs : ∀ n, SameScalars (Qn n) Q) (x : EL) (y : ER) :
+    ObsAnnGen S H Qn hs x y := by
+  have hm := rowMom_of_mom PL PR (hL.withT S.tL) (hR.withT S.tR) mL mR
+  exact PopSol.obs_paper_moments S H hm Qn hs x y
 
 /-- Both `thm:obs` and `cor:obs-smooth` hold for arbitrary row-input laws satisfying `HasPoincare`
 and finite polynomial moments. -/

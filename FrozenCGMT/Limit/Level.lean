@@ -1,3 +1,4 @@
+import Mathlib.MeasureTheory.Integral.IntervalIntegral.AbsolutelyContinuousFun
 import FrozenCGMT.Limit.Transport
 
 open Real MeasureTheory Filter Topology Set
@@ -301,7 +302,7 @@ theorem char_boundary
     ∃ a : ℝ → ℝ, (∀ t ∈ Icc (0 : ℝ) 1, a t ∈ Icc 0 qL) ∧
       (∀ t ∈ Icc (0 : ℝ) 1, a t = ∫ s in t..1, cta Lf Rf qR f β m s (a s)) ∧
       Ft Lf Rf (sc qR) f β m 1 (sc 0) = Ft Lf Rf (sc qR) f β m 0 (sc (a 0)) ∧
-      |EV1f Lf Rf (sc qR) f - EV0f Lf Rf (sc qR) f (sc (a 0))| ≤ 2 * epsBM IL IR β m ∧
+      |EV1f Lf Rf (sc qR) f - EV0f Lf Rf (sc qR) f (sc (a 0))| ≤ epsBM IL IR β m ∧
       EV0f Lf Rf (sc qR) f (sc qL) ≤ EV0f Lf Rf (sc qR) f (sc (a 0)) ∧
       EV0f Lf Rf (sc qR) f (sc (a 0)) ≤ EV0f Lf Rf (sc qR) f (sc 0) := by
   obtain ⟨a,ma,ac,a1,hd⟩ := (characteristic_iff h f hβ hm).mp test
@@ -322,6 +323,103 @@ theorem char_boundary
       ((hc.mono ss).neg.intervalIntegrable_of_Icc ht.2)
     rw [intervalIntegral.integral_neg,a1,zero_sub,neg_inj] at e
     exact (ba ht).trans e.symm
-  exact ⟨b,bm,eq,char_of_solution h f hβ hm b bc bm eq⟩
+  obtain ⟨heq, _, hmono⟩ := char_of_solution h f hβ hm b bc bm eq
+  refine ⟨b,bm,eq,heq,?_,hmono⟩
+  -- Use opposite sides of the soft bounds at the two equal free energies.
+  have hbounds : ∀ (t : ℝ) (A : Matrix (Fin 1) (Fin 1) ℝ), t ∈ Icc (0 : ℝ) 1 → A.PosSemidef →
+      (∫ ζ, Vmm (ζ + f) ∂gaussCov (CtA Lf Rf (sc qR) t A)) - log (Fintype.card IR) / (β * m) ≤
+        Ft Lf Rf (sc qR) f β m t A ∧
+      Ft Lf Rf (sc qR) f β m t A ≤
+        (∫ ζ, Vmm (ζ + f) ∂gaussCov (CtA Lf Rf (sc qR) t A)) + log (Fintype.card IL) / β := by
+    intro t A ht hA
+    have hC := CtA_posSemidef h.shells ht hA
+    have : IsProbabilityMeasure (gaussCov (CtA Lf Rf (sc qR) t A)) := by
+      rw [gaussCov_eq_map_psdFactor hC]
+      have hcont_f : Continuous (fun g : IL × IR → ℝ => psdFactor hC *ᵥ g) := by
+        refine continuous_pi fun i => ?_; simp only [Matrix.mulVec, dotProduct]; fun_prop
+      exact ⟨by rw [Measure.map_apply_of_aemeasurable hcont_f.aemeasurable MeasurableSet.univ,
+        Set.preimage_univ, measure_univ]⟩
+    have hV := integrable_Vmm_gaussCov f hC
+    have hFc : Continuous (fun ζ : IL × IR → ℝ => Fnest β m (ζ + f)) :=
+      (Fnest_shift_props f hβ hm).1.continuous
+    have hint_F : Integrable (fun ζ => Fnest β m (ζ + f)) (gaussCov (CtA Lf Rf (sc qR) t A)) := by
+      have hdom : Integrable (fun ζ => |Vmm (ζ + f)| +
+          (|log (Fintype.card IL) / β| + |log (Fintype.card IR) / (β * m)|))
+          (gaussCov (CtA Lf Rf (sc qR) t A)) := hV.abs.add (integrable_const _)
+      refine hdom.mono' hFc.aestronglyMeasurable (Eventually.of_forall fun ζ => ?_)
+      have hb := Fnest_bounds (IL := IL) (IR := IR) hβ hm (ζ + f)
+      rw [Real.norm_eq_abs, abs_le]
+      have h1 := hb.1; have h2 := hb.2
+      have h3 := le_abs_self (Vmm (ζ + f)); have h4 := neg_le_abs (Vmm (ζ + f))
+      have h5 := le_abs_self (log (Fintype.card IL) / β); have h6 := neg_le_abs (log (Fintype.card IL) / β)
+      have h7 := le_abs_self (log (Fintype.card IR) / (β * m)); have h8 := neg_le_abs (log (Fintype.card IR) / (β * m))
+      constructor <;> linarith
+    constructor
+    · have hm1 : ∫ ζ, (Vmm (ζ + f) - log (Fintype.card IR) / (β * m)) ∂gaussCov (CtA Lf Rf (sc qR) t A) ≤
+          ∫ ζ, Fnest β m (ζ + f) ∂gaussCov (CtA Lf Rf (sc qR) t A) :=
+        integral_mono (hV.sub (integrable_const _)) hint_F fun ζ => (Fnest_bounds hβ hm (ζ + f)).1
+      rwa [integral_sub hV (integrable_const _), integral_const, probReal_univ, one_smul] at hm1
+    · have hm2 : ∫ ζ, Fnest β m (ζ + f) ∂gaussCov (CtA Lf Rf (sc qR) t A) ≤
+          ∫ ζ, (Vmm (ζ + f) + log (Fintype.card IL) / β) ∂gaussCov (CtA Lf Rf (sc qR) t A) :=
+        integral_mono hint_F (hV.add (integrable_const _)) fun ζ => (Fnest_bounds hβ hm (ζ + f)).2
+      rwa [integral_add hV (integrable_const _), integral_const, probReal_univ, one_smul] at hm2
+  have hb1 := hbounds 1 0 ⟨zero_le_one, le_rfl⟩ Matrix.PosSemidef.zero
+  have hb0 := hbounds 0 (sc (b 0)) ⟨le_rfl, zero_le_one⟩
+    ((scalar_strip h f hβ hm).1 _ (bm 0 ⟨le_rfl,zero_le_one⟩).1)
+  rw [show sc (0 : ℝ) = 0 by simp [sc]] at heq
+  rw [abs_le, epsBM]
+  change EV1f Lf Rf (sc qR) f - log (Fintype.card IR) / (β * m) ≤ Ft Lf Rf (sc qR) f β m 1 0 ∧
+    Ft Lf Rf (sc qR) f β m 1 0 ≤ EV1f Lf Rf (sc qR) f + log (Fintype.card IL) / β at hb1
+  change EV0f Lf Rf (sc qR) f (sc (b 0)) - log (Fintype.card IR) / (β * m) ≤ Ft Lf Rf (sc qR) f β m 0 (sc (b 0)) ∧
+    Ft Lf Rf (sc qR) f β m 0 (sc (b 0)) ≤ EV0f Lf Rf (sc qR) f (sc (b 0)) + log (Fintype.card IL) / β at hb0
+  constructor <;> linarith
+
+/-- The boundary test with the almost-everywhere ODE of Paper III.
+Continuity of the speed upgrades any such solution on the open interval. -/
+theorem characteristic_ac_iff :
+    (∀ t ∈ Icc (0:ℝ) 1, Ft Lf Rf (sc qR) f β m 1 (sc 0) ≤ Ft Lf Rf (sc qR) f β m t (sc 0)) ↔
+      ∃ a : ℝ → ℝ, MapsTo a (Icc 0 1) (Icc 0 qL) ∧ AbsolutelyContinuousOnInterval a 0 1 ∧
+        a 1 = 0 ∧ ∀ᵐ t ∂volume, t ∈ Ioo (0:ℝ) 1 → HasDerivAt a (-cta Lf Rf qR f β m t (a t)) t := by
+  obtain ⟨_,_,_,_,cc,_⟩ := scalar_strip h f hβ hm
+  rw [characteristic_iff h f hβ hm]
+  constructor
+  · rintro ⟨a,ma,ac,a1,hd⟩
+    refine ⟨a,ma,?_,a1,ae_of_all _ hd⟩
+    let g := fun t => -cta Lf Rf qR f β m t (a t)
+    have gc : ContinuousOn g unitI :=
+      (cc.comp (continuousOn_id.prodMk ac) (fun _ ht => ⟨ht,ma ht⟩)).neg
+    apply ((gc.intervalIntegrable_of_Icc zero_le_one).absolutelyContinuousOnInterval_intervalIntegral
+      (right_mem_uIcc (a := (0:ℝ)) (b := 1))).congr
+    rw [uIcc_of_le zero_le_one]
+    intro t ht
+    have ss : Icc t 1 ⊆ unitI := Icc_subset_Icc_left ht.1
+    change (∫ v in (1:ℝ)..t, g v) = a t
+    rw [intervalIntegral.integral_symm, intervalIntegral.integral_eq_sub_of_hasDerivAt_of_le
+      (f := a) ht.2 (ac.mono ss) (fun s hs => hd s ⟨ht.1.trans_lt hs.1,hs.2⟩)
+      ((gc.mono ss).intervalIntegrable_of_Icc ht.2), a1, zero_sub, neg_neg]
+  · rintro ⟨a,ma,ha,a1,hd⟩
+    have ac := ha.continuousOn
+    rw [uIcc_of_le zero_le_one] at ac
+    refine ⟨a,ma,ac,a1,?_⟩
+    let g := fun t => -cta Lf Rf qR f β m t (a t)
+    have gc : ContinuousOn g unitI :=
+      (cc.comp (continuousOn_id.prodMk ac) (fun _ ht => ⟨ht,ma ht⟩)).neg
+    have eq : EqOn (fun t => ∫ s in (1:ℝ)..t, g s) a unitI := by
+      intro t ht
+      have hsub : uIcc 1 t ⊆ uIcc (0:ℝ) 1 := by
+        rw [uIcc_comm, uIcc_of_le ht.2, uIcc_of_le zero_le_one]
+        exact Icc_subset_Icc_left ht.1
+      have e := (ha.mono hsub).integral_deriv_eq_sub
+      rw [a1, sub_zero] at e
+      refine Eq.trans (intervalIntegral.integral_congr_ae ?_) e
+      filter_upwards [hd, Measure.ae_ne (volume : Measure ℝ) 1] with s hs hne hst
+      rw [uIoc_comm, uIoc_of_le ht.2] at hst
+      exact (hs ⟨ht.1.trans_lt hst.1,lt_of_le_of_ne hst.2 hne⟩).deriv.symm
+    intro t ht
+    have hn : unitI ∈ 𝓝 t := Icc_mem_nhds ht.1 ht.2
+    have hi : IntervalIntegrable g volume 1 t := ((gc.mono (Icc_subset_Icc_left ht.1.le)).intervalIntegrable_of_Icc ht.2.le).symm
+    refine (intervalIntegral.integral_hasDerivAt_right hi
+      ⟨unitI, hn, gc.aestronglyMeasurable measurableSet_Icc⟩ (gc.continuousAt hn)).congr_of_eventuallyEq ?_
+    filter_upwards [hn] with s hs using (eq hs).symm
 
 end FrozenCGMT.Limit

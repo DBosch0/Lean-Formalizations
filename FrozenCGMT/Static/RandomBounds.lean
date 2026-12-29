@@ -14,15 +14,29 @@ local notation "γ" => gaussPi (N + 1)
 variable {A B : Matrix (IL × IR) (Fin (N+1)) ℝ}
 variable {μ : Measure (IL × IR → ℝ)} [IsProbabilityMeasure μ] (hf : Integrable id μ)
 variable {β m : ℝ} (hβ : 0 < β) (hm : 0 < m)
-include hf hβ hm in
-theorem random_interp (hAB : A * Bᵀ = 0) :
+include hf in
+theorem random_interp_signed (hβ : 0 < β) (hm : m ≠ 0) (hAB : A * Bᵀ = 0) :
     ContinuousOn (fun t => ∫ f, ∫ g, Fnest β m (Ht A B f t g) ∂γ ∂μ) (Set.Icc (0:ℝ) 1) ∧
     ∀ t ∈ Set.Ioo (0:ℝ) 1, HasDerivAt (fun s => ∫ f, ∫ g, Fnest β m (Ht A B f s g) ∂γ ∂μ)
       (∫ f, 1/2 * ∑ x, ∑ y, (A*Aᵀ-B*Bᵀ) x y * ∫ g, dw β m (Ht A B f t g) x y ∂γ ∂μ) t := by
   have hi : ∀ s, Integrable (fun f => ∫ g, Fnest β m (Ht A B f s g) ∂γ) μ := by
     intro s
     simp_rw [Ht_eq]
-    exact random_free_int _ hf hβ hm
+    let C := √s • A + √(1-s) • B
+    have hg : Integrable (fun g : Fin (N+1) → ℝ => 1 + ‖g‖) γ := by
+      simpa using integrable_one_add_norm_pow (N+1) 1
+    have h : Integrable (fun z : (IL × IR → ℝ) × (Fin (N+1) → ℝ) =>
+        Fnest β m (C *ᵥ z.2 + z.1)) (μ.prod γ) := by
+      refine (((integrable_const |Fnest β m (0 : IL × IR → ℝ)|).add (hf.norm.comp_fst γ)).add
+        ((hg.const_mul (cA C)).comp_snd μ)).mono'
+        ((continuous_Fnest hβ.ne' hm).comp (((contMV C).comp continuous_snd).add continuous_fst)).aestronglyMeasurable
+        (ae_of_all _ fun z => ?_)
+      simp only [Pi.add_apply, id_eq, Real.norm_eq_abs]
+      have he := Fnest_lipschitz hβ.ne' hm 0 (C *ᵥ z.2 + z.1)
+      rw [sub_zero] at he
+      linarith [(abs_sub_abs_le_abs_sub _ _).trans he, norm_add_le (C *ᵥ z.2) z.1,
+        (show ‖C *ᵥ z.2‖ ≤ cA C * ‖z.2‖ from norm_mulVec_le C z.2), cA_nonneg C]
+    exact h.integral_prod_left
   constructor
   · have hh : Integrable (fun g : Fin (N+1) → ℝ => 1 + ‖g‖) γ := by
       simpa using integrable_one_add_norm_pow (N+1) 1
@@ -30,14 +44,14 @@ theorem random_interp (hAB : A * Bᵀ = 0) :
     refine continuousOn_of_dominated (bound := fun f => |Fnest β m 0 (IL := IL) (IR := IR)| + ‖f‖ + C)
       (fun t _ => (hi t).1) (fun t ht => ae_of_all _ fun f => ?_)
       (((integrable_const _).add hf.norm).add (integrable_const C))
-      (ae_of_all _ fun f => (prop_rsb A B f hβ.ne' hm.ne' hAB).1)
-    have h := Fnest_lipschitz hβ.ne' hm.ne' 0 f
+      (ae_of_all _ fun f => (prop_rsb A B f hβ.ne' hm hAB).1)
+    have h := Fnest_lipschitz hβ.ne' hm 0 f
     rw [sub_zero] at h
     have hhf := (abs_sub_abs_le_abs_sub _ _).trans h
     refine (norm_integral_le_integral_norm _).trans ?_
     have he := integral_mono_of_nonneg (μ := γ) (ae_of_all _ fun _ => norm_nonneg _)
       ((integrable_const |Fnest β m f|).add (hh.const_mul (cA A+cA B)))
-      (ae_of_all _ (norm_Fnest_Ht_le A B f hβ.ne' hm.ne' t ht))
+      (ae_of_all _ (norm_Fnest_Ht_le A B f hβ.ne' hm t ht))
     simp only [Pi.add_apply] at he
     rw [integral_add (integrable_const _) (hh.const_mul _)] at he
     simp only [integral_const,probReal_univ,one_smul] at he
@@ -50,7 +64,7 @@ theorem random_interp (hAB : A * Bᵀ = 0) :
     (isOpen_Ioo.mem_nhds ht) (Eventually.of_forall fun s => (hi s).1) (hi t)
     ?_ (ae_of_all _ fun f s _ => ?_)
     (integrable_const (‖(1:ℝ)/2‖ * ∑ x, ∑ y, ‖D x y‖ * (|β| * (1+|m|))))
-    (ae_of_all _ fun f => (prop_rsb A B f hβ.ne' hm.ne' hAB).2)).2
+    (ae_of_all _ fun f => (prop_rsb A B f hβ.ne' hm hAB).2)).2
   · apply Measurable.aestronglyMeasurable
     refine measurable_const.mul (Finset.measurable_fun_sum _ fun x _ =>
       Finset.measurable_fun_sum _ fun y _ => measurable_const.mul ?_)
@@ -70,6 +84,75 @@ theorem random_interp (hAB : A * Bᵀ = 0) :
     refine (norm_integral_le_of_norm_le_const (C := |β| *(1+|m|)) (ae_of_all _ fun g => ?_)).trans (by simp)
     rw [Real.norm_eq_abs]
     exact abs_dw_le _ _ _ _ _
+
+include hf hβ hm in
+theorem random_interp (hAB : A * Bᵀ = 0) :
+    ContinuousOn (fun t => ∫ f, ∫ g, Fnest β m (Ht A B f t g) ∂γ ∂μ) (Set.Icc (0:ℝ) 1) ∧
+    ∀ t ∈ Set.Ioo (0:ℝ) 1, HasDerivAt (fun s => ∫ f, ∫ g, Fnest β m (Ht A B f s g) ∂γ ∂μ)
+      (∫ f, 1/2 * ∑ x, ∑ y, (A*Aᵀ-B*Bᵀ) x y * ∫ g, dw β m (Ht A B f t g) x y ∂γ ∂μ) t := by
+  exact random_interp_signed hf hβ hm.ne' hAB
+/- The derivative formula extends to both endpoints, including negative outer parameters. -/
+include hf in
+theorem random_interp_closed (hβ : 0 < β) (hm : m ≠ 0) (hAB : A * Bᵀ = 0) :
+    ∀ t ∈ Set.Icc (0:ℝ) 1, HasDerivWithinAt (fun s => ∫ f, ∫ g, Fnest β m (Ht A B f s g) ∂γ ∂μ)
+      (∫ f, 1/2 * ∑ x, ∑ y, (A*Aᵀ-B*Bᵀ) x y * ∫ g, dw β m (Ht A B f t g) x y ∂γ ∂μ)
+      (Set.Icc 0 1) t := by
+  let F := fun t => ∫ f, ∫ g, Fnest β m (Ht A B f t g) ∂γ ∂μ
+  let D := A*Aᵀ-B*Bᵀ
+  let d := fun t f => 1/2 * ∑ x, ∑ y, D x y * ∫ g, dw β m (Ht A B f t g) x y ∂γ
+  let G := fun t => ∫ f, d t f ∂μ
+  have hd (x y : IL × IR) : Continuous fun H => dw β m H x y := by
+    have hh := (contDiff_wt β m x).continuous_fderiv (by norm_num)
+    simp_rw [← fderiv_wt_single]
+    exact hh.clm_apply continuous_const
+  have hc : Continuous G := by
+    apply continuous_of_dominated (bound := fun _ => ‖(1:ℝ)/2‖ * ∑ x, ∑ y, ‖D x y‖ * (|β| * (1+|m|)))
+    · intro t
+      apply Measurable.aestronglyMeasurable
+      refine measurable_const.mul (Finset.measurable_fun_sum _ fun x _ =>
+        Finset.measurable_fun_sum _ fun y _ => measurable_const.mul ?_)
+      apply StronglyMeasurable.measurable
+      apply StronglyMeasurable.integral_prod_right
+      simp only [Ht_eq]
+      exact ((hd x y).comp (((contMV _).comp continuous_snd).add continuous_fst)).stronglyMeasurable
+    · intro t
+      refine ae_of_all _ fun f => ?_
+      unfold d
+      rw [norm_mul]
+      refine mul_le_mul_of_nonneg_left ((norm_sum_le _ _).trans (sum_le_sum fun x _ =>
+        (norm_sum_le _ _).trans (sum_le_sum fun y _ => ?_))) (norm_nonneg _)
+      rw [norm_mul]
+      refine mul_le_mul_of_nonneg_left ?_ (norm_nonneg _)
+      refine (norm_integral_le_of_norm_le_const (C := |β| *(1+|m|)) (ae_of_all _ fun g => ?_)).trans (by simp)
+      rw [Real.norm_eq_abs]
+      exact abs_dw_le _ _ _ _ _
+    · exact integrable_const _
+    · refine ae_of_all _ fun f => continuous_const.mul (continuous_finsetSum _ fun x _ =>
+        continuous_finsetSum _ fun y _ => continuous_const.mul ?_)
+      exact continuous_of_dominated (bound := fun _ => |β| * (1+|m|))
+        (fun t => ((hd x y).comp (continuous_Ht_g A B f t)).aestronglyMeasurable)
+        (fun _ => ae_of_all _ fun _ => by rw [Real.norm_eq_abs]; exact abs_dw_le _ _ _ _ _)
+        (integrable_const _) (ae_of_all _ fun g => (hd x y).comp (continuous_Ht_t A B f g))
+  obtain ⟨hF,hder⟩ := random_interp_signed hf hβ hm hAB
+  have diff : DifferentiableOn ℝ F (Set.Ioo 0 1) :=
+    fun t ht => (hder t ht).differentiableAt.differentiableWithinAt
+  have cont (t) (ht : t ∈ Set.Icc (0:ℝ) 1) : ContinuousWithinAt F (Set.Ioo 0 1) t :=
+    (hF t ht).mono Set.Ioo_subset_Icc_self
+  intro t ht
+  rcases ht.1.eq_or_lt with e | l
+  · subst t
+    refine (hasDerivWithinAt_Ici_of_tendsto_deriv diff (cont 0 ht)
+      (Ioo_mem_nhdsGT zero_lt_one) ?_).mono Set.Icc_subset_Ici_self
+    exact (hc.continuousWithinAt (s := Set.Ioi 0) (x := 0)).tendsto.congr'
+      (eventuallyEq_of_mem (Ioo_mem_nhdsGT zero_lt_one) fun x hx => (hder x hx).deriv.symm)
+  rcases ht.2.eq_or_lt with e | r
+  · subst t
+    refine (hasDerivWithinAt_Iic_of_tendsto_deriv diff (cont 1 ht)
+      (Ioo_mem_nhdsLT zero_lt_one) ?_).mono Set.Icc_subset_Iic_self
+    exact (hc.continuousWithinAt (s := Set.Iio 1) (x := 1)).tendsto.congr'
+      (eventuallyEq_of_mem (Ioo_mem_nhdsLT zero_lt_one) fun x hx => (hder x hx).deriv.symm)
+  exact (hder t ⟨l,r⟩).hasDerivWithinAt
+
 
 def meanPair (μ : Measure (IL × IR → ℝ)) (A B : Matrix (IL × IR) (Fin (N+1)) ℝ)
     (β m : ℝ) (P : IL × IR → IL × IR → ℝ) (t : ℝ) :=
@@ -279,4 +362,46 @@ theorem random_scalar [Unique k] {β m n p : ℝ} (hβ : 0 < β) (hm : 0 < m) (h
       (by norm_num : (0:ℝ) ≤ 1/4)
     simpa only [meanPair,landscapePair,eq,integral_const_mul] using ht
   exact add_le_add_left ((mul_le_mul_of_nonneg_left hsup (show 0 ≤ β*m/2 by positivity)).trans_eq (by ring)) _
+
+/-- Thermal concentration on the left, at the actual choice m = 1 / √β.
+Both entropy terms are retained. -/
+theorem thermal_gap [Unique k] {β n p C : ℝ} (hb : 0 < β) (hn : 0 < n) (hp : 0 < p)
+    {QL QR : Matrix k k ℝ} {Lc : IL → Matrix ι k ℝ} {Rc : IR → Matrix κ k ℝ}
+    (hL : ∀ L, OnShell n QL (Lc L)) (hR : ∀ R, OnShell p QR (Rc R)) (h : GaussRep A B n p QL QR Lc Rc)
+    (hth : ∀ t ∈ Set.Icc (0:ℝ) 1, meanPair μ A B β (1/√β)
+      (fun x y => frob (Lc x.1-Lc y.1) (Lc x.1-Lc y.1) / n) t ≤ C/β) :
+    let V := fun M : Matrix (IL × IR) (Fin (N+1)) ℝ => ∫ f, ∫ g, Vmm (M *ᵥ g + f) ∂γ ∂μ
+    V A / n - V B / n ≤ C * trace QR / (2*√β) +
+      log (Fintype.card IL) / (n*β) + log (Fintype.card IR) / (n*√β) := by
+  intro V
+  let L := fun x y : IL × IR => frob (Lc x.1-Lc y.1) (Lc x.1-Lc y.1) / n
+  let R := fun x y : IL × IR => frob (Rc x.2-Rc y.2) (Rc x.2-Rc y.2) / p
+  have hr (x y) : R x y ≤ 4 * trace QR :=
+    (div_le_iff₀ hp).mpr ((frob_sub_le_shell (hR x.2) (hR y.2)).trans_eq (by ring))
+  obtain ⟨i⟩ := ‹Nonempty IL›
+  obtain ⟨j⟩ := ‹Nonempty IR›
+  have ht : 0 ≤ 4 * trace QR := le_trans (div_nonneg (frob_self_nonneg _) hp.le) (hr (i,j) (i,j))
+  have hs : (⨆ t : Set.Icc (0:ℝ) 1, meanPair μ A B β (1/√β) (fun x y => L x y * R x y) t) ≤
+      (4 * trace QR) * (C/β) := by
+    have : Nonempty (Set.Icc (0:ℝ) 1) := ⟨⟨0,le_rfl,zero_le_one⟩⟩
+    refine ciSup_le fun t => ?_
+    have eq (H : IL × IR → ℝ) : avgPair β (1/√β) H (fun x y => 4 * trace QR * L x y) =
+        4 * trace QR * avgPair β (1/√β) H L := by
+      simp only [avgPair, Finset.mul_sum]
+      exact sum_congr rfl fun _ _ => sum_congr rfl fun _ _ => by ring
+    refine le_trans (mean_mono (Q := fun x y => 4 * trace QR * L x y) (fun x y => ?_) t) ?_
+    · rw [mul_comm]
+      exact mul_le_mul_of_nonneg_right (hr x y) (div_nonneg (frob_self_nonneg _) hn.le)
+    · simp_rw [meanPair, landscapePair, eq, integral_const_mul]
+      exact mul_le_mul_of_nonneg_left (hth t t.2) ht
+  refine (random_scalar hf hb (by positivity : 0 < 1/√β) hn hp hL hR h).2.trans ?_
+  refine (add_le_add_left (mul_le_mul_of_nonneg_left hs (by positivity : 0 ≤ β*(1/√β)/8)) _).trans_eq ?_
+  unfold epsBM
+  have hsqrt : β * (1 / √β) = √β := by field_simp; rw [Real.sq_sqrt hb.le]
+  rw [hsqrt]
+  field_simp
+  ring_nf
+  simp [Real.sq_sqrt hb.le]
+  ring
+
 end FrozenCGMT.Static

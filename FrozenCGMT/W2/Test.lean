@@ -128,10 +128,11 @@ lemma squeeze_sets {A B : ∀ n, Set (Ω n)} (h : ∀ n, A n ⊆ B n)
     fun n => measure_mono (h n)
 
 /-- **`W₂` convergence in probability gives convergence of quadratic-growth test functions.** -/
-theorem convP_of_W2 [IsProbabilityMeasure μ] (hν : ∀ n ω, IsProbabilityMeasure (ν n ω))
+theorem convP_of_W2_ae [IsProbabilityMeasure μ] (hν : ∀ n ω, IsProbabilityMeasure (ν n ω))
     (hμm : ∫⁻ x, ‖x‖ₑ ^ 2 ∂μ ≠ ⊤) (hνm : ∀ n ω, ∫⁻ x, ‖x‖ₑ ^ 2 ∂(ν n ω) ≠ ⊤)
     (hW : ∀ δ : ℝ, 0 < δ → Tendsto (fun n => P n {ω | ENNReal.ofReal δ < W2 (ν n ω) μ}) atTop (𝓝 0))
-    {f : E → ℝ} (hfc : Continuous f) {C : ℝ} (hC : 0 ≤ C) (hfw : ∀ x, |f x| ≤ C * (1 + ‖x‖ ^ 2)) :
+    {f : E → ℝ} (hfc : Measurable f) (hca : ∀ᵐ x ∂μ, ContinuousAt f x)
+    {C : ℝ} (hC : 0 ≤ C) (hfw : ∀ x, |f x| ≤ C * (1 + ‖x‖ ^ 2)) :
     ConvP P ν μ f := by
   -- bounded Lipschitz test functions
   have hLip : ∀ (K : ℝ≥0) (g : E → ℝ) (M : ℝ), LipschitzWith K g → (∀ x, |g x| ≤ M) → ConvP P ν μ g := by
@@ -182,18 +183,26 @@ theorem convP_of_W2 [IsProbabilityMeasure μ] (hν : ∀ n ω, IsProbabilityMeas
       calc δ * s ≤ t / (2 * s) * s := by gcongr; exact min_le_right _ _
         _ = t / 2 := by field_simp
     linarith
-  exact convP_quad hν hbc hwc (fun x => by positivity) (hwint μ inferInstance hμm)
-    (fun n ω => hwint _ (hν n ω) (hνm n ω)) hw hfc hC hfw
+  exact convP_quad_ae hν hbc hwc (fun x => by positivity) (hwint μ inferInstance hμm)
+    (fun n ω => hwint _ (hν n ω) (hνm n ω)) hw hfc hca hC hfw
+
+theorem convP_of_W2 [IsProbabilityMeasure μ] (hν : ∀ n ω, IsProbabilityMeasure (ν n ω))
+    (hμm : ∫⁻ x, ‖x‖ₑ ^ 2 ∂μ ≠ ⊤) (hνm : ∀ n ω, ∫⁻ x, ‖x‖ₑ ^ 2 ∂(ν n ω) ≠ ⊤)
+    (hW : ∀ δ : ℝ, 0 < δ → Tendsto (fun n => P n {ω | ENNReal.ofReal δ < W2 (ν n ω) μ}) atTop (𝓝 0))
+    {f : E → ℝ} (hfc : Continuous f) {C : ℝ} (hC : 0 ≤ C) (hfw : ∀ x, |f x| ≤ C * (1 + ‖x‖ ^ 2)) :
+    ConvP P ν μ f :=
+  convP_of_W2_ae hν hμm hνm hW hfc.measurable (ae_of_all _ fun _ => hfc.continuousAt) hC hfw
 
 end Prob
 
 /-- **Deterministic version**: `W₂(ν_n, μ) → 0` gives `∫ζ dν_n → ∫ζ dμ` for continuous `ζ` of quadratic growth. -/
-theorem tendsto_integral_of_W2 {ν : ℕ → Measure E} {μ : Measure E} [IsProbabilityMeasure μ]
+theorem tendsto_integral_of_W2_ae {ν : ℕ → Measure E} {μ : Measure E} [IsProbabilityMeasure μ]
     (hν : ∀ n, IsProbabilityMeasure (ν n)) (hμm : ∫⁻ x, ‖x‖ₑ ^ 2 ∂μ ≠ ⊤)
     (hνm : ∀ n, ∫⁻ x, ‖x‖ₑ ^ 2 ∂(ν n) ≠ ⊤) (hW : Tendsto (fun n => W2 (ν n) μ) atTop (𝓝 0))
-    {f : E → ℝ} (hfc : Continuous f) {C : ℝ} (hC : 0 ≤ C) (hfw : ∀ x, |f x| ≤ C * (1 + ‖x‖ ^ 2)) :
+    {f : E → ℝ} (hfc : Measurable f) (hca : ∀ᵐ x ∂μ, ContinuousAt f x)
+    {C : ℝ} (hC : 0 ≤ C) (hfw : ∀ x, |f x| ≤ C * (1 + ‖x‖ ^ 2)) :
     Tendsto (fun n => ∫ x, f x ∂(ν n)) atTop (𝓝 (∫ x, f x ∂μ)) := by
-  have hc := convP_of_W2 (Ω := fun _ => Unit) (P := fun _ => Measure.dirac ()) (ν := fun n _ => ν n)
+  have hc := convP_of_W2_ae (Ω := fun _ => Unit) (P := fun _ => Measure.dirac ()) (ν := fun n _ => ν n)
     (μ := μ) (fun n _ => hν n) hμm (fun n _ => hνm n) (fun δ hδ => by
       have hev : ∀ᶠ n in atTop, W2 (ν n) μ < ENNReal.ofReal δ :=
         hW.eventually (gt_mem_nhds (by simpa using hδ))
@@ -201,7 +210,7 @@ theorem tendsto_integral_of_W2 {ν : ℕ → Measure E} {μ : Measure E} [IsProb
       filter_upwards [hev] with n hn
       have : {ω : Unit | ENNReal.ofReal δ < W2 (ν n) μ} = ∅ := by
         ext ω; simp only [Set.mem_ofPred_eq, Set.mem_empty_iff_false, iff_false, not_lt]; exact hn.le
-      rw [this, measure_empty]) hfc hC hfw
+      rw [this, measure_empty]) hfc hca hC hfw
   rw [Metric.tendsto_atTop]
   intro t ht
   have h := hc (t / 2) (by linarith)
@@ -216,6 +225,13 @@ theorem tendsto_integral_of_W2 {ν : ℕ → Measure E} {μ : Measure E} [IsProb
     simp only [Set.mem_ofPred_eq]; linarith
   rw [Measure.dirac_apply' _ MeasurableSet.of_discrete, Set.indicator_of_mem hmem] at this
   simp at this
+
+theorem tendsto_integral_of_W2 {ν : ℕ → Measure E} {μ : Measure E} [IsProbabilityMeasure μ]
+    (hν : ∀ n, IsProbabilityMeasure (ν n)) (hμm : ∫⁻ x, ‖x‖ₑ ^ 2 ∂μ ≠ ⊤)
+    (hνm : ∀ n, ∫⁻ x, ‖x‖ₑ ^ 2 ∂(ν n) ≠ ⊤) (hW : Tendsto (fun n => W2 (ν n) μ) atTop (𝓝 0))
+    {f : E → ℝ} (hfc : Continuous f) {C : ℝ} (hC : 0 ≤ C) (hfw : ∀ x, |f x| ≤ C * (1 + ‖x‖ ^ 2)) :
+    Tendsto (fun n => ∫ x, f x ∂(ν n)) atTop (𝓝 (∫ x, f x ∂μ)) :=
+  tendsto_integral_of_W2_ae hν hμm hνm hW hfc.measurable (ae_of_all _ fun _ => hfc.continuousAt) hC hfw
 
 lemma tendsto_meas_of_real {Ω : ℕ → Type*} [∀ n, MeasurableSpace (Ω n)] {P : ∀ n, Measure (Ω n)}
     [∀ n, IsProbabilityMeasure (P n)] {A : ∀ n, Set (Ω n)}

@@ -3,7 +3,7 @@
 <a id="paper-V"></a>
 # Paper V — Upper Bounds for Non-Convex Gaussian Min–Max Problems: Shared Cascades, Cavity, and the Hypercube
 
-**Status, 2026-12-25.** The labelled mathematical results of Paper V are proved in `FrozenCGMT/Cascade/` under the hypotheses below. The measurable thermal-overlap theorem is `lem_skew_vanish_general`. The paper and the formalization use the same cavity construction, with one added observation to control the gradient and Hessian terms. Each lemma of the cavity appendix is mapped below to the estimates that prove it.
+**[Review of the revised assumptions and verification steps](paper5-scope.md).** The labelled mathematical results of Paper V are proved in `FrozenCGMT/Cascade/` under the hypotheses below. The measurable thermal-overlap theorem is `lem_skew_vanish_general`. The paper and the formalisation use the same cavity construction, with one added observation to control the gradient and Hessian terms. Each lemma of the cavity appendix is mapped below to the estimates that prove it.
 
 **Stronger conclusions.** `Cav.typeAllB_quad` uses the explicit `Cav.quadCap H` for every positive aspect ratio and temperature. `thm_cubelimit` includes mean-square convergence. `dgnu_tendsto_L1` gives strong $L^1$ continuity of the derivative at interior types without a uniform bound on the input paths. `thm_lowerall_k_unif` allows varying Gram matrices with uniform trace bounds.
 
@@ -11,8 +11,8 @@
 below). That these agree with averages over a genuine Ruelle cascade is `ruelle_log`, `lem_cascade_i` and `lem_cascade_ii`,
 all of which (together with `lem_logZ`) are now formally proved with only the standard axioms.
 
-**Hypotheses of the paper.** `hyp:Cjoint` and `hyp:Ctype_k` are assumptions in the paper, not claims. In Lean they are the
-definitions `HypCjoint` and `HypCtype`.
+**Convexity hypotheses.** Lean represents `hyp:Cjoint` and `hyp:Ctype_k` by the definitions `HypCjoint` and `HypCtype`.
+The manuscript verifies the latter for all finite alphabets using Theorem 1.1 of [Boursier, Chen, Ho, Issa and Mourrat](https://arxiv.org/pdf/2610.18744v2). Lean proves the result for at most two points. The [general proof](paper5-scope.md#fixed-type-convexity) is incomplete.
 
 **Synchronization and positivity.** [`Cascade.syncPos`](../FrozenCGMT/Cascade/Positivity.lean) proves `SyncPos` by combining [Paper II’s synchronization theorem](paper2.md#synchronization) with `posFact`. The latter projects to one coordinate, applies `lem_near_pos` and tests positive semidefiniteness on the all-ones vector.
 

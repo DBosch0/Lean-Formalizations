@@ -223,20 +223,20 @@ section Rate
 variable {ι κ : Type*} [Fintype ι] [Fintype κ]
 
 /-- **`lem:galerkin` with sources, from a bound `D` on the projection error of the path** (in place of its smoothness). -/
-theorem galerkin_rate_path_src' {μ L s T : ℝ} (hμ : 0 < μ) (hL : 0 < L) (hs : 0 ≤ s) (hT : 0 < T) (hK : 1 ≤ Kg)
+theorem galerkin_rate_path_src_bound_rows {μ L s T : ℝ} (hμ : 0 < μ) (hL : 0 < L) (hs : 0 ≤ s) (hT : 0 < T) (hK : 1 ≤ Kg)
     {X : ι → κ → ℝ} (hX : ∀ (u : ι → ℝ) (x : κ → ℝ), bil X u x ^ 2 ≤ s ^ 2 * (∑ i, u i ^ 2) * ∑ j, x j ^ 2)
-    {ψ : ℝ → ℝ} {r' : ℝ → ℝ} (ξ : ι → ℝ) (hψ : ML (iteratedDeriv 1 ψ) μ L) (hr : ML r' μ L)
+    {ψ : ι → ℝ → ℝ} {r' : ℝ → ℝ} (ξ : ι → ℝ) (hψ : ∀ i, ML (iteratedDeriv 1 (ψ i)) μ L) (hr : ML r' μ L)
     {gR : EB → EB} (hR : RPair T gR r') {hsL : ι → ℝ → ℝ} {hRs : κ → ℝ → ℝ} (chL : ∀ i, Continuous (hsL i))
     (chR : ∀ j, Continuous (hRs j)) {yL : ι → EB} {yR : κ → EB}
-    (hcL : ∀ i, (∑ j, X i j • yR j) + gL ψ T (ξ i) (yL i) + bLs T (hsL i) (chL i) = 0)
+    (hcL : ∀ i, (∑ j, X i j • yR j) + gL (ψ i) T (ξ i) (yL i) + bLs T (hsL i) (chL i) = 0)
     (hcR : ∀ j, (∑ i, X i j • yL i) + gR (yR j) + bRs hT (hRs j) (chR j) = 0) {z : Path ι κ}
-    (hz : FlowSrc X (fun i v => iteratedDeriv 1 ψ v + ξ i) r' hsL hRs T z) (hza : ∀ j, Continuous (z.a j))
+    (hz : FlowSrc X (fun i v => iteratedDeriv 1 (ψ i) v + ξ i) r' hsL hRs T z) (hza : ∀ j, Continuous (z.a j))
     (hzρ : ∀ j, Continuous (z.ρ j)) {Dp : ℝ} (happ : perrP (Kg := Kg) T z ≤ Dp) :
     (∫ t in (0:ℝ)..T, ((cpath T yL yR).sub z).sq t) ≤ (2 * ((L + s) ^ 2 / μ ^ 2) + 2) * Dp ∧
       ∑ j, ((cpath T yL yR).w j T - z.w j T) ^ 2 ≤ (L + s) ^ 2 / (2 * μ) * Dp := by
-  set ψ' : ι → ℝ → ℝ := fun i v => iteratedDeriv 1 ψ v + ξ i
+  set ψ' : ι → ℝ → ℝ := fun i v => iteratedDeriv 1 (ψ i) v + ξ i
   have hψ' : ∀ i, ML (ψ' i) μ L := fun i =>
-    ⟨fun a b => by simpa [ψ'] using hψ.mono a b, fun a b => by simpa [ψ'] using hψ.lip a b⟩
+    ⟨fun a b => by simpa [ψ'] using (hψ i).mono a b, fun a b => by simpa [ψ'] using (hψ i).lip a b⟩
   set zK := cpath T yL yR
   set zh := cpath T (hatL (Kg := Kg) T z) (hatR T z)
   have aK : zK.Adm T := cpath_adm hT _ _
@@ -245,7 +245,7 @@ theorem galerkin_rate_path_src' {μ L s T : ℝ} (hμ : 0 < μ) (hL : 0 < L) (hs
   have orth : dAct X ψ' r' T zK (zK.sub zh) = dAct X ψ' r' T z (zK.sub zh) := by
     rw [dAct_flowSrc hT hz (fun i => memLp_cont hT (chL i).continuousOn)
       (fun j => memLp_cont hT (chR j).continuousOn) (aK.sub ah), hsub,
-      dAct_cpath hψ.cont hr.cont hT hR ξ, src_cpath hT chL chR]
+      dAct_cpath_rows (fun i => (hψ i).cont) hr.cont hT hR ξ, src_cpath hT chL chR]
     congr 1
     · refine Finset.sum_congr rfl fun i _ => ?_
       rw [eq_neg_of_add_eq_zero_left (hcL i), inner_bLs]
@@ -322,6 +322,20 @@ theorem galerkin_rate_path_src' {μ L s T : ℝ} (hμ : 0 < μ) (hL : 0 < L) (hs
     exact intervalIntegral.integral_add (ii_of hT (i2.const_mul 2)) (ii_of hT (i3.const_mul 2))
   have hi' := hi.trans_eq hadd
   linarith
+
+theorem galerkin_rate_path_src' {μ L s T : ℝ} (hμ : 0 < μ) (hL : 0 < L) (hs : 0 ≤ s) (hT : 0 < T) (hK : 1 ≤ Kg)
+    {X : ι → κ → ℝ} (hX : ∀ (u : ι → ℝ) (x : κ → ℝ), bil X u x ^ 2 ≤ s ^ 2 * (∑ i, u i ^ 2) * ∑ j, x j ^ 2)
+    {ψ : ℝ → ℝ} {r' : ℝ → ℝ} (ξ : ι → ℝ) (hψ : ML (iteratedDeriv 1 ψ) μ L) (hr : ML r' μ L)
+    {gR : EB → EB} (hR : RPair T gR r') {hsL : ι → ℝ → ℝ} {hRs : κ → ℝ → ℝ} (chL : ∀ i, Continuous (hsL i))
+    (chR : ∀ j, Continuous (hRs j)) {yL : ι → EB} {yR : κ → EB}
+    (hcL : ∀ i, (∑ j, X i j • yR j) + gL ψ T (ξ i) (yL i) + bLs T (hsL i) (chL i) = 0)
+    (hcR : ∀ j, (∑ i, X i j • yL i) + gR (yR j) + bRs hT (hRs j) (chR j) = 0) {z : Path ι κ}
+    (hz : FlowSrc X (fun i v => iteratedDeriv 1 ψ v + ξ i) r' hsL hRs T z) (hza : ∀ j, Continuous (z.a j))
+    (hzρ : ∀ j, Continuous (z.ρ j)) {Dp : ℝ} (happ : perrP (Kg := Kg) T z ≤ Dp) :
+    (∫ t in (0:ℝ)..T, ((cpath T yL yR).sub z).sq t) ≤ (2 * ((L + s) ^ 2 / μ ^ 2) + 2) * Dp ∧
+      ∑ j, ((cpath T yL yR).w j T - z.w j T) ^ 2 ≤ (L + s) ^ 2 / (2 * μ) * Dp :=
+  galerkin_rate_path_src_bound_rows (ψ := fun _ => ψ) hμ hL hs hT hK hX ξ (fun _ => hψ) hr hR
+    chL chR hcL hcR hz hza hzρ happ
 
 end Rate
 
