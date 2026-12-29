@@ -6,7 +6,7 @@ The [statement index](statement-index.md#paper-v) links the 41 labelled theorems
 
 ## Where the assumptions matter
 
-| Passage | Scope of the proof | Lean declarations in `FrozenCGMT.Cascade` |
+| Passage | Scope of the proof | Lean declarations in `GaussianComparison.Cascade` |
 |---|---|---|
 | Soft minimum and shells | The atom bound uses one constant across sizes. Comparison on general compact sets uses finite approximations and extra rows. | `lem_exchange_lim`, `lem_compact_shells_b` |
 | Transport | The velocities can be indefinite. The general thermal bound uses field increments. One admissible sequence with vanishing errors and the required scaled integral sign suffices. | `lem_skew_vanish_general`, `averaged_path`, `kernel_nonpos_iff` |
@@ -25,7 +25,7 @@ General coupled convexity remains open. The manuscript deduces fixed-type convex
 
 ## Fixed-type convexity
 
-All names below are in `FrozenCGMT.Cascade.FixedLaw`. The target is `HypCtype V μ` under `FinSet V μ` and `UnitV V`. This asks for convexity in the path at each interior type. The coupled convexity hypothesis is separate.
+All names below are in `GaussianComparison.Cascade.FixedLaw`. The target is `HypCtype V μ` under `FinSet V μ` and `UnitV V`. This asks for convexity in the path at each interior type. The coupled convexity hypothesis is separate.
 
 * `single_value` identifies the one-point value with a linear path integral. `small_alphabet` combines this with the existing two-point proof.
 * `change_law` gives `gnu V μ ν q = gnu V ν ν q + KLd ν μ`. The entropy term is independent of the path. Thus `of_self` reduces the problem to the reference law used in (1.3). `of_strict_grids` reduces the path question to chords on finite grids with positive definite increments.
@@ -37,7 +37,7 @@ All names below are in `FrozenCGMT.Cascade.FixedLaw`. The target is `HypCtype V 
 
 1. Construct the weighted space and generator for the Gaussian coordinates and cascade marks. Prove the integration by parts and commutator identities and show that every vector orthogonal to the generator range is constant in those coordinates. The pointwise curvature estimate alone does not prove this kernel statement.
 2. Construct symmetric finite approximations. Check the covariance factor identity, justify differentiation under the integral and prove the leaf invariance needed for a common field correction.
-3. Verify the field bounds, attainment, continuity and convergence to `psiStep` for those approximations. Apply `of_pointwise` and supply the resulting proof to `cor_matrix_compact_ab`, `cor_matrix_compact_c_lim` and `cor_matrix_gramshell_lim` in [ProductCor](../FrozenCGMT/Cascade/ProductCor.lean).
+3. Verify the field bounds, attainment, continuity and convergence to `psiStep` for those approximations. Apply `of_pointwise` and supply the resulting proof to `cor_matrix_compact_ab`, `cor_matrix_compact_c_lim` and `cor_matrix_gramshell_lim` in [ProductCor](../GaussianComparison/Cascade/ProductCor.lean).
 
 ## Reproduce the checks
 

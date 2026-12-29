@@ -3,7 +3,7 @@
 <a id="paper-V"></a>
 # Paper V — Upper Bounds for Non-Convex Gaussian Min–Max Problems: Shared Cascades, Cavity, and the Hypercube
 
-**[Review of the revised assumptions and verification steps](paper5-scope.md).** The labelled mathematical results of Paper V are proved in `FrozenCGMT/Cascade/` under the hypotheses below. The measurable thermal-overlap theorem is `lem_skew_vanish_general`. The paper and the formalisation use the same cavity construction, with one added observation to control the gradient and Hessian terms. Each lemma of the cavity appendix is mapped below to the estimates that prove it.
+**[Review of the revised assumptions and verification steps](paper5-scope.md).** The labelled mathematical results of Paper V are proved in `GaussianComparison/Cascade/` under the hypotheses below. The measurable thermal-overlap theorem is `lem_skew_vanish_general`. The paper and the formalisation use the same cavity construction, with one added observation to control the gradient and Hessian terms. Each lemma of the cavity appendix is mapped below to the estimates that prove it.
 
 **Stronger conclusions.** `Cav.typeAllB_quad` uses the explicit `Cav.quadCap H` for every positive aspect ratio and temperature. `thm_cubelimit` includes mean-square convergence. `dgnu_tendsto_L1` gives strong $L^1$ continuity of the derivative at interior types without a uniform bound on the input paths. `thm_lowerall_k_unif` allows varying Gram matrices with uniform trace bounds.
 
@@ -14,25 +14,25 @@ all of which (together with `lem_logZ`) are now formally proved with only the st
 **Convexity hypotheses.** Lean represents `hyp:Cjoint` and `hyp:Ctype_k` by the definitions `HypCjoint` and `HypCtype`.
 The manuscript verifies the latter for all finite alphabets using Theorem 1.1 of [Boursier, Chen, Ho, Issa and Mourrat](https://arxiv.org/pdf/2610.18744v2). Lean proves the result for at most two points. The [general proof](paper5-scope.md#fixed-type-convexity) is incomplete.
 
-**Synchronization and positivity.** [`Cascade.syncPos`](../FrozenCGMT/Cascade/Positivity.lean) proves `SyncPos` by combining [Paper II’s synchronization theorem](paper2.md#synchronization) with `posFact`. The latter projects to one coordinate, applies `lem_near_pos` and tests positive semidefiniteness on the all-ones vector.
+**Synchronization and positivity.** [`Cascade.syncPos`](../GaussianComparison/Cascade/Positivity.lean) proves `SyncPos` by combining [Paper II’s synchronization theorem](paper2.md#synchronization) with `posFact`. The latter projects to one coordinate, applies `lem_near_pos` and tests positive semidefiniteness on the all-ones vector.
 
-**Convexity inputs.** [IsingConvex](../FrozenCGMT/Cascade/IsingConvex.lean) proves `bmConvFact`. [CubeLimThm](../FrozenCGMT/Cascade/CubeLimThm.lean) applies it to prove `cubeConvFact`.
+**Convexity inputs.** [IsingConvex](../GaussianComparison/Cascade/IsingConvex.lean) proves `bmConvFact`. [CubeLimThm](../GaussianComparison/Cascade/CubeLimThm.lean) applies it to prove `cubeConvFact`.
 
 | Lean | Definition | What it is | Applications |
 |---|---|---|---|
-| `CubeConvFact` | `HighT.lean` | convexity of the hypercube functional `ψ` (Chen–Issa–Mourrat, Props. 2.2, 2.4; Ho, Thm 1.8). Derived from `BMConvFact` by [`cubeConvFact`](../FrozenCGMT/Cascade/CubeLimThm.lean) using the symmetric type and scalar step paths | `thm_highT_a`, `thm_cubelimit` |
+| `CubeConvFact` | `HighT.lean` | convexity of the hypercube functional `ψ` (Chen–Issa–Mourrat, Props. 2.2, 2.4; Ho, Thm 1.8). Derived from `BMConvFact` by [`cubeConvFact`](../GaussianComparison/Cascade/CubeLimThm.lean) using the symmetric type and scalar step paths | `thm_highT_a`, `thm_cubelimit` |
 | `BMConvFact` | `Product.lean` | convexity of `g_m` for `{±1}` at every mean (Boursier–Mourrat, Prop. 6.10) | `lem_twopoint_k_cvx`, `cor_matrix_compact_two` |
 
 **Fixed-type convexity.** `Cascade.bmConvFact` proves [Boursier–Mourrat, Proposition 6.10](https://perso.ens-lyon.fr/jean-christophe.mourrat/biased.pdf) for the Ising functional at every interior mean. The finite-grid argument uses two comparisons.
 
-1. [Uniform shift](../FrozenCGMT/Cascade/IsingShift.lean). Adding a constant to all heights changes only the initial variance. A three-point determinant shows that tilted Gaussian averaging preserves convexity of the level observable in the conditional magnetization. The optimizing fields match the mean magnetizations. Single crossing at the root then orders the level averages.
-2. [Off-diagonal comparison](../FrozenCGMT/Cascade/IsingConvex.lean). Raising height $j$ decreases the level average at $i\ne j$. For $i<j$, flattening the heights through a conditioning level identifies the inverse mean with the centered optimizing field. [Convexity of the change in constrained energy](../FrozenCGMT/Cascade/IsingDual.lean) orders the spacings of these fields. [Backward induction](../FrozenCGMT/Cascade/IsingStep.lean) transfers the comparison through the Gaussian steps. [Integration around a rectangle](../FrozenCGMT/Cascade/IsingRectangle.lean) gives $i>j$, with continuity of individual levels covering ties.
+1. [Uniform shift](../GaussianComparison/Cascade/IsingShift.lean). Adding a constant to all heights changes only the initial variance. A three-point determinant shows that tilted Gaussian averaging preserves convexity of the level observable in the conditional magnetization. The optimizing fields match the mean magnetizations. Single crossing at the root then orders the level averages.
+2. [Off-diagonal comparison](../GaussianComparison/Cascade/IsingConvex.lean). Raising height $j$ decreases the level average at $i\ne j$. For $i<j$, flattening the heights through a conditioning level identifies the inverse mean with the centered optimizing field. [Convexity of the change in constrained energy](../GaussianComparison/Cascade/IsingDual.lean) orders the spacings of these fields. [Backward induction](../GaussianComparison/Cascade/IsingStep.lean) transfers the comparison through the Gaussian steps. [Integration around a rectangle](../GaussianComparison/Cascade/IsingRectangle.lean) gives $i>j$, with continuity of individual levels covering ties.
 
-**One tilted step.** [Supporting lines](../FrozenCGMT/Cascade/IsingCalls.lean) reduce the comparison of convex observables to expectations of $(m-k)_+$. At an interior minimum of their difference, [differentiation in $k$](../FrozenCGMT/Cascade/IsingTail.lean) gives equal tail probabilities. [Aligning the thresholds](../FrozenCGMT/Cascade/IsingAligned.lean) makes the density ratio monotone on one side. Equal mass on that side orders its conditional means. Equal overall means then [rule out a negative minimum](../FrozenCGMT/Cascade/IsingMinimum.lean).
+**One tilted step.** [Supporting lines](../GaussianComparison/Cascade/IsingCalls.lean) reduce the comparison of convex observables to expectations of $(m-k)_+$. At an interior minimum of their difference, [differentiation in $k$](../GaussianComparison/Cascade/IsingTail.lean) gives equal tail probabilities. [Aligning the thresholds](../GaussianComparison/Cascade/IsingAligned.lean) makes the density ratio monotone on one side. Equal mass on that side orders its conditional means. Equal overall means then [rule out a negative minimum](../GaussianComparison/Cascade/IsingMinimum.lean).
 
-**Passage to paths.** The finite-grid derivative is the weighted sum of the optimized level averages (`Ising.derivative`). Raising one height at a time in descending order and applying the uniform shift comparison orders these averages wherever the height gap is largest and positive. [Clipping the gap](../FrozenCGMT/Cascade/IsingClip.lean) and swapping profiles yields midpoint convexity. The chord test and $L^1$ approximation give the path result. The symmetric type gives `Cascade.cubeConvFact`.
+**Passage to paths.** The finite-grid derivative is the weighted sum of the optimized level averages (`Ising.derivative`). Raising one height at a time in descending order and applying the uniform shift comparison orders these averages wherever the height gap is largest and positive. [Clipping the gap](../GaussianComparison/Cascade/IsingClip.lean) and swapping profiles yields midpoint convexity. The chord test and $L^1$ approximation give the path result. The symmetric type gives `Cascade.cubeConvFact`.
 
-**State evolution.** [`Cascade.ampSEFact`](../FrozenCGMT/AMP/StateEvolution.lean) proves the full `AmpSEFact` of `CubeLim.lean`. The two applications are `lem_ampse` and `prop_ampcube`. For fixed finite memory and positive definite state covariances, the proof proceeds as follows.
+**State evolution.** [`Cascade.ampSEFact`](../GaussianComparison/AMP/StateEvolution.lean) proves the full `AmpSEFact` of `CubeLim.lean`. The two applications are `lem_ampse` and `prop_ampcube`. For fixed finite memory and positive definite state covariances, the proof proceeds as follows.
 
 1. `Factor`, `ExploreBoth` and `Coupling` construct triangular Gaussian histories and explore both directions of the matrix. The matrix and initial vector retain their prescribed joint law.
 2. `Stein`, `History` and `RowGram` compute the empirical message covariances and the two Onsager corrections. A linear right inverse for each history prefix justifies using the derivative of a Lipschitz rule almost everywhere.
@@ -125,11 +125,11 @@ The comparison covers 41 numbered results, two hypotheses and one cited fact. Th
 | `lem:cavconc` through `lem:cavcons` | The estimates are assembled from the individual bounds listed below. The tolerance coefficient precedes depth and list in `Cav.main_inc`. Only the size threshold may depend on both. The new-spin transfer in `Cav.transfer` is uniform over bounded old tests and has an additional term vanishing at fixed list. |
 | `thm:cubelimit`, `lem:ampse`, `prop:ampcube` | The cube limit includes mean square. The almost sure AMP statements index sizes by strictly increasing column count with standard Gaussian initialization independent of the matrix at each size. The expectation bound only uses `Sizes`. The number of steps is at least two as set in the scalar chain. |
 
-The new exact forms are in [PaperClaims.lean](../FrozenCGMT/Cascade/PaperClaims.lean), [ReplicaExtension.lean](../FrozenCGMT/Cascade/ReplicaExtension.lean), [NoSyncCor.lean](../FrozenCGMT/Cascade/NoSyncCor.lean), [LogConc.lean](../FrozenCGMT/Cascade/LogConc.lean), [ConcMain.lean](../FrozenCGMT/Cascade/ConcMain.lean) and [LogZ.lean](../FrozenCGMT/Cascade/LogZ.lean).
+The new exact forms are in [PaperClaims.lean](../GaussianComparison/Cascade/PaperClaims.lean), [ReplicaExtension.lean](../GaussianComparison/Cascade/ReplicaExtension.lean), [NoSyncCor.lean](../GaussianComparison/Cascade/NoSyncCor.lean), [LogConc.lean](../GaussianComparison/Cascade/LogConc.lean), [ConcMain.lean](../GaussianComparison/Cascade/ConcMain.lean) and [LogZ.lean](../GaussianComparison/Cascade/LogZ.lean).
 
 ## Claim by claim
 
-Files are in `FrozenCGMT/Cascade/`. "Uses" lists the inputs of the paper's proof within Paper V. `lem_finsync` applies `posFact` and `Static.syncFact` directly. The cavity names below are in the namespace `FrozenCGMT.Cascade.Cav`.
+Files are in `GaussianComparison/Cascade/`. "Uses" lists the inputs of the paper's proof within Paper V. `lem_finsync` applies `posFact` and `Static.syncFact` directly. The cavity names below are in the namespace `GaussianComparison.Cascade.Cav`.
 
 ### Setting and interpolation (`sec:setting`, `sec:interp`)
 
@@ -312,7 +312,7 @@ of `ℬ` in `A`, and the parallelogram identity for `|·|²`). `amin` is continu
 compact (`amin_contOn`, Mathlib's `continuous_of_isClosed_graph`). `follow_R_gen` is `approx_follow_R` for any admissible
 outer velocity field, with a step size `N` that does not depend on the field. The nodes of the scheme are continuous in
 `B_end` (`node_contOn`), so `B_end ↦ B̄` (`PhiE`) is a continuous self-map of `𝒦_B`. It has a fixed point by
-`FrozenCGMT.Brouwer.brouwer_convex` (`Topology/BrouwerConvex.lean`: compact convex sets in a finite-dimensional normed
+`GaussianComparison.Brouwer.brouwer_convex` (`Topology/BrouwerConvex.lean`: compact convex sets in a finite-dimensional normed
 space, from the closed-ball theorem `brouwer` of `Topology/Brouwer.lean` via the metric projection `cproj` and
 `toEuclidean`). The closing step uses that `ℬ(A', ·)` is linear for each fixed `A'`, instead of the paper's concavity of
 `m_η` (the two are equivalent). Then `κ, η → 0`.
@@ -467,4 +467,4 @@ the truncation `v ≤ c + min((v − c)_+, M) + v²/M`.
 
 ### Relaxed hypotheses
 
-`averaged_path` requires one sequence with vanishing errors and a nonpositive scaled limsup. `kernel_nonpos_iff` gives the pointwise test. `sum_on_support` restricts the positive-temperature sum. [NearType](../FrozenCGMT/Cascade/NearType.lean) gives the near-infimum upper witness, defect and temperature-sequence arguments. `compact_net_sequence` needs only convergence of the net ground states. The [Jensen proof](../FrozenCGMT/Cascade/Jensen.lean) uses a lifted continuous mixture, charging the defect once. [HJC11](../FrozenCGMT/Cascade/HJC11.lean) proves that a Lipschitz gradient and the matrix gradient constraint imply the global Lipschitz and quadratic support conditions. [HJSmooth](../FrozenCGMT/Cascade/HJSmooth.lean) retains the temperature range of (a). Part (b) retains its own regularity conditions.
+`averaged_path` requires one sequence with vanishing errors and a nonpositive scaled limsup. `kernel_nonpos_iff` gives the pointwise test. `sum_on_support` restricts the positive-temperature sum. [NearType](../GaussianComparison/Cascade/NearType.lean) gives the near-infimum upper witness, defect and temperature-sequence arguments. `compact_net_sequence` needs only convergence of the net ground states. The [Jensen proof](../GaussianComparison/Cascade/Jensen.lean) uses a lifted continuous mixture, charging the defect once. [HJC11](../GaussianComparison/Cascade/HJC11.lean) proves that a Lipschitz gradient and the matrix gradient constraint imply the global Lipschitz and quadratic support conditions. [HJSmooth](../GaussianComparison/Cascade/HJSmooth.lean) retains the temperature range of (a). Part (b) retains its own regularity conditions.

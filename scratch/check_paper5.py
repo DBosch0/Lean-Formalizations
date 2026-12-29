@@ -42,7 +42,7 @@ checked = set()
 
 
 def check(name):
-    matches = {f"FrozenCGMT.Cascade.{prefix}{name}" for prefix in ("", "Cav.")} & audited
+    matches = {f"GaussianComparison.Cascade.{prefix}{name}" for prefix in ("", "Cav.")} & audited
     require(len(matches) == 1, f"Missing or ambiguous axiom report for {name}")
     checked.update(matches)
 
@@ -73,7 +73,7 @@ for kind, label, declaration, source in [
 ]:
     require(label in mapped and re.search(r"\\begin\{" + kind + r"\}.*\\label\{" + label + r"\}", tex),
             f"Missing {label}")
-    require("def " + declaration + " " in Path(f"FrozenCGMT/Cascade/{source}.lean").read_text(),
+    require("def " + declaration + " " in Path(f"GaussianComparison/Cascade/{source}.lean").read_text(),
             f"Missing definition {declaration}")
 require("fact:sync" in mapped and r"\label{fact:sync}" in tex, "Missing synchronisation fact")
 for name in """

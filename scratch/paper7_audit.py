@@ -16,12 +16,12 @@ labels = re.findall(r"\\begin\{(?:theorem|lemma|proposition|corollary)\}[^\n]*?\
 rows = re.findall(r"^\| [\dA-Z]+\.\d+ \| ([^ ]+) \|", inventory.split("## Statement inventory", 1)[1], re.M)
 assert len(labels) == len(re.findall(r"\\begin\{(?:theorem|lemma|proposition|corollary)\}", paper))
 assert labels == rows and len(labels) == len(set(labels)), (labels, rows)
-root = (base / "FrozenCGMT.lean").read_text().splitlines()
-directory = base / "FrozenCGMT/Attention"
+root = (base / "GaussianComparison.lean").read_text().splitlines()
+directory = base / "GaussianComparison/Attention"
 files = sorted(directory.glob("Shortcut*.lean")) + [directory / "Proportional.lean"]
 names = set()
 for path in files:
-    assert root.count("import FrozenCGMT.Attention." + path.stem) == 1, path
+    assert root.count("import GaussianComparison.Attention." + path.stem) == 1, path
     src = path.read_text()
     assert not re.search(r"\b(sorry|admit|axiom|native_decide)\b", src), path
     namespaces = []
@@ -36,7 +36,7 @@ for path in files:
             names.add(name)
 audit = (base / "scratch/Axioms.lean").read_text()
 printed = re.findall(r"^#print axioms (\S+)", audit, re.M)
-subset = [x for x in printed if x.startswith(("FrozenCGMT.Attention.Shortcut.", "FrozenCGMT.Attention.Proportional."))]
+subset = [x for x in printed if x.startswith(("GaussianComparison.Attention.Shortcut.", "GaussianComparison.Attention.Proportional."))]
 assert names == set(subset) and len(names) == len(subset), names.symmetric_difference(subset)
 log = Path(sys.argv[1]).read_text()
 assert "sorryAx" not in log and "error:" not in log

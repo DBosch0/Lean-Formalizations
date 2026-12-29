@@ -6,17 +6,17 @@ The [statement inventory](statement-index.md) tracks the manuscript labels. The 
 
 | Paper | Relaxations proved in Lean | Where the qualifications still matter |
 |---|---|---|
-| I | [Centered rows](../FrozenCGMT/General/Offset.lean), [quadratic empirical tests](../FrozenCGMT/W2/ConvGood.lean), [joint tagged tests](../FrozenCGMT/W2/JointQuadratic.lean), [tagged masks](../FrozenCGMT/MSR/TaggedMasks.lean) and [contraction along the orbit](../FrozenCGMT/MSR/Orbit.lean). | Fixed labels need the joint pattern limit. Contraction alone gives no strict minimum. |
-| II | [Shell crossing](../FrozenCGMT/Static/ShellCrossing.lean), [density ratios](../FrozenCGMT/Static/ThinRatio.lean), [second moments](../FrozenCGMT/Static/SkewLaw.lean), [averaged basin bounds](../FrozenCGMT/Static/BasinAverage.lean) and [semidefinite self-overlaps](../FrozenCGMT/Static/SingularGG.lean). | The crossing theorem still requires separation. The array argument still uses GG identities. |
-| III | [Attainment](../FrozenCGMT/Limit/Cube.lean), [second moments](../FrozenCGMT/Limit/SecMom.lean), [spectral ratio](../FrozenCGMT/Limit/CorSpectral.lean), [integrated sign](../FrozenCGMT/Limit/Transport.lean), [exact boundary test](../FrozenCGMT/Limit/Level.lean), [entropy](../FrozenCGMT/Limit/HierAdUp.lean) and [adaptive bounds](../FrozenCGMT/Limit/AdaptiveOpt.lean). | The optimal spectral comparison does not imply a covariance sign. The characteristic is conditional on the landscape. |
-| IV | [Value bounds](../FrozenCGMT/Attention/LimitThm.lean), [compact projected set and localisation](../FrozenCGMT/Attention/Projected.lean) and [jump obstruction](../FrozenCGMT/Attention/Jump.lean). | Equality of the value bounds remains conditional. Projected uniqueness is needed only for a single overlap pair. |
-| V | [Averaged transport](../FrozenCGMT/Cascade/AveragePath.lean), [kernel and support](../FrozenCGMT/Cascade/Support.lean), [Jensen defect](../FrozenCGMT/Cascade/Jensen.lean), [near-optimal types and temperature sequences](../FrozenCGMT/Cascade/NearType.lean), [compact nets](../FrozenCGMT/Cascade/StatBound.lean) and [smoothing](../FrozenCGMT/Cascade/HJSmooth.lean) with the [Lipschitz-gradient reduction](../FrozenCGMT/Cascade/HJC11.lean). | Witnesses must bound the actual fixed-type limsup. The smoothed extension concerns part (a). Zero weights can change the ground state. |
+| I | [Centered rows](../GaussianComparison/General/Offset.lean), [quadratic empirical tests](../GaussianComparison/W2/ConvGood.lean), [joint tagged tests](../GaussianComparison/W2/JointQuadratic.lean), [tagged masks](../GaussianComparison/MSR/TaggedMasks.lean) and [contraction along the orbit](../GaussianComparison/MSR/Orbit.lean). | Fixed labels need the joint pattern limit. Contraction alone gives no strict minimum. |
+| II | [Shell crossing](../GaussianComparison/Static/ShellCrossing.lean), [density ratios](../GaussianComparison/Static/ThinRatio.lean), [second moments](../GaussianComparison/Static/SkewLaw.lean), [averaged basin bounds](../GaussianComparison/Static/BasinAverage.lean) and [semidefinite self-overlaps](../GaussianComparison/Static/SingularGG.lean). | The crossing theorem still requires separation. The array argument still uses GG identities. |
+| III | [Attainment](../GaussianComparison/Limit/Cube.lean), [second moments](../GaussianComparison/Limit/SecMom.lean), [spectral ratio](../GaussianComparison/Limit/CorSpectral.lean), [integrated sign](../GaussianComparison/Limit/Transport.lean), [exact boundary test](../GaussianComparison/Limit/Level.lean), [entropy](../GaussianComparison/Limit/HierAdUp.lean) and [adaptive bounds](../GaussianComparison/Limit/AdaptiveOpt.lean). | The optimal spectral comparison does not imply a covariance sign. The characteristic is conditional on the landscape. |
+| IV | [Value bounds](../GaussianComparison/Attention/LimitThm.lean), [compact projected set and localisation](../GaussianComparison/Attention/Projected.lean) and [jump obstruction](../GaussianComparison/Attention/Jump.lean). | Equality of the value bounds remains conditional. Projected uniqueness is needed only for a single overlap pair. |
+| V | [Averaged transport](../GaussianComparison/Cascade/AveragePath.lean), [kernel and support](../GaussianComparison/Cascade/Support.lean), [Jensen defect](../GaussianComparison/Cascade/Jensen.lean), [near-optimal types and temperature sequences](../GaussianComparison/Cascade/NearType.lean), [compact nets](../GaussianComparison/Cascade/StatBound.lean) and [smoothing](../GaussianComparison/Cascade/HJSmooth.lean) with the [Lipschitz-gradient reduction](../GaussianComparison/Cascade/HJC11.lean). | Witnesses must bound the actual fixed-type limsup. The smoothed extension concerns part (a). Zero weights can change the ground state. |
 
 ## I · Dynamics
 
 ### Proved — quadratic growth in propagation of chaos
 
-[Empirical law and chaos](https://raw.githubusercontent.com/DBosch0/Papers/main/paper1/paper1_dynamics.pdf#page=21) · [Lean joint chaos](../FrozenCGMT/W2/JointQuadratic.lean)
+[Empirical law and chaos](https://raw.githubusercontent.com/DBosch0/Papers/main/paper1/paper1_dynamics.pdf#page=21) · [Lean joint chaos](../GaussianComparison/W2/JointQuadratic.lean)
 
 Allow any Borel test continuous almost everywhere for the limiting product law with
 $|\varphi(z)|\le C(1+\sum_i |z_i|^2)$, including the row inputs. This includes the missing exponent 2 in the chaos corollary and combines the two test classes in the qualitative empirical theorem.
@@ -25,7 +25,7 @@ Indeed the empirical theorem applied to the continuous squared norm gives conver
 
 ### Proved — less symmetry for masked SGD
 
-[Mask assumptions and SGD](https://raw.githubusercontent.com/DBosch0/Papers/main/paper1/paper1_dynamics.pdf#page=31) · [Lean](../FrozenCGMT/MSR/TaggedMasks.lean)
+[Mask assumptions and SGD](https://raw.githubusercontent.com/DBosch0/Papers/main/paper1/paper1_dynamics.pdf#page=31) · [Lean](../GaussianComparison/MSR/TaggedMasks.lean)
 
 For an ordered list of $m$ fixed distinct features it suffices that their **patterns** converge jointly to the product of the limiting feature pattern law. Keep convergence of both frequency vectors in probability to deterministic laws, and independence of masks from design and inputs. This condition is also necessary when the conclusion retains the patterns.
 
@@ -42,7 +42,7 @@ Condition on all masks. Permutations within each feature pattern class preserve 
 
 ### Proved — remove full covariance rank from the crossing and spacing formulas
 
-[Shell assumptions](https://raw.githubusercontent.com/DBosch0/Papers/main/paper2/paper2_static.pdf#page=6) · [Crossing](https://raw.githubusercontent.com/DBosch0/Papers/main/paper2/paper2_static.pdf#page=17) · [Jitter identity](https://raw.githubusercontent.com/DBosch0/Papers/main/paper2/paper2_static.pdf#page=17) · [Lean crossing](../FrozenCGMT/Static/ShellCrossing.lean)
+[Shell assumptions](https://raw.githubusercontent.com/DBosch0/Papers/main/paper2/paper2_static.pdf#page=6) · [Crossing](https://raw.githubusercontent.com/DBosch0/Papers/main/paper2/paper2_static.pdf#page=17) · [Jitter identity](https://raw.githubusercontent.com/DBosch0/Papers/main/paper2/paper2_static.pdf#page=17) · [Lean crossing](../GaussianComparison/Static/ShellCrossing.lean)
 
 For ordinary finite sets of distinct coupled matrices on the stated positive definite shells, **no additional nondegeneracy assumption is needed**. With extra local labels, require distinct Gaussian coefficient vectors for distinct points. This handles arbitrarily large finite nets. Here is a proof that avoids a density for the whole field.
 
@@ -52,11 +52,11 @@ $$G-\frac{d\cdot G}{\|d\|^2}d+\frac{u-f_y+f_x}{\|d\|^2}d,\qquad d=v_y-v_x.$$
 The component along $d$ is then fixed and the independent orthogonal component is unchanged. For jitter use the same formula in enlarged dimension with vectors $(v_x,\eta e_x)$. All comparisons defining the event have boundaries only at a third point tying the specified height when $(u,\eta)=(0,0)$. Hence by bounded convergence $b_\eta(u)\to b_0(0)$ jointly as $(u,\eta)\to(0,0)$ from $u>0$. The one-dimensional normal density $p_{D,\eta}(u)$ is continuous there too.
 3. Each ordered spacing contribution divided by $h$ is the average over $0<u<h$ of $p_{D,\eta}(u)b_\eta(u)$. Consequently its jittered right density tends to its unjittered right density. Both are dominated by $(2\pi)^{-1/2}/\|v_y-v_x\|$, at most a pair-dependent constant times $(1-t)^{-1/2}$ by the auxiliary blocks. This bound is independent of the landscape and jitter. Sum finitely many terms with weights $\Pi(x,y)$ or 1, integrate over landscape and time, and send jitter to zero in the existing identity. This proves the weighted identity and the spacing bound. Use the weighted density directly wherever the unweighted density vanishes.
 
-Duplicated coupled indices with identical offsets can have a permanent tie. The unqualified unique-winner formulation cannot cover them. The argument concerns each finite size, without a uniform bound as the net grows. For general coefficient arrays see the equal-norm and separation hypotheses of [RankFree](../FrozenCGMT/Static/RankFree.lean).
+Duplicated coupled indices with identical offsets can have a permanent tie. The unqualified unique-winner formulation cannot cover them. The argument concerns each finite size, without a uniform bound as the net grows. For general coefficient arrays see the equal-norm and separation hypotheses of [RankFree](../GaussianComparison/Static/RankFree.lean).
 
 ### Proved — integrated basin estimates and general measures
 
-[Skew decomposition and basin corollary](https://raw.githubusercontent.com/DBosch0/Papers/main/paper2/paper2_static.pdf#page=15) · [Lean](../FrozenCGMT/Static/SkewLaw.lean)
+[Skew decomposition and basin corollary](https://raw.githubusercontent.com/DBosch0/Papers/main/paper2/paper2_static.pdf#page=15) · [Lean](../GaussianComparison/Static/SkewLaw.lean)
 
 Finite support can be replaced by finite second moments of both matrices. Every monomial after expanding the skew product contains one left and one right entry per independent replica, integrable by Cauchy–Schwarz. The covariance algebra is unchanged. Write $M$ for joint averaging over time and disorder. The same basin conclusion follows from just
 $$M\sqrt{\mathrm{Var}_\nu A_L\,\mathrm{Var}_\nu A_R}\le c/(\beta m),\qquad
@@ -65,7 +65,7 @@ Integrate the lemma directly. Separate average variance bounds suffice for the f
 
 ### Proved — singular self-overlaps for array symmetry and synchronization
 
-[Matrix symmetry](https://raw.githubusercontent.com/DBosch0/Papers/main/paper2/paper2_static.pdf#page=21) · [Scalar synchronization](https://raw.githubusercontent.com/DBosch0/Papers/main/paper2/paper2_static.pdf#page=46) · [Paper V positivity](https://raw.githubusercontent.com/DBosch0/Papers/main/paper5/paper5.pdf#page=10) · [Lean synchronization](../FrozenCGMT/Static/Synchronization.lean)
+[Matrix symmetry](https://raw.githubusercontent.com/DBosch0/Papers/main/paper2/paper2_static.pdf#page=21) · [Scalar synchronization](https://raw.githubusercontent.com/DBosch0/Papers/main/paper2/paper2_static.pdf#page=46) · [Paper V positivity](https://raw.githubusercontent.com/DBosch0/Papers/main/paper5/paper5.pdf#page=10) · [Lean synchronization](../GaussianComparison/Static/Synchronization.lean)
 
 Positive semidefinite $Q$ suffices for the matrix symmetry theorem. Add $I_k$ to every diagonal block and leave off-diagonal blocks unchanged. This preserves exchangeability and the GG identities because the special test sees only off-diagonal blocks and the remaining test can absorb a deterministic diagonal shift. The modified array is still a limit of shell Gram arrays. For each approximant stack $R/\sqrt p$ above an independent uniformly selected one of $m$ disjoint coordinate copies of the $k$-frame $I_k$, then scale by $\sqrt{p+mk}$. Its normalised self-overlap is $Q+I_k$. For any fixed finite number of replicas the probability of a collision tends to zero as $m\to\infty$. Thus apply the existing theorem once at $Q+I_k$ and read off symmetry of the unchanged off-diagonal blocks. This avoids changing coordinates in the entrywise-power tests. It does not assert that every other shell theorem extends automatically.
 
@@ -75,7 +75,7 @@ In the scalar facts a zero diagonal forces the entire component to vanish by the
 
 ### Proved — the lifted hypercube maximum exists for every $\alpha>0$
 
-[Lift definition](https://raw.githubusercontent.com/DBosch0/Papers/main/paper3/paper3.pdf#page=32) · [Critical value](https://raw.githubusercontent.com/DBosch0/Papers/main/paper3/paper3.pdf#page=33) · [Lean](../FrozenCGMT/Limit/Cube.lean#L2701)
+[Lift definition](https://raw.githubusercontent.com/DBosch0/Papers/main/paper3/paper3.pdf#page=32) · [Critical value](https://raw.githubusercontent.com/DBosch0/Papers/main/paper3/paper3.pdf#page=33) · [Lean](../GaussianComparison/Limit/Cube.lean#L2701)
 
 The positive maximizer exists without an attainment hypothesis. Put $z=\kappa\sqrt\alpha$. From $x_\kappa^2+\kappa x_\kappa=1$,
 $$\ell(\kappa)=x_\kappa/2-\log(x_\kappa)/\kappa-\log(2\Phi(z))/(\alpha\kappa).$$
@@ -93,7 +93,7 @@ Hence it suffices to have $x_j\downarrow x_q$ with $\lim_{j\to\infty}\limsup_n[-
 
 ### Proved — exact scalar characteristic criterion
 
-[Speed bounds and characteristic](https://raw.githubusercontent.com/DBosch0/Papers/main/paper3/paper3.pdf#page=38) · [Lean](../FrozenCGMT/Limit/Level.lean)
+[Speed bounds and characteristic](https://raw.githubusercontent.com/DBosch0/Papers/main/paper3/paper3.pdf#page=38) · [Lean](../GaussianComparison/Limit/Level.lean)
 
 Replace positivity throughout the rectangle by
 $$F(t,0)\ge F(1,0)\quad(0\le t\le1),\qquad\text{equivalently}\qquad
@@ -102,7 +102,7 @@ This is necessary and sufficient for the stated characteristic in the strip. Ind
 
 ### Proved — adaptive entropy and the optimal bound
 
-[Adaptive corollary](https://raw.githubusercontent.com/DBosch0/Papers/main/paper3/paper3.pdf#page=97) · [Lean entropy estimate](../FrozenCGMT/Limit/HierAdUp.lean#L700)
+[Adaptive corollary](https://raw.githubusercontent.com/DBosch0/Papers/main/paper3/paper3.pdf#page=97) · [Lean entropy estimate](../GaussianComparison/Limit/HierAdUp.lean#L700)
 
 * The leaf error after normalisation is $\log|N_{\delta_n}|/(n\beta_n)\le\log(3/\delta_n)/\beta_n$. Require this to vanish. For fixed mesh $\beta_n\to\infty$ suffices. Keep admissibility, path measurability and the other endpoint conditions. The Lean theorem allows converging meshes with the normalised condition.
 * To discard the covariance correction at fixed tilts it suffices to have admissible pairs $(\lambda_j,\delta_j)\to(\kappa,0)$ for which the positive part of the size-limsup of the integrated covariance tends to zero. Apply the corollary for each pair first. No uniformity over all small parameters is needed.
@@ -114,7 +114,7 @@ Take the infimum over tilts. This uses the spectral solution and does not prove 
 
 ### Proved — remove stationarity from the value implication
 
-[Potential](https://raw.githubusercontent.com/DBosch0/Papers/main/paper4/paper4.pdf#page=8) · [Achievability and limit](https://raw.githubusercontent.com/DBosch0/Papers/main/paper4/paper4.pdf#page=16) · [Lean assumptions](../FrozenCGMT/Attention/Limit.lean#L42) · [Lean achievability](../FrozenCGMT/Attention/SEFixed.lean#L449)
+[Potential](https://raw.githubusercontent.com/DBosch0/Papers/main/paper4/paper4.pdf#page=8) · [Achievability and limit](https://raw.githubusercontent.com/DBosch0/Papers/main/paper4/paper4.pdf#page=16) · [Lean assumptions](../GaussianComparison/Attention/Limit.lean#L42) · [Lean achievability](../GaussianComparison/Attention/SEFixed.lean#L449)
 
 Keep the positive two-time limit and schedule in the achievability proposition. Let $U$ be the resulting expected proximal loss plus ridge, $Q=Q_w$ and $\Lambda=1/(2\tau)$. The proposition gives $\mathbb E\|\hat h-w\|^2=Q/\alpha$. Thus for every $\beta$
 $$\Phi(\beta,\Lambda,Q)=U+\frac{(\beta-\Lambda\sqrt{2Q/\alpha})^2}{2\Lambda}.$$
@@ -124,7 +124,7 @@ A second sufficient condition is $\inf U_{\rm amp}=e_*$ over the [finite schedul
 
 ### Proved — localisation to the projected minimiser set
 
-[Theorem and proof](https://raw.githubusercontent.com/DBosch0/Papers/main/paper4/paper4.pdf#page=16) · [Lean](../FrozenCGMT/Attention/LimitThm.lean#L151)
+[Theorem and proof](https://raw.githubusercontent.com/DBosch0/Papers/main/paper4/paper4.pdf#page=16) · [Lean](../GaussianComparison/Attention/LimitThm.lean#L151)
 
 Let $D$ be the projection of all global minimisers of $e$ to $(|\theta'|,|m|)$. Lower semicontinuity and the ridge coercivity used in the paper give existence and compactness directly. Outside any open neighbourhood of $D$ the constrained infimum exceeds $e_*$ by a positive gap (or the complement is empty). Apply the closed-set lower bound with half that gap. This localises every configuration below $e_*+\eta$ without either named hypothesis. To include empirical minimisers one still needs an upper bound below the excluded infimum. For the original single-point conclusion only $D$ being a singleton is needed. Uniqueness of $Q_w$ and branch equality are unnecessary. For phase identification it suffices that all projected minimisers lie on the winning branch, with any required nonzero overlap. A strict comparison of the two branch values alone does not exclude a mixed minimiser.
 
@@ -134,7 +134,7 @@ The [jump obstruction](https://raw.githubusercontent.com/DBosch0/Papers/main/pap
 
 ### Proved — a quantitative replacement for outer convexity, including coupled landscapes
 
-[Bounds from concentration](https://raw.githubusercontent.com/DBosch0/Papers/main/paper5/paper5.pdf#page=13) · [Lean](../FrozenCGMT/Cascade/Jensen.lean#L123)
+[Bounds from concentration](https://raw.githubusercontent.com/DBosch0/Papers/main/paper5/paper5.pdf#page=13) · [Lean](../GaussianComparison/Cascade/Jensen.lean#L123)
 
 Write $T(A,E)=T[A,E]$ for the paper's joint term at fixed depth. Let $J$ be the supremum of
 $$T\left(\sum_i w_i A_i,E\right)-\sum_i w_i T(A_i,E)$$
@@ -146,7 +146,7 @@ The manuscript and Lean use a continuous mixture of near-minimisers. For each pa
 
 ### Proved — fixed-type convexity only near the variational infimum
 
-[All-temperature theorem](https://raw.githubusercontent.com/DBosch0/Papers/main/paper5/paper5.pdf#page=20) · [Fixed-type hypothesis](https://raw.githubusercontent.com/DBosch0/Papers/main/paper5/paper5.pdf#page=21) · [Product corollary](https://raw.githubusercontent.com/DBosch0/Papers/main/paper5/paper5.pdf#page=22) · [Lean](../FrozenCGMT/Cascade/NearType.lean#L23)
+[All-temperature theorem](https://raw.githubusercontent.com/DBosch0/Papers/main/paper5/paper5.pdf#page=20) · [Fixed-type hypothesis](https://raw.githubusercontent.com/DBosch0/Papers/main/paper5/paper5.pdf#page=21) · [Product corollary](https://raw.githubusercontent.com/DBosch0/Papers/main/paper5/paper5.pdf#page=22) · [Lean](../GaussianComparison/Cascade/NearType.lean#L23)
 
 For a fixed temperature and continuous type cost $G$ (possibly zero), set $L=\inf_\nu(\mathcal S^\nu+G(\nu)/\alpha)$. It suffices to find interior types $\nu_j$ approaching this **value** and witnesses $(A_j,B_j)$ of the theorem's stationary upper bound at those types with finite defects
 $$d_j=\mathcal P^{\nu_j}(A_j,B_j)-\inf_A\mathcal P^{\nu_j}(A,B_j)\longrightarrow0.$$

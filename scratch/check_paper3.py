@@ -61,7 +61,7 @@ for label, row in zip(keys, rows):
     for short in names:
         if label == "def:c" and short in {"wta", "cta"}:
             continue
-        hits = {name for name, _ in reports if name.startswith(("FrozenCGMT.Limit.", "FrozenCGMT.Cascade."))
+        hits = {name for name, _ in reports if name.startswith(("GaussianComparison.Limit.", "GaussianComparison.Cascade."))
                 and name.endswith("." + short)}
         require(len(hits) == 1, f"{label} needs a unique audited declaration for {short}, found {hits}")
         proofs.extend(hits)
@@ -72,13 +72,13 @@ for label, row in zip(keys, rows):
 # conclusions explicitly, and require reports for all public supporting lemmas.
 supplement = set()
 for module in "Trunc Limit Value Pressure Row Spin Saddle Exist".split():
-    source = Path(f"FrozenCGMT/Limit/Perc{module}.lean").read_text()
-    supplement.update("FrozenCGMT.Limit.Perc." + name for name in
+    source = Path(f"GaussianComparison/Limit/Perc{module}.lean").read_text()
+    supplement.update("GaussianComparison.Limit.Perc." + name for name in
                       re.findall(r"^(?:theorem|lemma) (\S+)", source, re.M))
 for short in ("truncation", "tail_zero", "soft_error", "ground_limit", "value_limit",
               "bounded_to_value", "row_convex", "existsUnique_saddle", "Saddle.unique",
               "Saddle.minimum", "Saddle.value", "Saddle.threshold"):
-    require("FrozenCGMT.Limit.Perc." + short in supplement, f"Missing perceptron proof {short}")
+    require("GaussianComparison.Limit.Perc." + short in supplement, f"Missing perceptron proof {short}")
 missing = supplement - {name for name, _ in reports}
 require(not missing, f"Unaudited perceptron proofs {missing}")
 print(f"{len(labels)} labels, {len(checked)} mapped declarations, "

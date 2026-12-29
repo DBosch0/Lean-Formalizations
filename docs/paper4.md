@@ -3,10 +3,10 @@
 <a id="paper-IV"></a>
 # Paper IV — Positional and Semantic Learning in Dot-Product Attention: Gaussian Comparison Bounds for the Empirical Risk
 
-**Status: complete.** Every rigorous claim of `paper4.tex` is stated and proved in Lean, in `FrozenCGMT/Attention/`, with no
+**Status: complete.** Every rigorous claim of `paper4.tex` is stated and proved in Lean, in `GaussianComparison/Attention/`, with no
 `sorry` and no custom axiom. `lem_offshell_u` and `thm_lbk` use the proved weighted comparison in `Static/Separated`. `scratch/Axioms.lean` lists every claim.
 
-**Labels.** Part (a) of `thm:limit` follows from `HypConv` or finite-schedule sharpness. The value witness need not be stationary or be at the projected minimiser. Part (b) uses [Projected](../FrozenCGMT/Attention/Projected.lean) for the entire compact projected set and `ProjectedUnique` for the single-pair conclusion. Part (c) uses `HypBranch` and a matching empirical upper bound. The jump test for failure of `HypConv` must hold for every pair satisfying the value bound at the specified overlaps and variance. Computations at individual optima cannot establish this premise.
+**Labels.** Part (a) of `thm:limit` follows from `HypConv` or finite-schedule sharpness. The value witness need not be stationary or be at the projected minimiser. Part (b) uses [Projected](../GaussianComparison/Attention/Projected.lean) for the entire compact projected set and `ProjectedUnique` for the single-pair conclusion. Part (c) uses `HypBranch` and a matching empirical upper bound. The jump test for failure of `HypConv` must hold for every pair satisfying the value bound at the specified overlaps and variance. Computations at individual optima cannot establish this premise.
 
 **Scope of the reduction.** `lem_gram` uses sizes alone. The rotation lemmas express uniformity by joint-law invariance under measurable stabilizer rotations. Normalize a residual only on the nonzero or full-rank event. For frames use the inverse formula on the event that the input Gram matrix is invertible.
 
@@ -39,17 +39,17 @@ evaluation of its hypotheses, the values of `δ` in `cor:localise`, and the tabl
 - *The Marchenko–Pastur law with ratio `γ`* (`mpRatio`). It is given by its density plus an atom `(1 − 1/γ)₊` at
   `0`.
 
-- *State evolution* (`prop:ampub`, `prop:amp`). [SEUnique](../FrozenCGMT/Attention/SEUnique.lean) proves existence and uniqueness at every finite horizon for both `IsSE` and `IsSEk` with bounded measurable maps, including singular covariances. The law of `(z, P)` is `seLaw`: `z` standard on `ℝ⁴`, and, independently,
+- *State evolution* (`prop:ampub`, `prop:amp`). [SEUnique](../GaussianComparison/Attention/SEUnique.lean) proves existence and uniqueness at every finite horizon for both `IsSE` and `IsSEk` with bounded measurable maps, including singular covariances. The law of `(z, P)` is `seLaw`: `z` standard on `ℝ⁴`, and, independently,
   the two coordinates of `(P⁰,…,P^T)` are i.i.d. `N(0, K)` (Mathlib's `multivariateGaussian`). The infinite recursion
   of `prop:amp` is `K : ℕ → ℕ → ℝ` whose restriction to every `{0,…,T}²` satisfies `IsSE`.
 - *Output maps.* The optimised set `UampSet` uses all bounded jointly measurable maps. `AdmOut` also asks for a uniform Lipschitz bound in the first argument.
   `softProx_adm` is `lem:softprox` (the smoothed maps are admissible). The Lipschitz condition is not needed:
   `prop_ampub_bdd` and `prop_ampubk_bdd` hold for measurable bounded maps, which is what the paper now states.
-- *Proximal maps* (`lem:se-fixed`, `prop:amp`). [ProxSelect](../FrozenCGMT/Attention/ProxSelect.lean) constructs the measurable selector required by `lem_se_fixed` in `proxSel_exists`. `Φ(β,Λ,Q)` is `PhiFn`, and stationarity is
+- *Proximal maps* (`lem:se-fixed`, `prop:amp`). [ProxSelect](../GaussianComparison/Attention/ProxSelect.lean) constructs the measurable selector required by `lem_se_fixed` in `proxSel_exists`. `Φ(β,Λ,Q)` is `PhiFn`, and stationarity is
   `HasFDerivAt Φ 0`.
 - *`lem:offshell-u`.* The outer variable is a pair `(R, u)` in a compact subset of `ℝ^{p×k} × ℝ^m`, with `m ≤ Cn`,
   `|u| ≤ C√n`; `f` is continuous with modulus `ϖ` in `d + |Δu|/√n` (`ModContU`). The statement mirrors Paper II's
-  `thm_offshell` (`Static/Separated.lean`), with normalisation by `n` instead of `N` (equivalent, `n/p → α`). [ExactShell](../FrozenCGMT/Attention/ExactShell.lean) proves the exact inner-shell consequence as `exact_shell_u`.
+  `thm_offshell` (`Static/Separated.lean`), with normalisation by `n` instead of `N` (equivalent, `n/p → α`). [ExactShell](../GaussianComparison/Attention/ExactShell.lean) proves the exact inner-shell consequence as `exact_shell_u`.
 - *`lem:se-fixed`.* The GAMP form of the second equation holds when `κτ ≠ 1`. At `κτ = 1`, `τ_r` is infinite. The paper now
   states this condition.
 - *`k` columns* (`GenModel`). `L` tokens, `k` trainable and `k*` teacher columns, `s` fixed directions, loss
