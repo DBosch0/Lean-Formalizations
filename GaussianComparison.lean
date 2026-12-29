@@ -1245,3 +1245,5 @@ import GaussianComparison.Cascade.FixedSingleton
 import GaussianComparison.Cascade.FixedLawFields
 import GaussianComparison.Cascade.LeafCorrection
 import GaussianComparison.Cascade.FixedLawGaussian
+import GaussianComparison.Quant.Terminal
+import GaussianComparison.Quant.FreeSpace

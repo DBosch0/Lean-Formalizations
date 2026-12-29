@@ -3,7 +3,7 @@
 <a id="paper-V"></a>
 # Paper V — Upper Bounds for Non-Convex Gaussian Min–Max Problems: Shared Cascades, Cavity, and the Hypercube
 
-**[Review of the revised assumptions and verification steps](paper5-scope.md).** The labelled mathematical results of Paper V are proved in `GaussianComparison/Cascade/` under the hypotheses below. The measurable thermal-overlap theorem is `lem_skew_vanish_general`. The paper and the formalisation use the same cavity construction, with one added observation to control the gradient and Hessian terms. Each lemma of the cavity appendix is mapped below to the estimates that prove it.
+**Status.** The labelled mathematical results of Paper V are proved in `GaussianComparison/Cascade/` under the hypotheses below. The measurable thermal-overlap theorem is `lem_skew_vanish_general`. The paper and the formalisation use the same cavity construction, with one added observation to control the gradient and Hessian terms. Each lemma of the cavity appendix is mapped below to the estimates that prove it.
 
 **Stronger conclusions.** `Cav.typeAllB_quad` uses the explicit `Cav.quadCap H` for every positive aspect ratio and temperature. `thm_cubelimit` includes mean-square convergence. `dgnu_tendsto_L1` gives strong $L^1$ continuity of the derivative at interior types without a uniform bound on the input paths. `thm_lowerall_k_unif` allows varying Gram matrices with uniform trace bounds.
 
@@ -12,7 +12,7 @@ below). That these agree with averages over a genuine Ruelle cascade is `ruelle_
 all of which (together with `lem_logZ`) are now formally proved with only the standard axioms.
 
 **Convexity hypotheses.** Lean represents `hyp:Cjoint` and `hyp:Ctype_k` by the definitions `HypCjoint` and `HypCtype`.
-The manuscript verifies the latter for all finite alphabets using Theorem 1.1 of [Boursier, Chen, Ho, Issa and Mourrat](https://arxiv.org/pdf/2610.18744v2). Lean proves the result for at most two points. The [general proof](paper5-scope.md#fixed-type-convexity) is incomplete.
+The manuscript verifies the latter for all finite alphabets using Theorem 1.1 of [Boursier, Chen, Ho, Issa and Mourrat](https://arxiv.org/pdf/2610.18744v2). Lean proves the result for at most two points. For larger alphabets, `HypCtype` remains a hypothesis. The missing steps include the weighted inequality for the cascade and the finite approximation of its pressure.
 
 **Synchronization and positivity.** [`Cascade.syncPos`](../GaussianComparison/Cascade/Positivity.lean) proves `SyncPos` by combining [Paper II’s synchronization theorem](paper2.md#synchronization) with `posFact`. The latter projects to one coordinate, applies `lem_near_pos` and tests positive semidefiniteness on the all-ones vector.
 
@@ -104,7 +104,7 @@ measurability of `ω ↦ m(ω)^{⊗s}` from π-systems), the expectation over `P
 identities are integrated over `ω`.
 
 <a id="paper-V-outline"></a>
-## Statement audit, 2026-12-25
+## Hypotheses and proof dependencies
 
 The comparison covers 41 numbered results, two hypotheses and one cited fact. The tables below give the proof dependencies for each. These are mathematical comparisons of the statements. Lean checks the proofs of the formal statements, not their translation from TeX.
 

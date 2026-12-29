@@ -3,8 +3,8 @@
 <a id="paper-I"></a>
 # Paper I — A Frozen Gaussian Comparison for High-Dimensional Training Dynamics
 
-**Status.** The [proof review](paper1-scope.md) describes the scope of the Lean results for all 46 labels.
-The review takes precedence over older coverage notes below. General/RoundedMain proves the rounded comparison. General/RoundedResidual gives the L² error in the rounding footnote. MSR/MaskUniformObs gives uniform conditional means and replacement bounds. MSR/MaskMoving and MSR/MaskTests cover both joint row laws at the design endpoint. MSR/MaskWeightedSGD proves the fixed-pattern Poincaré estimate with the normalised input norm. BEN/RowTrace and BEN/RowCt cover the H¹ estimate and the source-free limit for label-dependent losses.
+**Status.** This map covers the 46 labelled statements of Paper I.
+General/RoundedMain proves the rounded comparison. General/RoundedResidual gives the L² error in the rounding footnote. MSR/MaskUniformObs gives uniform conditional means and replacement bounds. MSR/MaskMoving and MSR/MaskTests cover both joint row laws at the design endpoint. MSR/MaskWeightedSGD proves the fixed-pattern Poincaré estimate with the normalised input norm. BEN/RowTrace and BEN/RowCt cover the H¹ estimate and the source-free limit for label-dependent losses.
 The long-time conclusion uses a high-probability event for the finite trajectory and convergence in probability for the empirical law.
 
 **How to read the tables.** Each row states a claim of the paper, the Lean files and theorems that prove it, and the
@@ -20,7 +20,7 @@ Some rows are steps that later rows build on, so a hypothesis in one row may be 
 - The general class (a) construction uses joint continuity through the second prediction derivative and a fourth moment of the first derivative at zero. [GenLossCtY](../GaussianComparison/Convex/GenLossCtY.lean) centres the added quadratic at zero. [ClassA](../GaussianComparison/Convex/ClassA.lean) treats the residual penalty.
 - The observable hypotheses include measurable derivative norms. The gradient route to row-input variance uses joint C¹ regularity. The bounded-difference route retains its own hypotheses.
 
-- *Sizes.* The proportional regime is `n = αp` exactly, the paper's convention. `lem:gedge` is proved for `n(p)/p → α`.
+- *Sizes.* Some sequence theorems require `n = αp` exactly. [RoundedMain](../GaussianComparison/General/RoundedMain.lean) treats the rounded aspect ratio. `lem:gedge` is proved for `n(p)/p → α`.
 - *Constants.* Many theorems take a record `Q` of constants (`μ`, `c₃`, `c₄`, `φ₁`, `φ₂`, `π₀`, `α`) that must satisfy
   stated lower bounds. They may always be taken larger. For example, `cor:rowlaw` is stated for row functions whose
   `h₁`, `h₂` are bounded in terms of `Q.φ₁`, `Q.φ₂`.
@@ -345,8 +345,6 @@ Integration by parts, the Poincaré inequality, Gordon's inequality and the oper
 | **`prop:gordon`, Steps 3–4, abstract parts**: `O_p(1)` calculus (`BddP`: products, sums, domination, Markov); a selection of the Step 2 fixed point has `√n‖θ_n − θ*‖ = O_p(1)`; `\|D_n\| ≤ \|θ_n−θ*\|²S_n` with `S_n/n = O_p(1)` ⇒ `D_n = O_p(1)` (Step 3's `‖x°−x₀‖² = O_p(1)` and Step 4's row-wise Hessian term); Taylor at a critical point: `\|Φ(x₀) − Φ(x°)\| ≤ (K/2)‖x₀−x°‖²` if `\|∇²Φ\| ≤ K` on the segment | `Gaussian/GordonSteps`: `BddP.*`, `bddP_of_fixed_rate`, `step3_rate`, `crit_taylor` | the abstract steps. The concrete parts (`lem:reduction`, `lem:psiold`, the `θ`-row problems with their Lipschitz bounds, and the expansion of `Ω_aux(x₀) − V(0)`) are in `Gaussian/GordonAux`, `GordonRow`, `GordonProp`, `GordonMain` and `GordonValue` (rows above) |
 
 ### What is not formalised
-
-See the [proof review](paper1-scope.md) for the scope of the analytical results, including which sequence theorems use the exact aspect ratio. The following list also records external results and remarks.
 
 **Facts cited from the literature.**
 - The continuous-time DMFT equations for the limit of gradient flow (`rem:gd-ct`). Everything else in the remark is

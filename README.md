@@ -2,35 +2,13 @@
 
 The [Papers repository](https://github.com/DBosch0/Papers) contains the PDFs, numerical scripts, figure data and results for Papers I–V.
 
-[Final statement audit of Papers I–V](docs/final-audit.md) tracks 187 statements. The [resolution record](docs/final-audit.md#resolution-record) explains the changes for all 25 findings.
-
-Lean 4 (`leanprover/lean4:v4.37.0-rc1`) + Mathlib formalisation of a series of papers on Gaussian comparison for high-dimensional matrix variables. The links below give the claim maps and the scope of each formalization.
+We formalise Gaussian comparison results in Lean 4 (`leanprover/lean4:v4.37.0-rc1`) with Mathlib. Each claim map lists the Lean declarations, their hypotheses and the parts of the paper they cover. Numerical experiments are outside the formalisation.
 
 1. **Paper I — *A Frozen Gaussian Comparison for High-Dimensional Training Dynamics*** ([detailed claim map & notes](docs/paper1.md)) · [PDF](https://raw.githubusercontent.com/DBosch0/Papers/main/paper1/paper1_dynamics.pdf) · [Scripts and results](https://github.com/DBosch0/Papers/tree/main/paper1)
 2. **Paper II — *A Matrix Gordon Inequality for Non-Convex Min–Max Problems via Nested Gibbs Measures*** ([detailed claim map & notes](docs/paper2.md)) · [PDF](https://raw.githubusercontent.com/DBosch0/Papers/main/paper2/paper2_static.pdf) · [Scripts and results](https://github.com/DBosch0/Papers/tree/main/paper2)
 3. **Paper III — *The Limit of Non-Convex Gaussian Min–Max Problems: First Moments, the Spectrum, and Condensation*** ([detailed claim map & notes](docs/paper3.md)) · [PDF](https://raw.githubusercontent.com/DBosch0/Papers/main/paper3/paper3.pdf) · [Scripts and results](https://github.com/DBosch0/Papers/tree/main/paper3)
 4. **Paper IV — *Positional and Semantic Learning in Dot-Product Attention: Gaussian Comparison Bounds for the Empirical Risk*** ([detailed claim map & notes](docs/paper4.md)) · [PDF](https://raw.githubusercontent.com/DBosch0/Papers/main/paper4/paper4.pdf) · [Scripts and results](https://github.com/DBosch0/Papers/tree/main/paper4)
 5. **Paper V — *Upper Bounds for Non-Convex Gaussian Min–Max Problems: Shared Cascades, Cavity, and the Hypercube*** ([claim map & formulation notes](docs/paper5.md)) · [PDF](https://raw.githubusercontent.com/DBosch0/Papers/main/paper5/paper5.pdf) · [Scripts and results](https://github.com/DBosch0/Papers/tree/main/paper5)
-
-**Verification status.** Paper II proves the matrix comparison by Panchenko synchronization (`Static.syncFact`). The separate quantitative argument and the Lean proof off the shells use the shared cascade, as do Papers III–IV. Paper V combines it with positivity in `Cascade.syncPos`. Both proofs are available through the root import. The axiom audit allows only `propext`, `Classical.choice` and `Quot.sound`. The hypotheses of a theorem must be checked separately.
-
-### What is formalised in the statement audit
-
-The [Paper I proof review](docs/paper1-scope.md) covers all 46 labels. New proofs treat uniform conditional SGD means, weighted Poincaré estimates and replacement bounds, rounded aspect ratios in the frozen comparison, the general regulariser with H¹ forcing and its source-free continuous-time limit, observable means under moment assumptions, the Fenchel principle with paired sources, joint quadratic tests and mean absolute errors for changing mask frequencies.
-
-The [hypothesis audit](docs/assumption-audit.md) links the new results for all five papers. Paper I includes the quadratic endpoint for joint chaos and fixed tags without feature exchangeability. Paper II removes full rank from shell crossing and uses second moments for the skew bound. Paper III proves attainment, the exact scalar boundary test and weaker spectral and adaptive criteria. Paper IV separates value, projected localisation and phase identification. Paper V quantifies Jensen errors and weakens the type, temperature and regularity conditions.
-
-The [25 resolutions](docs/final-audit.md#resolution-record) include differentiable row tests, spacing integrability, joint Gaussian rows, the attained lift, feasible inner derivatives, random-landscape endpoint and sign formulas, the [measurable self-consistent path](GaussianComparison/Limit/AdaptivePath.lean) and the adaptive bound with equal levels and fixed nets, and the attention reduction under size assumptions alone.
-
-### What is not formalised in Papers I–IV
-
-- **I.** The [proof review](docs/paper1-scope.md) details the rounded comparison and weighted test bounds for fixed patterns. Older sequence results with the exact identity n = αp still require that identity. Orbit contraction gives no strict minimum or uniqueness. Fixed tags require joint pattern convergence. Numerical experiments, the continuous-time DMFT equations and parts of the remarks remain outside the formalisation.
-- **II.** The finite interpolation and crossing proofs now average over arbitrary independent integrable landscapes. The crossing theorem allows singular covariance on ordinary positive definite shells. Additional labels with identical coupled coordinates may tie permanently. The conditional basin theorem derives the endpoint bounds from the stated moment and spacing estimates. Establishing those estimates for a given landscape is a separate problem. The three-well calculation proves the total gap. The separate scaling of the skew term and the limiting ratio of skew to symmetric contributions remain open. Heuristic discussions and numerical experiments are excluded.
-- **III.** The lifted inequality and transport results condition on the independent landscape. The exact test concerns the closed strip for this fixed landscape. An unconditional characteristic using a ratio of unconditional averages is outside those statements. The formal proofs cover the original replica endpoint, the auxiliary endpoint at scale √(n/p), general finite cascade grids, independent integrable landscapes and the random planted-code bound. The Gaussian proof establishes both edge estimates directly. The finite adaptive path exists for every shell code. Uniqueness, a limiting path and the sign of the integrated covariance are not established. For the perceptron we assume convergence of the bounded free energies and, separately, zero saddle entropy at the stated capacity. Equality of the limiting min–max value with the one-level prediction above capacity remains open. The alternative edge-conditioning derivation, stronger literature spacing and rigidity estimates, conjectures and numerics remain outside scope. See the [statement review](docs/paper3-scope.md) and [claim map](docs/paper3.md#scope-of-the-formal-proofs).
-- **IV.** The value limit uses `HypConv` or finite-schedule sharpness. Single-point localisation uses only `ProjectedUnique`. Branch equality enters the phase conclusion. The jump criterion is proved for positive a_max. Failure at a minimizer requires the threshold for every pair meeting the value bound there. Evaluations of the criterion, branch optima and transition values are numerical.
-
-**Paper V.** The theorem proofs include the measurable thermal-overlap bound with a root-dependent observable and the single-observation cavity argument. The [claim map](docs/paper5.md) lists the cited inputs and the estimates used in each proof.
-
 
 ---
 
@@ -46,7 +24,7 @@ lake exe cache get   # once: fetch prebuilt Mathlib oleans
 lake build           # build all modules in GaussianComparison
 ```
 
-To audit all five papers, check the exit code of Lean and inspect every axiom list, including any that span multiple lines.
+Run the following check to verify the axiom dependencies of the registered declarations.
 
 ```sh
 lake lean scratch/Axioms.lean > /tmp/gaussian-comparison-axioms.log && python3 - /tmp/gaussian-comparison-axioms.log <<'PY'
@@ -163,7 +141,7 @@ See [docs/paper4.md](docs/paper4.md) for the claim-by-claim map and the proof ro
 
 ### Paper V — Upper Bounds for Non-Convex Gaussian Min–Max Problems
 
-See the [review of the revised assumptions](docs/paper5-scope.md) and [docs/paper5.md](docs/paper5.md) for the statement audit, claim map and proofs of synchronization, convexity and state evolution.
+The [Paper V claim map](docs/paper5.md) gives the hypotheses for each result. Lean proves fixed-type convexity for alphabets of at most two points. For larger alphabets, the results that use this property still assume `HypCtype`.
 
 | Paper V Claim | Lean Module | Statements |
 |---|---|---|
@@ -176,7 +154,7 @@ See the [review of the revised assumptions](docs/paper5-scope.md) and [docs/pape
 | Lower bound at every temperature (`lem:finsync`, `lem:ggibp`, `lem:contactgg`, `thm:lowerall_k`) | `FinSync`, `GGIbpMain`, `ContactC`, `LowerAll` | `lem_finsync`, `lem_ggibp`, `lem_contactgg`, `thm_lowerall_k`, `thm_lowerall_k_unif` |
 | One-body functionals at fixed type (`lem:functionals`, `lem:gtype`, `lem:usc`) | [`Cascade/Types.lean`](GaussianComparison/Cascade/Types.lean) | `lem_functionals_a_psi`, `lem_functionals_a_in` (**proved**, in [`Cascade/TinQuadLip.lean`](GaussianComparison/Cascade/TinQuadLip.lean), with [`Cascade/TinExt.lean`](GaussianComparison/Cascade/TinExt.lean), [`Cascade/TinLip.lean`](GaussianComparison/Cascade/TinLip.lean)), `lem_functionals_b`/`c`, `lem_gtype_a`–`c`, `lem_usc` (**proved**, in [`Cascade/Usc.lean`](GaussianComparison/Cascade/Usc.lean), with Helly's selection theorem in [`Cascade/Helly.lean`](GaussianComparison/Cascade/Helly.lean)) |
 | Fixed-type convexity for at most two points | [FixedSingleton](GaussianComparison/Cascade/FixedSingleton.lean), [FixedLaw](GaussianComparison/Cascade/FixedLaw.lean) | `FixedLaw.single_value`, `small_alphabet`. For any finite alphabet, `change_law` gives the entropy shift and `of_variation` reduces convexity to strict grids. |
-| Steps towards general fixed-type convexity | [SoftmaxCurvature](GaussianComparison/Cascade/SoftmaxCurvature.lean), [FixedLawGaussian](GaussianComparison/Cascade/FixedLawGaussian.lean), [WeightedGap](GaussianComparison/Cascade/WeightedGap.lean), [LeafCorrection](GaussianComparison/Cascade/LeafCorrection.lean), [FixedLawLimit](GaussianComparison/Cascade/FixedLawLimit.lean), [FixedLawFields](GaussianComparison/Cascade/FixedLawFields.lean) | `FixedLaw.curvature_bound`, `acceleration`, `weighted_gap`, `expected_leaf`, `secondTest_of_operator`, `of_pointwise`. The [operator and approximation hypotheses](docs/paper5-scope.md#fixed-type-convexity) remain to be verified. |
+| Steps towards general fixed-type convexity | [SoftmaxCurvature](GaussianComparison/Cascade/SoftmaxCurvature.lean), [FixedLawGaussian](GaussianComparison/Cascade/FixedLawGaussian.lean), [WeightedGap](GaussianComparison/Cascade/WeightedGap.lean), [LeafCorrection](GaussianComparison/Cascade/LeafCorrection.lean), [FixedLawLimit](GaussianComparison/Cascade/FixedLawLimit.lean), [FixedLawFields](GaussianComparison/Cascade/FixedLawFields.lean) | `FixedLaw.curvature_bound`, `acceleration`, `weighted_gap`, `expected_leaf`, `secondTest_of_operator`, `of_pointwise`. The operator and approximation hypotheses remain to be verified. |
 | Product sets, two-point sets and Gram shells | `TypeAllA`, [TypeAllB](GaussianComparison/Cascade/TypeAllB.lean), `ProductCor`, `TwoPoint`, `TwoPointConvex`, `NucRed`, `TinQuadK` | `thm_matrix_typeall_a`–`_c`, `cor_statbound`, `lem_twopoint_k`, `cor_matrix_compact_*`, `lem_nuc_red_a`, `_b`, `lem_tinquad_k`, `cor_matrix_gramshell_*` |
 | Cavity argument and approximation of losses | `HuberIn`, `CavRowC`, `CavF`, `CavJ`, `CavG`, `CavLimit`, `CavUpper`, `CavLip`, `CavTrunc`, `TypeAllB` | `lem_huber`, `Cav.row_conc`, `Cav.eCI_of_epsO`, `Cav.main_inc`, `Cav.cav_limit_c`, `Cav.stationary_limit`, `Cav.smooth_upper`, `Cav.typeAllB_lip`, `Cav.typeAllB_quad` |
 | Hypercube limit and AMP bound (`thm:cubelimit`, `lem:ampse`, `prop:ampcube`) | [CubeLimThm](GaussianComparison/Cascade/CubeLimThm.lean), `AmpGaussian`, `AmpOpNorm`, `AmpSE`, `AmpCube` | `thm_cubelimit`, `lem_ampse`, `prop_ampcube` |
@@ -191,12 +169,6 @@ See the [review of the revised assumptions](docs/paper5-scope.md) and [docs/pape
 | Two-sided Gaussian exploration, triangular projections and Gaussian integration by parts for AMP | [ExploreBoth](GaussianComparison/AMP/ExploreBoth.lean), [BothFields](GaussianComparison/AMP/BothFields.lean), [Stein](GaussianComparison/AMP/Stein.lean) | `AMP.exploreBoth`, `AMP.factor_exists`, `AMP.both_fields`, `AMP.stein` |
 | Gaussian histories, empirical covariances and both Onsager coefficients | [History](GaussianComparison/AMP/History.lean), [RowGram](GaussianComparison/AMP/RowGram.lean) | `AMP.prefix_stein`, `AMP.Sample.messages`, `AMP.Sample.crossY`, `AMP.Sample.crossU` |
 | Complete convergence of row averages and transfer to almost sure empirical convergence | [Complete](GaussianComparison/AMP/Complete.lean), [Empirical](GaussianComparison/AMP/Empirical.lean) | `AMP.rows`, `AMP.transfer_rows` |
-
-### What is not formalised for Paper V
-
-The proofs apply synchronization, positivity, Ising convexity and state evolution internally. For example, `Cascade.thm_cubelimit` takes only the hypothesis `0 < α`. The new bounds retain the stated witness and overlap conditions. For general finite alphabets the manuscript applies Theorem 1.1 of [Boursier, Chen, Ho, Issa and Mourrat](https://arxiv.org/pdf/2610.18744v2). For three or more points Lean still requires `HypCtype`. The [missing steps](docs/paper5-scope.md#fixed-type-convexity) include the weighted inequality for the cascade and the finite approximation of its pressure. The support reduction concerns positive temperature. The theorem audit excludes the five remarks listed in the claim map, numerical experiments and open problems. Numerical AMP and cascade estimates do not certify an interval for the limit. The extension for raw tree-index tests is per grid. Such tests need not be invariant under refinement.
-
----
 
 ## Repository Structure
 
@@ -231,5 +203,6 @@ lean/
     ├── Static/                # Paper II: nested Gibbs measures, crossings, synchronization, matrix Gordon, off-shell
     ├── Limit/                 # Paper III: first/second moments, spectrum, edge, hypercube, perceptron, transport, cascades
     ├── Attention/             # Paper IV: attention model, token-field reduction, Gordon potential, upper bounds, GAMP, limit, k columns
+    ├── Quant/                 # Calibration and shifted loss identities
     └── Cascade/               # Paper V,  shared cascades, matrix comparison, high temperature, product sets, cavity, hypercube
 ```

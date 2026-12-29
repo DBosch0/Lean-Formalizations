@@ -5,7 +5,7 @@
 
 **Status.** The main proofs are in `Limit/`. The revised comparison uses `Cascade/SymPathNS` and `Cascade/NoSyncCor`. Lean proves the [edge estimates](#edge-estimates) directly for the Gaussian law and uses them in `prop_rootcond_b_gaussian` and the [joint replica results](#joint-replicas). At the auxiliary endpoint with outer scale √(n/p) the proof averages over the Gaussian roots and the random code without spectral assumptions for both Gibbs sampling and hard minimisation.
 
-The [statement review](paper3-scope.md) explains the exact finite-size normalisation and the boundary derivatives. The earlier fixed-scale results remain available. The axiom audit checks the Lean proofs. It cannot establish that their types express the full paper claims.
+The [finite-size model](../GaussianComparison/Limit/Setting.lean) uses the actual ratio n/p, which tends to α. The earlier fixed-scale results remain available. The scalar transport and lifted formulas condition on the landscape. They do not give an unconditional characteristic by taking a ratio of unconditional averages.
 
 Statements were transcribed from `paper3.tex` (the paper version, not `notes/paper3_notes.tex`). The Lean names
 follow the paper's labels (`thm:hierid` ↦ `thm_hierid`). Where one label holds several statements, the Lean name has
@@ -759,7 +759,7 @@ Each row identifies the supporting declarations.
 
 ### Zero-margin perceptron
 
-These two arguments in the text around `prop:frozenkm` are unnumbered. The declarations below belong to `GaussianComparison.Limit.Perc`. The [audit script](../scratch/check_paper3.py) checks their axiom reports separately from the numbered statements.
+These two arguments in the text around `prop:frozenkm` are unnumbered. The declarations below belong to `GaussianComparison.Limit.Perc`.
 
 #### Removing the cap
 

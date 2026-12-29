@@ -7312,3 +7312,10 @@ end
 #print axioms GaussianComparison.Cascade.FixedLaw.log_partition_second
 #print axioms GaussianComparison.Cascade.FixedLaw.gibbs_ibp
 #print axioms GaussianComparison.Cascade.FixedLaw.acceleration
+#print axioms GaussianComparison.Quant.round_residual
+#print axioms GaussianComparison.Quant.tail_step
+#print axioms GaussianComparison.Quant.tail_iterate
+#print axioms GaussianComparison.Quant.stationary_gap
+#print axioms GaussianComparison.Quant.frame_moment
+#print axioms GaussianComparison.Quant.expected_gap
+#print axioms GaussianComparison.Quant.expected_step
