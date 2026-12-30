@@ -3,10 +3,10 @@
 <a id="paper-IV"></a>
 # Paper IV — Positional and Semantic Learning in Dot-Product Attention: Gaussian Comparison Bounds for the Empirical Risk
 
-**Status: complete.** Every rigorous claim of `paper4.tex` is stated and proved in Lean, in `GaussianComparison/Attention/`, with no
+**Scope.** The numbered theorems, lemmas, propositions and corollaries are proved under their stated hypotheses in `GaussianComparison/Attention/`, with no
 `sorry` and no custom axiom. `lem_offshell_u` and `thm_lbk` use the proved weighted comparison in `Static/Separated`. `scratch/Axioms.lean` lists every claim.
 
-**Labels.** Part (a) of `thm:limit` follows from `HypConv` or finite-schedule sharpness. The value witness need not be stationary or be at the projected minimiser. Part (b) uses [Projected](../GaussianComparison/Attention/Projected.lean) for the entire compact projected set and `ProjectedUnique` for the single-pair conclusion. Part (c) uses `HypBranch` and a matching empirical upper bound. The jump test for failure of `HypConv` must hold for every pair satisfying the value bound at the specified overlaps and variance. Computations at individual optima cannot establish this premise.
+**Labels.** Part (a) of `thm:limit` follows from `HypConv` or finite-schedule sharpness. The value witness need not be stationary or be at the projected minimiser. Part (b) uses [Projected](../GaussianComparison/Attention/Projected.lean) for the entire compact projected set and `ProjectedUnique` for the single-pair conclusion. Part (c) uses `HypBranch` and `HypConv`. The event covers every global minimiser at once. The jump test for failure of `HypConv` must hold for every pair satisfying the value bound at the specified overlaps and variance. Computations at individual optima cannot establish this premise.
 
 **Scope of the reduction.** `lem_gram` uses sizes alone. The rotation lemmas express uniformity by joint-law invariance under measurable stabilizer rotations. Normalize a residual only on the nonzero or full-rank event. For frames use the inverse formula on the event that the input Gram matrix is invertible.
 
@@ -33,7 +33,7 @@ evaluation of its hypotheses, the values of `δ` in `cor:localise`, and the tabl
   coupling, assuming `Summable (fun j => ((n j : ℝ) ^ 2)⁻¹)` (as holds for `d_j = j` and `n/d → α > 0`, used for
   Borel–Cantelli on the triangular array). `AttnSeq` includes `hα : 0 < α` as in `def:model`.
 - *`lem:rotinv`.* Weak convergence in probability of the spectral law is written through moments,
-  `N⁻¹ tr Pᵏ → ∫ xᵏ dρ`. For bounded `P` and compactly supported `ρ` this is equivalent. Conditional uniformity of
+  `N⁻¹ tr Pᵏ → ∫ xᵏ dρ`. The passage from weak convergence on uniformly bounded spectra to these trace moments is proved in [SpectralMoments](../GaussianComparison/Attention/SpectralMoments.lean). Conditional uniformity of
   `ξ/|ξ|` is written as invariance of the joint law of `(v, a, |ξ|, ξ)` under every measurable rotation `R(v)`
   that fixes `v`.
 - *The Marchenko–Pastur law with ratio `γ`* (`mpRatio`). It is given by its density plus an atom `(1 − 1/γ)₊` at
@@ -91,6 +91,9 @@ evaluation of its hypotheses, the values of `δ` in `cor:localise`, and the tabl
 | `cor:noconv` (`hyp:conv` fails) | `cor_noconv` | `Attention/Jump.lean` | `prop:noconv`(a) | **proved** |
 | `thm:limit` (a) | `thm_limit_a`, `limit_of_finite_amp` | `Attention/LimitThm.lean` | `thm:lb`, `prop:amp`, `lem:se-fixed` | **proved** (either value hypothesis) |
 | `thm:limit` (a)–(c) | `thm_limit` | `Attention/LimitThm.lean` | `thm:lb`, `prop:amp`, `lem:se-fixed`, `hyp:branch` | **proved** (conditional on `HypConv`, `HypBranch`) |
+| `thm:limit` (c), both overlap coordinates for every minimiser | `strict_branch`, `thm_limit_c` | [BranchLimit](../GaussianComparison/Attention/BranchLimit.lean) | `HypBranch` gives the nonzero coordinate under strict ordering. `HypConv` supplies the empirical upper bound. | **proved** |
+| Attainment of empirical infima | `minRisk_attained`, `minRiskK_attained` | [RiskAttainment](../GaussianComparison/Attention/RiskAttainment.lean) | Positive sample size, nonempty closed feasible set, positive ridge | **proved** |
+| `lem:rotinv`, `lem:rotinvk`, spectral input | `trace_moments_of_weak` | [SpectralMoments](../GaussianComparison/Attention/SpectralMoments.lean) | Weak convergence in probability and uniformly bounded eigenvalues | **proved** |
 | `cor:uncond` with the paper's `Ū = min(inf U_lin, inf U_amp)` | `cor_uncond_full` (with `UampSet`, `UbarFull`) | `Attention/Uncond.lean` | `thm:lb`, `prop:linub`, `prop:ampub` | **proved** |
 | `cor:localise` (localisation without `hyp:branch`) | `cor_localise_pos`, `cor_localise_sem` | `Attention/Uncond.lean` | `cor_uncond_full` on three closed sets | **proved** (the inequalities `e_C > Ū` are hypotheses) |
 | `def:general` (attention layers with `k` columns) | `GenModel`, `fieldsK`, `tfieldsK`, `riskK`, `ThOvK`, `GenSeq` | `Attention/General.lean` | — | definition |
@@ -102,8 +105,7 @@ evaluation of its hypotheses, the values of `δ` in `cor:localise`, and the tabl
 | `def:softproxk` | `softProxK` (with `gibbsDK`) | `Attention/General.lean` | — | definition |
 | `prop:ampubk` (GAMP upper bound, `k` columns) | `prop_ampubk`, `prop_ampubk_bdd` (with `IsSEk`, `seLawK`, `bigCov`, `AdmOutK`, `UampK`) | `Attention/AmpK.lean` | `prop:ach`, `lem:segram` | **proved** |
 
-All claims are proved. `lem:jump` is split in four Lean statements, `cor:uncond` in three, and `prop:noconv`, `thm:limit` and
-`cor:localise` in two each.
+The strict phase comparison concerns the limiting overlaps. The hypotheses on the branch and on convergence are separate from the numerical evidence.
 
 ## Proof routes
 
